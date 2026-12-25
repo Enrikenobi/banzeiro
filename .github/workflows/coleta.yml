@@ -45,7 +45,7 @@ jobs:
       - name: Abrir ou fechar o aviso
         run: |
           titulo="A coleta de cotas está com problema"
-          numero=$(gh issue list --state open --author "app/github-actions" --json number,title \
+          numero=$(gh api -X GET "repos/$GITHUB_REPOSITORY/issues" -f state=open -f "creator=github-actions[bot]" -f per_page=100 \
             --jq "map(select(.title == \"$titulo\"))[0].number // empty")
           if [ "$(jq -r .ok status.json)" = true ]; then
             if [ -n "$numero" ]; then gh issue close "$numero" --comment "A coleta voltou ao normal."; fi
