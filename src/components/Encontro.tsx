@@ -47,7 +47,8 @@ function Water({ side: { station, now, series, time }, t, f, right }: { side: Si
       )}
       <div className="body">
         <div className="wave-clip wave-far" aria-hidden><Wave /></div>
-        {right ? <><Boto /><House /></> : <Boat />}
+        {right && <Boto />}
+        <div className="afloat" aria-hidden>{right ? <House /> : <Boat />}</div>
         <div className="wave-clip" aria-hidden><Wave /></div>
         <svg className="ripples" aria-hidden><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
           <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg>
