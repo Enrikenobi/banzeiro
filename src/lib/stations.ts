@@ -1,0 +1,25 @@
+export type River = "negro" | "solimoes" | "amazonas";
+export type Station = {
+  code: string; slug: string; name: string; river: River; lat: number; lng: number;
+  /** Cotas de referência em cm (boletins da ANA e do SGB). */
+  flood?: number; severeFlood?: number;
+};
+
+export const STATIONS: Station[] = [
+  { code: "14990000", slug: "manaus", name: "Manaus", river: "negro", lat: -3.1383, lng: -60.0272, flood: 2750, severeFlood: 2900 },
+  { code: "14100000", slug: "manacapuru", name: "Manacapuru", river: "solimoes", lat: -3.3106, lng: -60.6094, flood: 1820, severeFlood: 1960 },
+  { code: "14480002", slug: "barcelos", name: "Barcelos", river: "negro", lat: -0.9658, lng: -62.9314 },
+  { code: "14400000", slug: "tapuruquara", name: "Santa Isabel do Rio Negro", river: "negro", lat: -0.4219, lng: -65.0192 },
+  { code: "14320001", slug: "sao-gabriel", name: "São Gabriel da Cachoeira", river: "negro", lat: -0.1361, lng: -67.0847 },
+  { code: "10100000", slug: "tabatinga", name: "Tabatinga", river: "solimoes", lat: -4.2347, lng: -69.9447 },
+  { code: "12351000", slug: "fonte-boa", name: "Fonte Boa", river: "solimoes", lat: -2.4914, lng: -66.0619 },
+  { code: "13150000", slug: "itapeua", name: "Coari (Itapéua)", river: "solimoes", lat: -4.058, lng: -63.0278 },
+  { code: "15040000", slug: "careiro", name: "Careiro", river: "amazonas", lat: -3.1964, lng: -59.8347 },
+  { code: "16030000", slug: "itacoatiara", name: "Itacoatiara", river: "amazonas", lat: -3.1536, lng: -58.4114, flood: 1400, severeFlood: 1420 },
+  { code: "16350002", slug: "parintins", name: "Parintins", river: "amazonas", lat: -2.6306, lng: -56.7517, flood: 843, severeFlood: 930 },
+  { code: "17050001", slug: "obidos", name: "Óbidos", river: "amazonas", lat: -1.9192, lng: -55.5131 },
+];
+
+export const stationBySlug = (slug: string) => STATIONS.find((s) => s.slug === slug);
+export const NEGRO = STATIONS[0];
+export const SOLIMOES = STATIONS[1];

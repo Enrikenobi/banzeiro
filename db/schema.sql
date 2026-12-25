@@ -1,0 +1,34 @@
+-- Já aplicado no Neon. Use este arquivo para recriar o banco do zero.
+CREATE TABLE IF NOT EXISTS stations (
+  code text PRIMARY KEY, slug text UNIQUE NOT NULL, name text NOT NULL, river text NOT NULL,
+  lat double precision NOT NULL, lng double precision NOT NULL, sort int NOT NULL
+);
+-- Uma cota por dia. "source" é consistida | bruta | telemetria (da mais para a menos confiável).
+CREATE TABLE IF NOT EXISTS daily_levels (
+  station_code text NOT NULL REFERENCES stations(code), day date NOT NULL, level_cm real NOT NULL,
+  source text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (station_code, day)
+);
+-- Leituras automáticas recentes, com hora.
+CREATE TABLE IF NOT EXISTS readings (
+  station_code text NOT NULL REFERENCES stations(code), measured_at timestamptz NOT NULL,
+  level_cm real NOT NULL, PRIMARY KEY (station_code, measured_at)
+);
+-- Trava e registro de cada sincronização.
+CREATE TABLE IF NOT EXISTS sync_jobs (
+  key text PRIMARY KEY, last_started timestamptz, last_success timestamptz, last_error text,
+  rows_written int NOT NULL DEFAULT 0
+);
+INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
+ ('14990000','manaus','Manaus','negro',-3.1383,-60.0272,1),
+ ('14100000','manacapuru','Manacapuru','solimoes',-3.3106,-60.6094,2),
+ ('14480002','barcelos','Barcelos','negro',-0.9658,-62.9314,3),
+ ('14400000','tapuruquara','Santa Isabel do Rio Negro','negro',-0.4219,-65.0192,4),
+ ('14320001','sao-gabriel','São Gabriel da Cachoeira','negro',-0.1361,-67.0847,5),
+ ('10100000','tabatinga','Tabatinga','solimoes',-4.2347,-69.9447,6),
+ ('12351000','fonte-boa','Fonte Boa','solimoes',-2.4914,-66.0619,7),
+ ('13150000','itapeua','Coari (Itapéua)','solimoes',-4.0580,-63.0278,8),
+ ('15040000','careiro','Careiro','amazonas',-3.1964,-59.8347,9),
+ ('16030000','itacoatiara','Itacoatiara','amazonas',-3.1536,-58.4114,10),
+ ('16350002','parintins','Parintins','amazonas',-2.6306,-56.7517,11),
+ ('17050001','obidos','Óbidos','amazonas',-1.9192,-55.5131,12)
+ON CONFLICT (code) DO NOTHING;
