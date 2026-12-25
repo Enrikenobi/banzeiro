@@ -34,20 +34,20 @@ export default async function Page({ params }: P) {
     {head}
     <div className="wrap">
       {old && <p className="note" role="note">{fill(t.stale, { date: f.long(lastDay(s)) })}</p>}
-      <dl className="facts facts-big facts-3">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd className="delta"><span className="wide">{fill(c.versus, { v: f.signed(p(h).cm - fc.cm) })}</span><span className="brief">{f.signed(p(h).cm - fc.cm)}</span></dd><dd className="sub">{fill(c.range, { lo: f.m(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
+      <dl className="ahead">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd>{f.signed(p(h).cm - fc.cm)}</dd><dd className="sub">{fill(c.range, { lo: f.mNum(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
       <ForecastChart lang={lang} day={fc.day} past={past} points={fc.points} flood={station.flood} />
       <p className="note only-small">{c.intro}</p>
       {ol && (
-        <section><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
+        <section className="big"><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
           <p className="lead">{fill(ol.kind === "peak" ? c.peakText : c.lowText, { v: f.m(ol.cm), lo: f.m(ol.lo), hi: f.m(ol.hi) })} {ol.r2 < 0.3 && c.weak}</p>
           <OutlookPlot lang={lang} o={{ kind: ol.kind, year: ol.year, cm: ol.cm, lo: ol.lo, hi: ol.hi, pairs: ol.pairs }} />
-          <p className="note">{fill(c.outlookHow, { n: ol.pairs.length, a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })}</p>
+          <p className="note">{fill(c.outlookHow, { a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })}</p>
           <details className="calc"><summary>{c.seeMath}</summary>
             <p>{(station.upstream?.length ?? 0) > 0 && (ol.inputs.some((u, i) => i && u.station) ? c.outlookUp : c.outlookOwn)} {ol.inputs.some((u) => !u.station) && c.outlookOni}</p>
           <Tex block>{String.raw`\begin{aligned}\hat{y} &= a + \sum_{i=1}^{${ol.inputs.length}} b_i\,x_i \\ &= ${m(ol.a)} ${ol.inputs.map((u, i) => `${i && i % 2 === 0 ? "\\\\ &\\quad " : ""}${u.b < 0 ? "-" : "+"} ${texNum(f.n(Math.abs(u.station ? u.b : u.b / 100), 3))} \\cdot ${u.station ? m(u.value) : u.value < 0 ? `(${texNum(num(u.value))})` : texNum(num(u.value))}`).join(" ")} \\ &\approx ${m(ol.a + ol.inputs.reduce((t, u) => t + u.b * u.value, 0))}\ \text{m}\end{aligned}`}</Tex>
           <dl className="symbols">{ol.inputs.map((u, i) => <div key={i}><dt><Tex>{`x_{${i + 1}}`}</Tex></dt><dd>{u.station ? `${u.station.name}, ${f.m(u.value)} (${f.dayMon(u.day)})` : `${c.oni}, ${num(u.value)}\u00a0°C (${f.monYear(u.day)})`}</dd></div>)}</dl></details></section>
       )}
-      <section className="how"><h2>{c.howTitle}</h2><p className="lead">{c.howText}</p>
+      <section className="how"><h2>{c.howTitle}</h2>
         <ol>
           <li><details><summary><h3>{c.s1}</h3></summary><p>{fc.inputs.length > 1 ? c.s1t : c.s1o}</p>
             <div className="table-scroll stack"><table><thead><tr>{[c.station, c.read, c.level, c.c7, c.c20].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>

@@ -39,19 +39,19 @@ export default async function Page({ params }: P) {
     <>
     {head}
     <div className="wrap">
-      <dl className="facts facts-big">
+      <section><h2>{c.yearsTitle}</h2><p className="sub">{c.yearsText}</p>
+        <RangeBars label={c.yearsTitle} unit={t.chart.meters} height={440} color={RIVER[station.river]} name={[top1, bottom1]} ref_={station.flood ? { y: station.flood, label: `${t.flood.flood} ${f.m(station.flood)}` } : undefined}
+          bars={ys.map((y) => ({ key: String(y.year), tick: y.year % 10 === 0 || ys.length < 25 ? String(y.year) : undefined, lo: y.min, hi: y.max, light: !y.complete, title: String(y.year), tip: [`${t.chart.max}: ${f.m(y.max)}, ${f.dayMon(y.maxDay)}`, `${t.chart.min}: ${f.m(y.min)}, ${f.dayMon(y.minDay)}`] }))} /></section>
+      <dl className="lines">
         <div><dt>{c.yearsMeasured}</dt><dd>{f.n(ys.length)}</dd><dd className="sub">{ys[0].year} – {ys[ys.length - 1].year}</dd></div>
         {amp !== null && <div><dt>{c.amplitude}</dt><dd>{f.m(amp)}</dd></div>}
         {over && <div><dt>{c.overFlood}</dt><dd>{fill(c.overFloodText, { n: over.length, t: ys.length })}</dd><dd className="sub">{fill(c.since2000, { n: over.filter((y) => y.year >= 2000).length })}. {t.flood.flood}: {f.m(station.flood!)}</dd></div>}
       </dl>
-      <section><h2>{c.yearsTitle}</h2><p className="lead">{c.yearsText}</p>
-        <RangeBars label={c.yearsTitle} unit={t.chart.meters} height={380} color={RIVER[station.river]} name={[top1, bottom1]} ref_={station.flood ? { y: station.flood, label: `${t.flood.flood} ${f.m(station.flood)}` } : undefined}
-          bars={ys.map((y) => ({ key: String(y.year), tick: y.year % 10 === 0 || ys.length < 25 ? String(y.year) : undefined, lo: y.min, hi: y.max, light: !y.complete, title: String(y.year), tip: [`${t.chart.max}: ${f.m(y.max)}, ${f.dayMon(y.maxDay)}`, `${t.chart.min}: ${f.m(y.min)}, ${f.dayMon(y.minDay)}`] }))} /></section>
       <section className="duo">{rank(c.floods, [...ys].sort((a, b) => b.max - a.max), "max")}{rank(c.droughts, [...ys].filter((y) => y.complete || y.days > 200).sort((a, b) => a.min - b.min), "min")}</section>
-      <section><h2>{c.monthsTitle}</h2><p className="lead">{c.monthsText}</p>
-        <RangeBars label={c.monthsTitle} unit={t.chart.meters} height={320} color={RIVER[station.river]}
+      <section><h2>{c.monthsTitle}</h2>
+        <RangeBars label={c.monthsTitle} unit={t.chart.meters} height={260} color={RIVER[station.river]}
           bars={mo.map((m, i) => ({ key: String(i), tick: f.month(i), lo: m.min, hi: m.max, mean: m.mean, title: f.month(i), tip: [`${t.chart.mean}: ${f.m(m.mean)}`, `${t.chart.max}: ${f.m(m.max)}`, `${t.chart.min}: ${f.m(m.min)}`] })).filter((m) => Number.isFinite(m.lo))} /></section>
-      <section><h2>{c.timingTitle}</h2><p className="lead">{c.timingText}</p>
+      <section><h2>{c.timingTitle}</h2>
         <div className="turn" style={{ "--n": top } as React.CSSProperties}>
           <p className="turn-l turn-p">{c.peaks}</p>
           <ol className="turn-g">{mo.map((_, i) => (

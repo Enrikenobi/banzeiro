@@ -71,7 +71,7 @@ function Years({ lang, s, flood }: { lang: Lang; s: Series; flood?: number }) {
         {full && <span className="sub">{c.limit}</span>}
       </div>
       <Chart title={c.yearsTitle} t={t.chart} lines={lines} bands={bands} refs={flood ? [{ y: flood, label: t.flood.flood }] : []}
-        xTicks={calendarTicks(f)} fx={(x) => f.dayMonth(dayOf(2001, 0, 1) + x)} fy={f.m} fyTick={(y) => f.n(y / 100)} unit={t.chart.meters} height={420} />
+        xTicks={calendarTicks(f)} fx={(x) => f.dayMonth(dayOf(2001, 0, 1) + x)} fy={f.m} fyTick={(y) => f.n(y / 100)} unit={t.chart.meters} height={480} />
       <div className="table-scroll fit">
         <table>
           <thead><tr><th scope="col">{t.chart.year}</th><th scope="col">{fill(c.onDate, { date: f.dayMonth(last) })}</th><th scope="col">{c.peak}</th><th scope="col">{c.low}</th></tr></thead>

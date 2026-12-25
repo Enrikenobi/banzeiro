@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
-import { fill, formatter } from "@/i18n/format";
+import { formatter } from "@/i18n/format";
 import { normals } from "@/lib/analysis";
 import { calendarIndex, dayOf, lastDay, yearOf, type Series } from "@/lib/series";
 import { useWidth } from "./Chart";
@@ -99,11 +99,10 @@ function Heat({ lang, s }: { lang: Lang; s: Series }) {
           <span>{mode === "diff" ? `+${f.m(grid.top)} ${h.higher}` : f.m(grid.hi)}</span>
         </div>
       </div>
-      <p className="lead">{mode === "diff" ? h.diffText : h.levelText}</p>
       <div ref={box} className="heat-box" data-phase={phase} style={{ height: H + T + 6 }}>
         {months.map((m) => <span key={m} className="heat-m" style={{ left: L + ((dayOf(2001, m, 1) - dayOf(2001, 0, 1)) / 365) * PW }}>{f.month(m)}</span>)}
         {years.map((y) => <span key={y} className="heat-y" style={{ top: T + (y - y0 + 0.5) * rh }}>{y}</span>)}
-        <div className="heat-plot" style={{ left: L, top: T, height: H }} tabIndex={0} role="img" aria-label={fill(h.title, { n: rows })}
+        <div className="heat-plot" style={{ left: L, top: T, height: H }} tabIndex={0} role="img" aria-label={`${h.title}: ${y0}–${y0 + rows - 1}`}
           onPointerMove={move} onPointerDown={move} onPointerLeave={(e) => e.pointerType === "mouse" && setPos(null)} onKeyDown={key} onBlur={() => setPos(null)}>
           <canvas ref={cv} />
           {pos && <i className="heat-row" style={{ top: pos[0] * rh, height: rh }} />}

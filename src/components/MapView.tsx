@@ -8,7 +8,6 @@ import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import type { State } from "@/lib/analysis";
 import type { River } from "@/lib/stations";
-import { useNear } from "./Motion";
 import { RIVER } from "./ticks";
 
 export type MapStation = {
@@ -46,13 +45,13 @@ const stateAt = (s: MapStation, i: number): State => {
 const reading = (s: MapStation, i: number) => { for (let k = i; k >= 0 && k > i - 8; k--) if (s.track[k] !== null) return s.track[k]; return null; };
 const frac = (s: MapStation, i: number) => { const x = reading(s, i); return x === null ? null : (x - s.lo) / Math.max(1, s.hi - s.lo); };
 
-export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: MapStation[]; end: number; tall?: boolean }) {
-  // Na página do mapa as imagens vêm junto com o HTML. Aqui, e não na página, para os links das outras telas não baixarem isso.
-  if (tall) { preload("/mapa/previa.webp", { as: "image", fetchPriority: "high" }); preload("/mapa/geral.webp", { as: "image" }); }
+export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStation[]; end: number }) {
+  // As imagens vêm junto com o HTML. Aqui, e não na página, para os links das outras telas não baixarem isso.
+  preload("/mapa/previa.webp", { as: "image", fetchPriority: "high" });
+  preload("/mapa/geral.webp", { as: "image" });
   const t = dicts[lang];
   const f = useMemo(() => formatter(lang), [lang]);
   const el = useRef<HTMLDivElement>(null);
-  const [frame, near] = useNear<HTMLDivElement>();
   const map = useRef<LMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
   const [ready, setReady] = useState(false);
@@ -64,7 +63,6 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
   const cur = stations.find((s) => s.slug === sel) ?? stations[0];
 
   useEffect(() => {
-    if (!near) return;
     let dead = false;
     (async () => {
       const lines = fetch("/amazonia.geojson").then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -72,7 +70,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
       if (dead || !el.current || map.current) return;
       // Tela em pé mostra mais ao norte e ao sul: só ela baixa essas duas faixas.
       const tallBox = el.current.clientHeight > 380;
-      const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false, dragging: !!tall || !matchMedia("(pointer: coarse)").matches, minZoom: 5, maxZoom: 12, zoomSnap: 0.25, maxBounds: tallBox ? [[-19.2, -75], [11, -50.7]] : [[-10.8, -75], [5.5, -50.7]], maxBoundsViscosity: 1 });
+      const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false, minZoom: 5, maxZoom: 12, zoomSnap: 0.25, maxBounds: tallBox ? [[-19.2, -75], [11, -50.7]] : [[-10.8, -75], [5.5, -50.7]], maxBoundsViscosity: 1 });
       map.current = m;
       L.control.zoom({ position: "topright", zoomInTitle: t.map.zoomIn, zoomOutTitle: t.map.zoomOut }).addTo(m);
       L.control.scale({ imperial: false, position: "bottomleft" }).addTo(m);
@@ -109,7 +107,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
     })();
     const all = markers.current;
     return () => { dead = true; map.current?.remove(); map.current = null; all.clear(); setReady(false); };
-  }, [stations, t, tall, near]);
+  }, [stations, t]);
 
   // Leitura com mais de 10 dias: o marcador fica apagado e a lista mostra a data.
   const old = (s: MapStation) => i === null && !!s.now && end - s.now.day > 10;
@@ -152,9 +150,9 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
   const cv = view(cur);
 
   return (
-    <div className={`map ${tall ? "map-tall" : ""}`} data-ready={ready} data-near={near}>
+    <div className="map" data-ready={ready}>
       <div className="map-main">
-        <div className="map-frame" ref={frame}>
+        <div className="map-frame">
           <div ref={el} className="map-canvas" />
           <div className="map-jump">
             <button type="button" onClick={() => fly(FULL)}>{t.map.basin}</button>

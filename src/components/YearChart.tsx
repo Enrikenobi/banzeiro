@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
-import { formatter } from "@/i18n/format";
+import { fill, formatter } from "@/i18n/format";
 import { dayOf } from "@/lib/series";
 import { Chart, type Line } from "./Chart";
 import { calendarTicks, COLORS } from "./ticks";
@@ -36,7 +36,7 @@ export function YearChart({ lang, data }: { lang: Lang; data: YearData[] }) {
           {data.map((x, k) => <button key={x.slug} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{x.label}</button>)}
         </div>
       )}
-      <Chart title={`${t.home.yearTitle}: ${d.label}`} t={t.chart} lines={lines} bands={bands} refs={refs} xTicks={calendarTicks(f)}
+      <Chart title={`${fill(t.home.yearTitle, { y: d.year })}: ${d.label}`} t={t.chart} lines={lines} bands={bands} refs={refs} xTicks={calendarTicks(f)}
         fx={(x) => f.dayMonth(dayOf(2001, 0, 1) + x)} fy={f.m} fyTick={(y) => f.n(y / 100)} unit={t.chart.meters} height={400} dotLast={["cur"]} />
     </>
   );

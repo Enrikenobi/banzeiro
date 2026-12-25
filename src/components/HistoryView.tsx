@@ -76,11 +76,10 @@ function Explorer({ lang, s, slug, flood }: { lang: Lang; s: Series; slug: strin
         <label>{h.to}<input type="date" value={isoDay(b)} min={isoDay(s.start)} max={isoDay(end)} onChange={(e) => setDate(1, e.target.value)} /></label>
       </div>
       <Chart title={h.title} t={t.chart} lines={main} bands={bands} refs={flood ? [{ y: flood, label: t.flood.flood }] : []}
-        xTicks={dayTicks(a, b, f)} fx={f.long} fy={f.m} fyTick={(y) => f.n(y / 100, Math.abs(y % 100) > 0.01 ? 1 : 0)} unit={t.chart.meters} height={420} onZoom={zoom} dotLast={b === end ? ["o"] : []} />
+        xTicks={dayTicks(a, b, f)} fx={f.long} fy={f.m} fyTick={(y) => f.n(y / 100, Math.abs(y % 100) > 0.01 ? 1 : 0)} unit={t.chart.meters} height={470} onZoom={zoom} dotLast={b === end ? ["o"] : []} />
       <Navigator s={s} a={a} b={b} onChange={zoom} f={f} label={h.window} />
-      <p className="note small">{h.hint}</p>
-      {view.n > 1 && <p className="note">{fill(h.grouped, { n: view.n })}</p>}
-      <dl className="facts">
+      <p className="note small"><span className="mouse">{h.hint} </span>{view.n > 1 && fill(h.grouped, { n: view.n })}</p>
+      <dl className="lines">
         {view.hi && <div><dt>{h.highest}</dt><dd>{f.m(view.hi[1])}</dd><dd className="sub">{f.long(view.hi[0])}</dd></div>}
         {view.lo && <div><dt>{h.lowest}</dt><dd>{f.m(view.lo[1])}</dd><dd className="sub">{f.long(view.lo[0])}</dd></div>}
         {view.avg !== null && <div><dt>{h.average}</dt><dd>{f.m(view.avg)}</dd></div>}
