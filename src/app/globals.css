@@ -208,6 +208,7 @@ thead th { font-weight: 600; color: var(--tinta-2); font-size: .92rem; } tbody t
 /* Mapa */
 .map { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px 28px; margin: 20px 0 40px; align-items: start; }
 .map-main { min-width: 0; } .map-frame { position: relative; }
+.map-canvas.leaflet-container, .map-canvas { background: #8DB890; }
 .map-canvas { height: 540px; background: #8DB890; border-radius: 12px; z-index: 0; font-family: var(--f); } .map-tall .map-canvas { height: clamp(460px, 70svh, 720px); }
 .map-jump { position: absolute; left: 12px; top: 12px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-right: 56px; }
 .map-jump button { background: var(--folha); border: 0; border-radius: 8px; min-height: 40px; padding: 6px 14px; font-weight: 600; font-size: .95rem; cursor: pointer; box-shadow: 0 1px 6px #0e352940; } .map-jump button:hover { background: #fff; color: var(--azul); }
