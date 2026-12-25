@@ -24,4 +24,6 @@ Os campos `flood`, `severeFlood` e `since` em `src/lib/stations.ts` guardam as r
 
 ## Fontes
 
-Cotas: Agência Nacional de Águas e Saneamento Básico (ANA) e Porto de Manaus. Cotas de inundação: boletins da ANA e do SGB. Rios e fronteiras: Natural Earth (domínio público).
+Cotas: Agência Nacional de Águas e Saneamento Básico (ANA) e Porto de Manaus. Cotas de inundação: boletins da ANA e do SGB. Contorno dos rios: EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021). Relevo: Terrain Tiles na AWS. Fronteiras: Natural Earth (domínio público).
+
+As imagens em `public/mapa` já vêm prontas. Para refazê-las: `cd scripts/mapa`, baixe `ne_10m_rivers_lake_centerlines.json` (Natural Earth) em `ne/` e rode `python3 get.py && python3 out.py` (precisa de numpy e Pillow). `fix.json` corrige à mão onde passa cada tipo de água perto de Manaus.

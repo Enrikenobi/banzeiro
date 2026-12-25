@@ -34,7 +34,9 @@ export const en: Dict = {
   },
   table: { station: "Station", river: "River", level: "Level", d1: "1 day", d7: "7 days", d30: "30 days", vsMean: "Against average", date: "Date", range: "Between low and high", state: "Status" },
   chart: { median: "Median", normalBand: "Normal range", observed: "Observed", forecast: "Forecast", likely: "Likely range", meters: "meters", tableView: "View as table", hide: "Hide table", day: "Day", year: "Year", noReading: "no reading", max: "Highest", min: "Lowest", mean: "Average" },
+  heat: { title: "{n} years in one picture", diffText: "Each row is a year and each column a day. Red means the river was lower than normal for the date; blue means higher.", levelText: "Each row is a year and each column a day. The darker the blue, the higher the level.", diff: "Difference from normal", level: "Level", lower: "lower", higher: "higher", normal: "normal" },
   history: {
+    hint: "Drag across the chart to zoom in, or move the window below it.", window: "Period shown",
     title: "History", intro: "Every daily level since {year}. Pick a period or set the dates.",
     p30: "30 days", p1y: "1 year", p5y: "5 years", p20y: "20 years", all: "All", from: "From", to: "To",
     highest: "Highest in period", lowest: "Lowest in period", average: "Average in period", download: "Download CSV",
@@ -56,6 +58,7 @@ export const en: Dict = {
     peaks: "Peaks", lows: "Lows", years: "{n} years",
   },
   forecast: {
+    half: "Half of cases", analogs: "Similar years", average: "Weighted average", versus: "{v} compared with today",
     title: "Forecast", intro: "A statistical estimate made only from past river levels. It does not use rainfall forecasts and does not replace official alerts from Brazil's Civil Defense and Geological Survey (SGB).",
     in: "In {n} days", in1: "In 1 day", range: "{lo} to {hi}",
     howTitle: "How it is calculated",
@@ -73,8 +76,9 @@ export const en: Dict = {
     weak: "At this time of year the link is weak, so read the range, not the central number.",
     xToday: "Level on this date", yPeak: "Following peak", yLow: "Following low", now: "Today",
   },
-  map: { title: "Map", text: "Tap a station to see its level. How full the marker is shows where the river stands between the lowest and highest levels ever measured there.", details: "See history", legend: "Status for the date", nodata: "No data", zoomIn: "Zoom in", zoomOut: "Zoom out" },
+  map: { title: "Map", text: "Tap a station to see its level, and use the timeline to watch the water travel from the Andes down to Óbidos. How full each marker is shows where the river stands between the lowest and highest levels ever measured there.", details: "See history", legend: "Status for the date", nodata: "No data", zoomIn: "Zoom in", zoomOut: "Zoom out", timeline: "Last 12 months", play: "Play the river's pulse", pause: "Pause", basin: "Whole basin", meeting: "Meeting of the Waters", waters: "Water colour", black: "Black", white: "White, silty", clear: "Clear", dayShown: "Day shown on the map" },
   about: {
+    mapT: "The map", map: "River outlines come from 37 years of Landsat satellite images compiled by the European Commission's Joint Research Centre, and the relief from Terrain Tiles. In zoomed-out views, rivers are drawn wider than they are so you can see them. Colours follow Harald Sioli's classification into black, white and clear waters, and are approximate away from the main rivers.",
     title: "Data and method",
     sourceT: "Where the numbers come from", source: "Levels come from Brazil's national hydrological network, published by the National Water and Sanitation Agency (ANA). We use two services: the daily historical series and the automatic readings from telemetry stations. In Manaus, the daily reading is the one from the Port of Manaus gauge, once published.",
     dailyT: "One level per day", daily: "When a day has more than one version, the most reliable wins: first the data reviewed by ANA, then the raw data, then the median of that day's automatic readings. In Manaus the Port's reading outranks raw data, and the automatic sensor is adjusted to the Port's gauge until the day's reading is out. Readings with clear sensor faults are discarded.",
@@ -85,6 +89,6 @@ export const en: Dict = {
     nameT: "The name", name: "In the Amazon, banzeiro is the wave that boats and wind raise on the river. The title lettering honors the abridores de letras, the sign painters who hand-letter the names of the region's boats.",
     statusT: "Collection status", lastDay: "Last day", firstDay: "First day", days: "Days measured",
   },
-  footer: "Data: ANA and Port of Manaus. Map: Natural Earth. Independent site, not affiliated with any government agency.",
+  footer: "Data: ANA and Port of Manaus. Map: EC JRC/Google, Terrain Tiles and Natural Earth. Independent site, not affiliated with any government agency.",
   notFound: "This page does not exist.", backHome: "Go to the start",
 };

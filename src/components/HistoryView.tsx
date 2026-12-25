@@ -5,6 +5,7 @@ import { fill, formatter } from "@/i18n/format";
 import { at, isoDay, lastDay, toDay, type Series } from "@/lib/series";
 import { Chart } from "./Chart";
 import { Loading } from "./Loading";
+import { Navigator } from "./Navigator";
 import { COLORS, dayTicks } from "./ticks";
 import { useSeries } from "./useSeries";
 
@@ -53,6 +54,7 @@ function Explorer({ lang, s, slug, flood }: { lang: Lang; s: Series; slug: strin
     setPreset(null);
     setRange(([x, y]) => (which === 0 ? [Math.min(d, y - 7), y] : [x, Math.max(d, x + 7)]));
   };
+  const zoom = (x: number, y: number) => { setPreset(null); const w = Math.max(14, y - x); const from = Math.max(s.start, Math.min(x, end - w)); setRange([from, Math.min(end, from + w)]); };
   const csv = () => {
     const rows = ["data;cota_cm"];
     for (let d = a; d <= b; d++) { const y = at(s, d); if (y !== null) rows.push(`${isoDay(d)};${y}`); }
@@ -62,7 +64,7 @@ function Explorer({ lang, s, slug, flood }: { lang: Lang; s: Series; slug: strin
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const main = [{ id: "o", label: view.n > 1 ? t.chart.mean : t.chart.observed, color: COLORS.main, pts: view.line }];
+  const main = [{ id: "o", label: view.n > 1 ? t.chart.mean : t.chart.observed, color: COLORS.main, pts: view.line, area: view.n === 1 }];
   const bands = view.n > 1 ? [{ id: "mm", label: `${t.chart.min} – ${t.chart.max}`, color: COLORS.main, pts: view.band, strong: true }] : [];
   return (
     <>
@@ -74,7 +76,9 @@ function Explorer({ lang, s, slug, flood }: { lang: Lang; s: Series; slug: strin
         <label>{h.to}<input type="date" value={isoDay(b)} min={isoDay(s.start)} max={isoDay(end)} onChange={(e) => setDate(1, e.target.value)} /></label>
       </div>
       <Chart title={h.title} t={t.chart} lines={main} bands={bands} refs={flood ? [{ y: flood, label: t.flood.flood }] : []}
-        xTicks={dayTicks(a, b, f)} fx={f.long} fy={f.m} fyTick={(y) => f.n(y / 100, Math.abs(y % 100) > 0.01 ? 1 : 0)} unit={t.chart.meters} height={420} />
+        xTicks={dayTicks(a, b, f)} fx={f.long} fy={f.m} fyTick={(y) => f.n(y / 100, Math.abs(y % 100) > 0.01 ? 1 : 0)} unit={t.chart.meters} height={420} onZoom={zoom} dotLast={b === end ? ["o"] : []} />
+      <Navigator s={s} a={a} b={b} onChange={zoom} f={f} label={h.window} />
+      <p className="note small">{h.hint}</p>
       {view.n > 1 && <p className="note">{fill(h.grouped, { n: view.n })}</p>}
       <dl className="facts">
         {view.hi && <div><dt>{h.highest}</dt><dd>{f.m(view.hi[1])}</dd><dd className="sub">{f.long(view.hi[0])}</dd></div>}

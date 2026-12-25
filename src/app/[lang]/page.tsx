@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { Encontro } from "@/components/Encontro";
 import { MapView } from "@/components/MapView";
-import { StationTable } from "@/components/StationTable";
+import { HeatMap } from "@/components/HeatMap";
+import { ForecastChart } from "@/components/ForecastChart";
 import { YearChart } from "@/components/YearChart";
 import { fill } from "@/i18n/format";
 import { forecast, today } from "@/lib/analysis";
 import { getAll, getLatestReadings } from "@/lib/data";
 import { meta, pageLang } from "@/lib/page";
-import { isoDay } from "@/lib/series";
-import { mapStation, yearData } from "@/lib/view";
+import { at, isoDay, lastDay, yearOf } from "@/lib/series";
+import { lastOfAll, mapStation, yearData } from "@/lib/view";
 
 export const revalidate = 900;
 type P = { params: Promise<{ lang: string }> };
@@ -28,10 +29,11 @@ export default async function Home({ params }: P) {
   });
   const withData = main.filter((m) => m.now);
   const next = withData.map((m) => ({ ...m, fc: forecast(m.series) }));
+  const end = lastOfAll(all);
   return (
     <>
       <Encontro t={t} f={f} sides={[main[0], main[1]]} />
-      <div className="wrap">
+      <div className="wrap wrap-home">
         {withData.length > 0 && (
           <section>
             <h2>{t.home.yearTitle}</h2>
@@ -45,10 +47,11 @@ export default async function Home({ params }: P) {
           <section>
             <h2>{t.home.nextTitle}</h2>
             <div className="duo">
-              {next.map(({ station, fc }) => fc && (
+              {next.map(({ station, series, fc }) => fc && (
                 <div key={station.slug} className={`next next-${station.river}`}>
                   <h3>{t.river[station.river]}, {station.name}</h3>
                   <p>{fill(t.home.nextText, { a: f.m(fc.points[6].cm), b: f.m(fc.points[29].cm), lo: f.m(fc.points[29].lo), hi: f.m(fc.points[29].hi) })}</p>
+                  <ForecastChart small lang={lang} title={`${t.home.nextTitle}: ${station.name}`} day={fc.day} past={Array.from({ length: 30 }, (_, i) => at(series, fc.day - 29 + i))} points={fc.points.map(({ h, cm, lo, hi, lo50, hi50 }) => ({ h, cm, lo, hi, lo50, hi50 }))} />
                   <Link href={`/${lang}/previsao/${station.slug}`}>{t.home.seeForecast}</Link>
                 </div>
               ))}
@@ -58,9 +61,17 @@ export default async function Home({ params }: P) {
         <section>
           <h2>{t.home.basinTitle}</h2>
           <p className="lead">{t.home.basinText}</p>
-          <MapView lang={lang} stations={all.map((x) => mapStation(x.station, x.series))} />
-          <StationTable lang={lang} t={t} f={f} rows={all.map((x) => ({ station: x.station, now: today(x.series) }))} />
+          <MapView lang={lang} end={end} stations={all.map((x) => mapStation(x.station, x.series, end))} />
+          <p className="more"><Link className="btn" href={`/${lang}/mapa`}>{t.home.openMap}</Link></p>
         </section>
+        {main[0].now && (
+          <section>
+            <h2>{fill(t.heat.title, { n: yearOf(lastDay(main[0].series)) - yearOf(main[0].series.start) + 1 })}</h2>
+            <p className="sub">{main[0].station.name}, {t.river.negro}</p>
+            <HeatMap lang={lang} slug="manaus" />
+            <p className="more"><Link className="btn" href={`/${lang}/estatisticas/manaus`}>{t.nav.stats}</Link></p>
+          </section>
+        )}
       </div>
     </>
   );

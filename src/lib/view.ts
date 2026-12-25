@@ -19,17 +19,23 @@ export function yearData(st: Station, s: Series): YearData {
   return { slug: st.slug, label: st.name, year, cur: calendarYear(s, year), prev: calendarYear(s, year - 1), p10: round(n.p10), p50: round(n.p50), p90: round(n.p90), flood: st.flood, severeFlood: st.severeFlood };
 }
 
-export function mapStation(station: Station, series: Series): MapStation {
-  const n = today(series);
+/** Estação para o mapa, com os 365 dias até `end`. */
+export function mapStation(station: Station, series: Series, end: number): MapStation {
   const { slug, name, river, lat, lng } = station;
+  const n = today(series);
+  const base = { slug, name, river, lat, lng };
+  if (!n) return { ...base, now: null, lo: 0, hi: 1, track: new Array(365).fill(null), p10: [], p90: [] };
+  const norm = normals(series, yearOf(end));
+  const days = Array.from({ length: 365 }, (_, i) => end - 364 + i);
   return {
-    slug, name, river, lat, lng,
-    now: n && {
-      cm: n.cm, day: n.day, d7: n.d7, state: n.state, vsMean: n.cm - n.dateMean,
-      frac: (n.cm - n.recordMin.min) / Math.max(1, n.recordMax.max - n.recordMin.min),
-    },
+    ...base, now: { cm: n.cm, day: n.day, d7: n.d7, state: n.state }, lo: n.recordMin.min, hi: n.recordMax.max,
+    track: days.map((d) => at(series, d)),
+    p10: n.state === "none" ? [] : days.map((d) => Math.round(norm.p10[calendarIndex(d)])),
+    p90: n.state === "none" ? [] : days.map((d) => Math.round(norm.p90[calendarIndex(d)])),
   };
 }
+/** Último dia com leitura em qualquer estação. */
+export const lastOfAll = (all: { series: Series }[]) => Math.max(0, ...all.filter((x) => x.series.v.length).map((x) => lastDay(x.series)));
 
 /** Diferença diária para a média da data, nos últimos 365 dias até `end`. */
 export function anomaly(s: Series, end: number): (number | null)[] {

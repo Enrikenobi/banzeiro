@@ -48,7 +48,7 @@ function Years({ lang, s, flood }: { lang: Lang; s: Series; flood?: number }) {
       if (pts.length && pts[pts.length - 1][0] === x) continue;
       pts.push([x, s.v[d - s.start] ?? null]);
     }
-    return [{ id: String(y), label: String(y), color: SLOTS[i], pts }];
+    return [{ id: String(y), label: String(y), end: String(y), color: SLOTS[i], pts }];
   }), [slots, s]);
   const bands = useMemo(() => [{ id: "n", label: t.chart.normalBand, color: COLORS.band, pts: norm.p10.map((lo, x) => [x, lo, norm.p90[x]] as [number, number, number]) }], [norm, t]);
   const suggest = [{ y: now, l: String(now) }, { y: top, l: `${c.bigFlood}, ${top}` }, { y: bottom, l: `${c.bigDrought}, ${bottom}` }].filter((x) => !slots.includes(x.y));

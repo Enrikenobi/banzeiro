@@ -3,7 +3,8 @@ import { StationTable } from "@/components/StationTable";
 import { today } from "@/lib/analysis";
 import { getAll } from "@/lib/data";
 import { meta, pageLang } from "@/lib/page";
-import { mapStation } from "@/lib/view";
+import { PageHead } from "@/components/PageHead";
+import { lastOfAll, mapStation } from "@/lib/view";
 
 export const revalidate = 900;
 type P = { params: Promise<{ lang: string }> };
@@ -14,11 +15,14 @@ export async function generateMetadata({ params }: P) {
 export default async function Page({ params }: P) {
   const { lang, t, f } = await pageLang(params);
   const all = await getAll();
+  const end = lastOfAll(all);
   return (
-    <div className="wrap">
-      <div className="head"><div><h1>{t.map.title}</h1><p className="lead">{t.map.text}</p></div></div>
-      <MapView tall lang={lang} stations={all.map((x) => mapStation(x.station, x.series))} />
+    <>
+    <PageHead title={t.map.title} text={t.map.text} />
+    <div className="wrap wrap-wide">
+      <MapView tall lang={lang} end={end} stations={all.map((x) => mapStation(x.station, x.series, end))} />
       <StationTable lang={lang} t={t} f={f} rows={all.map((x) => ({ station: x.station, now: today(x.series) }))} />
     </div>
+    </>
   );
 }

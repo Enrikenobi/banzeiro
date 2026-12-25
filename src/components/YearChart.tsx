@@ -19,9 +19,9 @@ export function YearChart({ lang, data }: { lang: Lang; data: YearData[] }) {
   const { lines, bands, refs } = useMemo(() => {
     const cal = (a: (number | null)[]) => a.map((y, x) => [x, y] as [number, number | null]);
     const lines: Line[] = [
-      { id: "prev", label: String(d.year - 1), color: COLORS.ochre, pts: cal(d.prev), thin: true },
+      { id: "prev", label: String(d.year - 1), color: COLORS.ochre, pts: cal(d.prev), thin: true, end: String(d.year - 1) },
       { id: "med", label: t.chart.median, color: COLORS.band, pts: cal(d.p50), dash: true, thin: true },
-      { id: "cur", label: String(d.year), color: COLORS.main, pts: cal(d.cur) },
+      { id: "cur", label: String(d.year), color: COLORS.main, pts: cal(d.cur), end: String(d.year) },
     ];
     return {
       lines: lines.filter((l) => l.pts.some((p) => p[1] !== null)),
@@ -37,7 +37,7 @@ export function YearChart({ lang, data }: { lang: Lang; data: YearData[] }) {
         </div>
       )}
       <Chart title={`${t.home.yearTitle}: ${d.label}`} t={t.chart} lines={lines} bands={bands} refs={refs} xTicks={calendarTicks(f)}
-        fx={(x) => f.dayMonth(dayOf(2001, 0, 1) + x)} fy={f.m} fyTick={(y) => f.n(y / 100)} unit={t.chart.meters} dotLast={["cur"]} />
+        fx={(x) => f.dayMonth(dayOf(2001, 0, 1) + x)} fy={f.m} fyTick={(y) => f.n(y / 100)} unit={t.chart.meters} height={400} dotLast={["cur"]} />
     </>
   );
 }

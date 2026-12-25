@@ -34,7 +34,9 @@ export const es: Dict = {
   },
   table: { station: "Estación", river: "Río", level: "Nivel", d1: "1 día", d7: "7 días", d30: "30 días", vsMean: "Frente al promedio", date: "Fecha", range: "Entre mínimo y máximo", state: "Situación" },
   chart: { median: "Mediana", normalBand: "Rango normal", observed: "Observado", forecast: "Pronóstico", likely: "Rango probable", meters: "metros", tableView: "Ver en tabla", hide: "Ocultar tabla", day: "Día", year: "Año", noReading: "sin lectura", max: "Máximo", min: "Mínimo", mean: "Promedio" },
+  heat: { title: "{n} años en una imagen", diffText: "Cada fila es un año y cada columna, un día. En rojo el río estaba más bajo de lo normal para la fecha; en azul, más alto.", levelText: "Cada fila es un año y cada columna, un día. Cuanto más oscuro el azul, más alto el nivel.", diff: "Diferencia con lo normal", level: "Nivel", lower: "más bajo", higher: "más alto", normal: "normal" },
   history: {
+    hint: "Arrastra sobre el gráfico para acercar un tramo, o mueve la ventana de abajo.", window: "Período mostrado",
     title: "Historial", intro: "Todos los niveles diarios desde {year}. Elija un período o ajuste las fechas.",
     p30: "30 días", p1y: "1 año", p5y: "5 años", p20y: "20 años", all: "Todo", from: "Desde", to: "Hasta",
     highest: "Más alto del período", lowest: "Más bajo del período", average: "Promedio del período", download: "Descargar CSV",
@@ -56,6 +58,7 @@ export const es: Dict = {
     peaks: "Picos", lows: "Mínimos", years: "{n} años",
   },
   forecast: {
+    half: "Mitad de los casos", analogs: "Años parecidos", average: "Media ponderada", versus: "{v} respecto a hoy",
     title: "Pronóstico", intro: "Estimación estadística hecha solo con el historial de niveles. No considera lluvia pronosticada ni sustituye las alertas de la Defensa Civil y del Servicio Geológico de Brasil (SGB).",
     in: "En {n} días", in1: "En 1 día", range: "{lo} a {hi}",
     howTitle: "Cómo se calcula",
@@ -73,8 +76,9 @@ export const es: Dict = {
     weak: "En esta época la relación es débil: lea el rango, no el número central.",
     xToday: "Nivel en esta fecha", yPeak: "Pico siguiente", yLow: "Mínimo siguiente", now: "Hoy",
   },
-  map: { title: "Mapa", text: "Toque una estación para ver el nivel. Cuanto más lleno está el marcador, más cerca está el río del máximo medido allí.", details: "Ver historial", legend: "Situación para la fecha", nodata: "Sin datos", zoomIn: "Acercar", zoomOut: "Alejar" },
+  map: { title: "Mapa", text: "Toca una estación para ver el nivel y usa la línea de tiempo para ver el agua bajar de los Andes hasta Óbidos. Lo lleno que está el marcador muestra la posición del río entre la mínima y la máxima medidas allí.", details: "Ver historial", legend: "Situación para la fecha", nodata: "Sin datos", zoomIn: "Acercar", zoomOut: "Alejar", timeline: "Últimos 12 meses", play: "Ver el pulso del río", pause: "Pausar", basin: "Toda la cuenca", meeting: "Encuentro de las Aguas", waters: "Color del agua", black: "Negras", white: "Blancas, turbias", clear: "Claras", dayShown: "Día mostrado en el mapa" },
   about: {
+    mapT: "El mapa", map: "El contorno de los ríos viene de 37 años de imágenes de satélite Landsat, reunidas por el Joint Research Centre de la Comisión Europea, y el relieve, de Terrain Tiles. En las vistas alejadas, los ríos aparecen más anchos de lo que son para que se puedan ver. Los colores siguen la clasificación de Harald Sioli en aguas negras, blancas y claras, y son aproximados lejos de los ríos principales.",
     title: "Datos y método",
     sourceT: "De dónde vienen los números", source: "Los niveles son de la red hidrometeorológica nacional de Brasil, publicados por la Agencia Nacional de Aguas y Saneamiento Básico (ANA). Usamos dos servicios: la serie histórica diaria y las lecturas automáticas de las estaciones con telemetría. En Manaos, la lectura diaria es la de la regla del Puerto de Manaos, cuando ya está publicada.",
     dailyT: "Un nivel por día", daily: "Cuando hay más de una versión del mismo día, vale la más confiable: primero el dato revisado por la ANA, luego el dato bruto, luego la mediana de las lecturas automáticas del día. En Manaos, la lectura del Puerto vale más que el dato bruto, y el sensor automático se ajusta a la regla del Puerto hasta que sale la lectura del día. Se descartan las lecturas con fallas evidentes del sensor.",
@@ -85,6 +89,6 @@ export const es: Dict = {
     nameT: "El nombre", name: "En la Amazonia, banzeiro es la ola que los barcos y el viento levantan en el río. Las letras del título homenajean a los abridores de letras, que pintan a mano los nombres de los barcos de la región.",
     statusT: "Estado de la recopilación", lastDay: "Último día", firstDay: "Primer día", days: "Días medidos",
   },
-  footer: "Datos: ANA y Puerto de Manaos. Mapa: Natural Earth. Sitio independiente, sin vínculo con organismos públicos.",
+  footer: "Datos: ANA y Puerto de Manaos. Mapa: EC JRC/Google, Terrain Tiles y Natural Earth. Sitio independiente, sin vínculo con organismos públicos.",
   notFound: "Esta página no existe.", backHome: "Ir al inicio",
 };

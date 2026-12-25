@@ -4,6 +4,7 @@ import type { Today } from "@/lib/analysis";
 import { lastDay, yearOf, type Series } from "@/lib/series";
 import type { Station } from "@/lib/stations";
 import { Lettering } from "./Lettering";
+import { Boat, Forest, House, Meeting, Sun } from "./Scene";
 
 export type Side = { station: Station; now: Today | null; series: Series; time?: string };
 
@@ -19,22 +20,12 @@ export function Encontro({ t, f, sides }: { t: Dict; f: Fmt; sides: [Side, Side]
         <h1><Lettering id="lt" /><span className="vh">{t.title}</span></h1>
         <p>{t.tagline}</p>
       </div>
+      <Sun />
       <Forest />
       {sides.map((s, i) => <Water key={s.station.slug} side={s} t={t} f={f} right={i === 1} />)}
+      <Meeting />
       <Regua sides={sides} f={f} />
     </section>
-  );
-}
-
-function Forest() {
-  const canopy = "M0 60 V34 q18-22 40-10 q14-26 44-12 q20-20 44 0 q26-18 46 6 q18-24 46-8 q22-22 50 2 q18-18 40-2 q26-24 52 0 q20-16 40 4 q22-24 50-6 q24-20 46 6 q20-18 44-4 q22-22 48 2 q18-20 44-2 q24-20 48 4 q18-22 44-4 q24-22 50 4 q20-18 44 0 q24-20 48 4 q16-18 42-2 q22-20 40 6 V60Z";
-  return (
-    <div className="forest" aria-hidden>
-      <svg className="canopy" viewBox="0 0 950 60" preserveAspectRatio="none"><path d={canopy} /></svg>
-      <svg className="trunks"><defs><pattern id="tr" width="190" height="600" patternUnits="userSpaceOnUse">
-        <path d="M14 0v600M62 0v600M101 0v600M153 0v600" strokeWidth="7" /><path d="M36 0v600M84 0v600M126 0v600M177 0v600" strokeWidth="3" />
-      </pattern></defs><rect width="100%" height="100%" fill="url(#tr)" /></svg>
-    </div>
   );
 }
 
@@ -51,7 +42,10 @@ function Water({ side: { station, now, series, time }, t, f, right }: { side: Si
         </>
       )}
       <div className="body">
-        <svg className="wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden><path d="M0 14V8q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V14Z" /></svg>
+        {right ? <House /> : <Boat />}
+        <div className="wave-clip" aria-hidden><svg className="wave" viewBox="0 0 800 14" preserveAspectRatio="none"><path d="M0 14V8q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V14Z" /></svg></div>
+        <svg className="ripples" aria-hidden><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
+          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg>
       </div>
       <div className="read">
         <h2>{t.river[station.river]} <span>{station.name}</span></h2>

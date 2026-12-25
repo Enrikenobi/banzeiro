@@ -33,7 +33,9 @@ export const pt = {
   },
   table: { station: "Estação", river: "Rio", level: "Cota", d1: "1 dia", d7: "7 dias", d30: "30 dias", vsMean: "Contra a média", date: "Data", range: "Entre mínima e máxima", state: "Situação" },
   chart: { median: "Mediana", normalBand: "Faixa normal", observed: "Observado", forecast: "Previsão", likely: "Faixa provável", meters: "metros", tableView: "Ver em tabela", hide: "Ocultar tabela", day: "Dia", year: "Ano", noReading: "sem leitura", max: "Máxima", min: "Mínima", mean: "Média" },
+  heat: { title: "{n} anos em uma imagem", diffText: "Cada linha é um ano e cada coluna, um dia. No vermelho o rio estava mais baixo que o normal da data; no azul, mais alto.", levelText: "Cada linha é um ano e cada coluna, um dia. Quanto mais escuro o azul, mais alta a cota.", diff: "Diferença do normal", level: "Cota", lower: "mais baixo", higher: "mais alto", normal: "normal" },
   history: {
+    hint: "Arraste sobre o gráfico para aproximar um trecho, ou mova a janela abaixo dele.", window: "Período mostrado",
     title: "Histórico", intro: "Todas as cotas diárias desde {year}. Escolha um período ou ajuste as datas.",
     p30: "30 dias", p1y: "1 ano", p5y: "5 anos", p20y: "20 anos", all: "Tudo", from: "De", to: "Até",
     highest: "Mais alta no período", lowest: "Mais baixa no período", average: "Média no período", download: "Baixar CSV",
@@ -55,6 +57,7 @@ export const pt = {
     peaks: "Picos", lows: "Mínimas", years: "{n} anos",
   },
   forecast: {
+    half: "Metade dos casos", analogs: "Anos parecidos", average: "Média ponderada", versus: "{v} em relação a hoje",
     title: "Previsão", intro: "Estimativa estatística feita só com o histórico de cotas. Não considera chuva prevista e não substitui os alertas da Defesa Civil e do SGB.",
     in: "Em {n} dias", in1: "Em 1 dia", range: "{lo} a {hi}",
     howTitle: "Como a conta é feita",
@@ -72,8 +75,9 @@ export const pt = {
     weak: "Nesta época a relação é fraca, então leia a faixa, não o número central.",
     xToday: "Cota nesta data", yPeak: "Pico seguinte", yLow: "Mínima seguinte", now: "Hoje",
   },
-  map: { title: "Mapa", text: "Toque em uma estação para ver a cota. O quanto o marcador está cheio mostra a posição do rio entre a mínima e a máxima já medidas ali.", details: "Ver histórico", legend: "Situação para a data", nodata: "Sem dados", zoomIn: "Aproximar", zoomOut: "Afastar" },
+  map: { title: "Mapa", text: "Toque em uma estação para ver a cota e use a linha do tempo para ver a água descer dos Andes até Óbidos. O quanto o marcador está cheio mostra a posição do rio entre a mínima e a máxima já medidas ali.", details: "Ver histórico", legend: "Situação para a data", nodata: "Sem dados", zoomIn: "Aproximar", zoomOut: "Afastar", timeline: "Últimos 12 meses", play: "Ver o pulso do rio", pause: "Pausar", basin: "Toda a bacia", meeting: "Encontro das Águas", waters: "Cor da água", black: "Pretas", white: "Brancas, barrentas", clear: "Claras", dayShown: "Dia mostrado no mapa" },
   about: {
+    mapT: "O mapa", map: "O contorno dos rios vem de 37 anos de imagens de satélite Landsat, reunidas pelo Joint Research Centre da Comissão Europeia, e o relevo, do Terrain Tiles. Nas vistas afastadas, os rios aparecem mais largos do que são, para que se possa vê-los. As cores seguem a classificação de Harald Sioli em águas pretas, brancas e claras, e são aproximadas longe dos rios principais.",
     title: "Dados e método",
     sourceT: "De onde vêm os números", source: "As cotas são da rede hidrometeorológica nacional, publicadas pela Agência Nacional de Águas e Saneamento Básico (ANA). Usamos dois serviços: a série histórica diária e as leituras automáticas das estações com telemetria. Em Manaus, a leitura diária é a da régua do Porto de Manaus, quando já publicada.",
     dailyT: "Uma cota por dia", daily: "Quando há mais de uma versão do mesmo dia, vale a mais confiável: primeiro o dado revisado pela ANA, depois o dado bruto, depois a mediana das leituras automáticas do dia. Em Manaus, a leitura do Porto vale mais que o dado bruto, e o sensor automático é ajustado à régua do Porto até sair a leitura do dia. Leituras com defeito evidente do sensor são descartadas.",
@@ -84,7 +88,7 @@ export const pt = {
     nameT: "O nome", name: "Banzeiro é como se chama, na Amazônia, a onda que os barcos e o vento levantam no rio. As letras do título homenageiam os abridores de letras, que pintam à mão os nomes dos barcos da região.",
     statusT: "Situação da coleta", lastDay: "Último dia", firstDay: "Primeiro dia", days: "Dias medidos",
   },
-  footer: "Dados: ANA e Porto de Manaus. Mapa: Natural Earth. Site independente, sem vínculo com órgãos públicos.",
+  footer: "Dados: ANA e Porto de Manaus. Mapa: EC JRC/Google, Terrain Tiles e Natural Earth. Site independente, sem vínculo com órgãos públicos.",
   notFound: "Esta página não existe.", backHome: "Ir para o início",
 };
 export type Dict = typeof pt;

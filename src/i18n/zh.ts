@@ -34,7 +34,9 @@ export const zh: Dict = {
   },
   table: { station: "水文站", river: "河流", level: "水位", d1: "1天", d7: "7天", d30: "30天", vsMean: "与平均值相比", date: "日期", range: "在历史最低与最高之间的位置", state: "状态" },
   chart: { median: "中位数", normalBand: "正常范围", observed: "实测", forecast: "预测", likely: "可能范围", meters: "米", tableView: "以表格查看", hide: "隐藏表格", day: "日期", year: "年份", noReading: "无读数", max: "最高", min: "最低", mean: "平均" },
+  heat: { title: "一张图看 {n} 年", diffText: "每行是一年，每列是一天。红色表示水位低于该日期的正常值，蓝色表示高于正常值。", levelText: "每行是一年，每列是一天。蓝色越深，水位越高。", diff: "与正常值之差", level: "水位", lower: "偏低", higher: "偏高", normal: "正常" },
   history: {
+    hint: "在图上拖动可放大某一段，也可移动下方的窗口。", window: "显示的时段",
     title: "历史", intro: "{year}年以来的全部每日水位。选择时段或设定日期。",
     p30: "30天", p1y: "1年", p5y: "5年", p20y: "20年", all: "全部", from: "从", to: "至",
     highest: "时段内最高", lowest: "时段内最低", average: "时段内平均", download: "下载CSV",
@@ -56,6 +58,7 @@ export const zh: Dict = {
     peaks: "最高", lows: "最低", years: "{n}年",
   },
   forecast: {
+    half: "半数情况", analogs: "相似年份", average: "加权平均", versus: "与今天相比 {v}",
     title: "预测", intro: "仅根据历史水位得出的统计估算，不考虑降雨预报，也不能代替巴西民防部门和巴西地质调查局（SGB）的预警。",
     in: "{n}天后", in1: "1天后", range: "{lo}至{hi}",
     howTitle: "计算方法",
@@ -73,8 +76,9 @@ export const zh: Dict = {
     weak: "这个时节的相关性较弱，请参考范围而非中间值。",
     xToday: "该日期水位", yPeak: "随后的最高水位", yLow: "随后的最低水位", now: "今天",
   },
-  map: { title: "地图", text: "点按水文站查看水位。标记的填充程度表示河流处于该站历史最低与最高水位之间的位置。", details: "查看历史", legend: "该日期的状态", nodata: "无数据", zoomIn: "放大", zoomOut: "缩小" },
+  map: { title: "地图", text: "点击站点查看水位，并用时间轴观看河水从安第斯山流向奥比杜斯。标记的填充高度表示当前水位在该站历史最低与最高水位之间的位置。", details: "查看历史", legend: "该日期的状态", nodata: "无数据", zoomIn: "放大", zoomOut: "缩小", timeline: "过去 12 个月", play: "播放河流的涨落", pause: "暂停", basin: "整个流域", meeting: "两河交汇处", waters: "水色", black: "黑水", white: "白水（浑浊）", clear: "清水", dayShown: "地图显示的日期" },
   about: {
+    mapT: "地图", map: "河流轮廓来自欧盟委员会联合研究中心汇编的 37 年 Landsat 卫星影像，地形来自 Terrain Tiles。缩小查看时，为便于辨认，河流画得比实际更宽。颜色按 Harald Sioli 的黑水、白水、清水分类，远离主要河流处为近似值。",
     title: "数据与方法",
     sourceT: "数据来源", source: "水位数据来自巴西国家水文气象网，由巴西国家水务与基础卫生局（ANA）发布。我们使用两项服务：每日历史序列和遥测站的自动读数。马瑙斯的每日读数以马瑙斯港水尺为准（发布后采用）。",
     dailyT: "每天一个水位", daily: "同一天有多个版本时，采用最可靠的：首先是ANA审核过的数据，其次是原始数据，最后是当天自动读数的中位数。在马瑙斯，港口读数优先于原始数据；当天读数发布之前，自动传感器数据按港口水尺校正。明显的传感器故障读数会被剔除。",
@@ -85,6 +89,6 @@ export const zh: Dict = {
     nameT: "名称由来", name: "在亚马孙，banzeiro 指船只和风在河面掀起的波浪。标题字体致敬当地的“abridores de letras”，即手绘船名的画师。",
     statusT: "采集状态", lastDay: "最后日期", firstDay: "最早日期", days: "实测天数",
   },
-  footer: "数据：ANA 与马瑙斯港。地图：Natural Earth。本站为独立网站，与政府机构无关。",
+  footer: "数据：ANA 与马瑙斯港。地图：EC JRC/Google、Terrain Tiles 和 Natural Earth。本站为独立网站，与政府机构无关。",
   notFound: "此页面不存在。", backHome: "回到首页",
 };

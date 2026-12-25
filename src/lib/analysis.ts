@@ -173,7 +173,7 @@ const combine = (list: Analog[]) =>
 
 export type Forecast = {
   day: number; cm: number; features: Feat; scale: Feat; analogs: Analog[];
-  points: { h: number; cm: number; lo: number; hi: number; mae: number; naive: number }[];
+  points: { h: number; cm: number; lo: number; hi: number; lo50: number; hi50: number; mae: number; naive: number }[];
   tests: number;
 };
 
@@ -212,6 +212,7 @@ export function forecast(s: Series): Forecast | null {
     const e = [...errs[h]].sort((a, b) => a - b);
     return {
       h: h + 1, cm: cm + c, lo: cm + c + Math.min(0, quantile(e, 0.1)), hi: cm + c + Math.max(0, quantile(e, 0.9)),
+      lo50: cm + c + Math.min(0, quantile(e, 0.25)), hi50: cm + c + Math.max(0, quantile(e, 0.75)),
       mae: mean(e.map(Math.abs)), naive: mean(naive[h]),
     };
   });

@@ -1,0 +1,130 @@
+/** Desenhos da página inicial: mata, barco de recreio, casa flutuante e o encontro das duas águas. */
+
+// Sorteio com semente fixa: o desenho sai igual no servidor e no navegador.
+function rng(seed: number) {
+  let s = seed;
+  return () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+}
+const n = (x: number) => Math.round(x * 10) / 10;
+const W = 1600, H = 440;
+
+type Dot = [x: number, y: number, r: number];
+const blob = (dots: Dot[]) => dots.map(([x, y, r]) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(r * 0.82)} 0 1 1 ${n(r * 2)} 0a${n(r)} ${n(r * 0.82)} 0 1 1 ${n(-r * 2)} 0`).join("");
+
+function crowns(seed: number, y: number, amp: number, r0: number, r1: number, step: number) {
+  const r = rng(seed), base: Dot[] = [], light: Dot[] = [];
+  for (let x = -20; x < W + 40; x += step * (0.6 + r() * 0.8)) {
+    const rad = r0 + r() * (r1 - r0), cy = y + Math.sin(x / 130 + seed) * amp + (r() - 0.5) * amp;
+    base.push([x, cy, rad]);
+    if (r() > 0.25) light.push([x - rad * 0.22, cy - rad * 0.3, rad * 0.52]);
+  }
+  return { base: blob(base), light: blob(light), fill: `M0 ${y}H${W}V${H}H0Z` };
+}
+
+/** Samaúma: tronco claro com sapopemas e copa em guarda-chuva acima da mata. */
+function samauma(x: number, top: number, s: number, seed: number) {
+  const r = rng(seed), a: Dot[] = [], b: Dot[] = [];
+  for (let i = -4; i <= 4; i++) {
+    const cx = x + i * 17 * s + (r() - 0.5) * 8, cy = top + 22 * s + Math.abs(i) ** 1.6 * 2.2 * s, rad = (21 - Math.abs(i) * 1.6) * s;
+    a.push([cx, cy, rad]);
+    if (i % 2 === 0) b.push([cx - 3 * s, cy - 6 * s, rad * 0.6]);
+  }
+  const y0 = top + 34 * s;
+  return {
+    crown: blob(a), light: blob(b),
+    trunk: `M${n(x - 4 * s)} ${n(y0)}L${n(x - 5 * s)} ${H - 60}L${n(x - 26 * s)} ${H}H${n(x + 26 * s)}L${n(x + 5 * s)} ${H - 60}L${n(x + 4 * s)} ${n(y0)}ZM${n(x)} ${n(y0 + 40 * s)}L${n(x - 40 * s)} ${n(y0)}L${n(x)} ${n(y0 + 30 * s)}L${n(x + 42 * s)} ${n(y0 - 2)}Z`,
+  };
+}
+
+/** Açaizeiro: estipe fino e folhas em arco. */
+function acai(x: number, top: number, s: number) {
+  const leaves = [-1, -0.72, -0.42, -0.12, 0.2, 0.5, 0.8, 1.05].map((k) => {
+    const ex = x + k * 40 * s, ey = top + (Math.abs(k) ** 1.7 * 30 - 22) * s;
+    return `M${n(x)} ${n(top)}Q${n(x + k * 21 * s)} ${n(top - 26 * s)} ${n(ex)} ${n(ey)}Q${n(x + k * 20 * s)} ${n(top - 12 * s)} ${n(x)} ${n(top + 3)}Z`;
+  }).join("");
+  return { leaves, stem: `M${n(x)} ${n(top)}Q${n(x + 6 * s)} ${n((top + H) / 2)} ${n(x + 1)} ${H}` };
+}
+
+const FAR = crowns(7, 84, 10, 16, 30, 26);
+const MID = crowns(23, 118, 9, 20, 36, 30);
+const FRONT = crowns(41, 158, 8, 26, 44, 34);
+const TREES = [samauma(560, 40, 1.1, 5), samauma(1190, 30, 1.25, 9), samauma(150, 52, 1, 3), samauma(1480, 58, 0.9, 13)];
+const PALMS = [acai(322, 112, 1), acai(352, 136, 0.8), acai(655, 128, 0.85), acai(948, 120, 0.95), acai(975, 142, 0.75), acai(1345, 118, 1), acai(1010, 132, 0.7), acai(60, 124, 0.9)];
+const TRUNKS = (() => {
+  const r = rng(77);
+  let thin = "", wide = "";
+  for (let x = 8; x < W; x += 13 + r() * 34) {
+    const w = r(), top = 200 + r() * 40, lean = (r() - 0.5) * 14;
+    const p = `M${n(x)} ${n(top)}Q${n(x + lean)} ${n(top + 110)} ${n(x + lean * 0.4)} ${H}`;
+    if (w > 0.66) wide += p; else thin += p;
+  }
+  return { thin, wide };
+})();
+
+export function Forest() {
+  return (
+    <svg className="forest" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden>
+      <defs><linearGradient id="under" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1C5746" /><stop offset=".3" stopColor="#164737" /><stop offset="1" stopColor="#0A2A20" /></linearGradient></defs>
+      <path d={FAR.fill + FAR.base} fill="#8DB9A4" />
+      <path d={MID.fill + MID.base} fill="#4C8A70" /><path d={MID.light} fill="#5D9A7E" />
+      {TREES.map((t, i) => <g key={i}><path d={t.trunk} fill="#B9B493" /><path d={t.crown} fill="#2B6B53" /><path d={t.light} fill="#3E8264" /></g>)}
+      <path d={FRONT.base} fill="#1C5746" /><rect y="158" width={W} height={H - 158} fill="url(#under)" />
+      <path d={FRONT.light} fill="#276650" />
+      <path d={TRUNKS.thin} stroke="#5E8068" strokeWidth="2.5" fill="none" opacity=".5" /><path d={TRUNKS.wide} stroke="#A9A98A" strokeWidth="6" fill="none" opacity=".42" />
+      {PALMS.map((p, i) => <g key={i}><path d={p.stem} stroke="#A9A98A" strokeWidth="4" fill="none" opacity=".8" /><path d={p.leaves} fill="#3F8F5F" /></g>)}
+    </svg>
+  );
+}
+
+export function Sun() {
+  return (
+    <svg className="sun" viewBox="0 0 400 200" aria-hidden>
+      <circle cx="120" cy="120" r="62" fill="#F5B82E" opacity=".85" />
+      <path d="M250 60q9-10 16 0q8-10 17 0M292 86q7-8 12 0q6-8 13 0M228 96q6-7 11 0q6-7 12 0" fill="none" stroke="#0E3529" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Barco de recreio: dois conveses, redes armadas e faixa pintada no casco. */
+export function Boat() {
+  const posts = [46, 72, 98, 124, 150, 176];
+  return (
+    <svg className="boat" viewBox="0 0 230 112" aria-hidden>
+      <path d="M36 16H190q8 0 10 7H30q1-7 6-7Z" fill="#174A86" /><path d="M31 23H199v4H31Z" fill="#fff" />
+      <path d="M38 27H192V52H38Z" fill="#163F34" /><path d="M30 78H204V54H30Z" fill="#163F34" />
+      <path d="M26 50H204v6H26Z" fill="#fff" /><path d="M26 56H204v2H26Z" fill="#D8371F" />
+      {posts.map((x) => <path key={x} d={`M${x} 27V50M${x} 56V80`} stroke="#fff" strokeWidth="3" />)}
+      <path d="M48 32q11 13 22 0ZM74 32q11 13 22 0Z" fill="#F5B82E" /><path d="M100 32q11 13 22 0ZM48 61q11 13 22 0Z" fill="#D8371F" /><path d="M126 32q11 13 22 0ZM100 61q11 13 22 0Z" fill="#6FA8DC" /><path d="M74 61q11 13 22 0ZM126 61q11 13 22 0Z" fill="#F5B82E" />
+      <path d="M152 27H188l6 23H152Z" fill="#fff" /><path d="M172 32h14l3 10H172Z" fill="#6FA8DC" /><path d="M157 32h10v10h-10Z" fill="#6FA8DC" />
+      <path d="M38 45H150M30 74H178" stroke="#fff" strokeWidth="2" />
+      <path d="M10 78H214q8-1 14-9q-4 26-24 43H26Q12 100 10 78Z" fill="#fff" /><path d="M13 88H217l-4 8H16Z" fill="#174A86" /><path d="M17 98H211l-4 5H20Z" fill="#D8371F" />
+      <path d="M112 16V3" stroke="#0E3529" strokeWidth="2.5" /><path d="M113 3h17l-5 4 5 4h-17Z" fill="#0E8A66" />
+    </svg>
+  );
+}
+
+/** Casa flutuante sobre toras, comum nas margens do Solimões. */
+export function House() {
+  return (
+    <svg className="house" viewBox="0 0 170 104" aria-hidden>
+      <path d="M22 40 48 12h76l26 28Z" fill="#B7BDB4" /><path d="M22 40 48 12h8L34 40ZM62 12h8l-6 28h-9ZM88 12h8l5 28h-9ZM112 12h8l18 28h-9Z" fill="#97A097" />
+      <path d="M32 40H140V86H32Z" fill="#2F8C8C" /><path d="M32 48H140M32 56H140M32 64H140M32 72H140M32 80H140" stroke="#26787A" strokeWidth="1.5" />
+      <path d="M44 52h18v18H44Z" fill="#F9FCF9" /><path d="M47 55h12v12H47Z" fill="#163F34" /><path d="M76 50h19v36H76Z" fill="#F5B82E" /><path d="M108 52h20v18h-20Z" fill="#F9FCF9" /><path d="M111 55h14v12h-14Z" fill="#163F34" />
+      <path d="M10 86H160v6H10Z" fill="#8A5A2B" /><path d="M12 70v16M158 70v16M12 72h20M140 72h18" stroke="#8A5A2B" strokeWidth="3" />
+      <path d="M4 98a7 7 0 0 1 7-7h148a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z" fill="#5A3518" />
+    </svg>
+  );
+}
+
+/** As duas águas correndo lado a lado sem se misturar. */
+export function Meeting() {
+  return (
+    <svg className="meeting" viewBox="0 0 160 300" preserveAspectRatio="none" aria-hidden>
+      <path d="M40 0H122V300H40Z" fill="var(--negro)" />
+      <path d="M80 0C58 18 60 34 84 44S112 70 84 84C52 98 30 92 34 112C38 130 78 118 92 136C106 156 72 168 62 182C48 202 88 204 100 220C112 238 82 250 76 264C70 280 78 290 80 300H160V0Z" fill="var(--solimoes)" />
+      <path d="M118 92c-18-4-26 8-14 14 14 6 28-4 14-14ZM128 170c-12-2-20 6-10 11s22-6 10-11ZM116 262c-10-2-16 5-8 9s18-5 8-9Z" fill="var(--negro)" opacity=".75" />
+      <path d="M40 40c-14-2-20 8-10 12s24-8 10-12ZM34 158c-12-3-20 6-11 11s24-6 11-11ZM46 238c-10-2-16 5-8 9s18-5 8-9Z" fill="var(--solimoes)" opacity=".8" />
+      <path d="M96 60q14 10 6 24M70 150q-22 8-22 24M106 232q14 10 4 26" stroke="#F3DDB4" strokeWidth="2" fill="none" opacity=".6" />
+    </svg>
+  );
+}

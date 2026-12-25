@@ -2,7 +2,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Dict } from "@/i18n";
 
-export type Line = { id: string; label: string; color: string; pts: [number, number | null][]; dash?: boolean; thin?: boolean };
+export type Line = { id: string; label: string; color: string; pts: [number, number | null][]; dash?: boolean; thin?: boolean;
+  /** Preenche a área abaixo da linha. */ area?: boolean;
+  /** Escreve o nome no fim da linha. */ end?: string;
+  /** Linha de apoio: fora da legenda e do balão. */ quiet?: boolean };
 export type Band = { id: string; label: string; color: string; pts: [number, number, number][]; strong?: boolean };
 export type Ref = { y: number; label: string };
 
@@ -12,6 +15,9 @@ type Props = {
   xTicks: { x: number; label: string }[];
   fx: (x: number) => string; fy: (y: number) => string; fyTick: (y: number) => string;
   height?: number; unit?: string; zero?: boolean; dotLast?: string[];
+  /** Recebe o trecho arrastado com o mouse. */ onZoom?: (a: number, b: number) => void;
+  /** Dia de hoje, separa medição de previsão. */ mark?: { x: number; label: string };
+  noTable?: boolean;
 };
 
 const niceStep = (raw: number) => {
@@ -31,13 +37,15 @@ export function useWidth<T extends HTMLElement>(initial = 720) {
   return [ref, w] as const;
 }
 
-export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, fyTick, height = 340, unit, zero, dotLast = [] }: Props) {
+export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, fyTick, height = 340, unit, zero, dotLast = [], onZoom, mark, noTable }: Props) {
   const [box, W] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const tableId = useId();
+  const [drag, setDrag] = useState<[number, number] | null>(null);
   const H = W < 520 ? Math.round(height * 0.85) : height;
-  const L = 40, R = 14, T = 28, B = 28;
+  const ends = lines.filter((l) => l.end);
+  const L = 40, R = ends.length ? 14 + Math.max(...ends.map((l) => l.end!.length)) * 7.6 : 14, T = 28, B = 28;
 
   const maps = useMemo(() => ({
     lines: lines.map((l) => new Map(l.pts)),
@@ -88,9 +96,23 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
     return `M${p.map((q) => `${X(q[0]).toFixed(1)} ${Y(q[2]).toFixed(1)}`).join("L")}L${[...p].reverse().map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z`;
   };
 
-  const move = (e: PointerEvent<SVGSVGElement>) => {
+  const valueAt = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const v = x0 + (((e.clientX - r.left) * (W / r.width) - L) / (W - L - R)) * (x1 - x0);
+    return Math.min(x1, Math.max(x0, x0 + (((e.clientX - r.left) * (W / r.width) - L) / (W - L - R)) * (x1 - x0)));
+  };
+  const down = (e: PointerEvent<SVGSVGElement>) => {
+    move(e);
+    if (onZoom && e.pointerType === "mouse" && e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); const v = valueAt(e); setDrag([v, v]); }
+  };
+  const up = () => {
+    if (!drag) return;
+    const [a, b] = [Math.min(...drag), Math.max(...drag)];
+    setDrag(null);
+    if (((b - a) / (x1 - x0)) * (W - L - R) > 12) { setHover(null); onZoom?.(Math.round(a), Math.round(b)); }
+  };
+  const move = (e: PointerEvent<SVGSVGElement>) => {
+    const v = valueAt(e);
+    if (drag) setDrag([drag[0], v]);
     let lo = 0, hi = xs.length - 1;
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] < v) lo = m; else hi = m; }
     setHover(Math.abs(xs[lo] - v) < Math.abs(xs[hi] - v) ? lo : hi);
@@ -105,9 +127,22 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
 
   const hx = hover === null ? null : xs[Math.min(hover, xs.length - 1)];
   const ticksX = xTicks.filter((k) => k.x >= x0 && k.x <= x1);
-  const maxT = Math.max(2, Math.floor((W - L - R) / 62));
+  const maxT = Math.max(2, Math.floor((W - L - R) / (Math.max(0, ...ticksX.map((k) => k.label.length)) > 8 ? 88 : 62)));
   const every = Math.ceil(ticksX.length / maxT);
-  const legend = [...lines.map((l) => ({ ...l, kind: l.dash ? "dash" : "line" })), ...bands.map((b) => ({ ...b, kind: "band" }))];
+  const legend = [...lines.filter((l) => !l.quiet).map((l) => ({ ...l, kind: l.dash ? "dash" : "line" })), ...bands.map((b) => ({ ...b, kind: "band" }))];
+  // Nome da cota de referência: do lado em que as linhas passam mais longe dele.
+  const refSide = (y: number, chars: number) => {
+    const w = chars * 7, yy = Y(y) - 9;
+    const room = (from: number) => {
+      let best = Infinity;
+      for (const l of lines) for (const [x, v] of l.pts) if (v !== null && X(x) >= from - 6 && X(x) <= from + w + 6) best = Math.min(best, Math.abs(Y(v) - yy));
+      return best;
+    };
+    return room(L + 4) >= room(W - R - w - 4) ? "start" : "end";
+  };
+  // Rótulos no fim das linhas, afastados para não se sobrepor.
+  const endLabels = ends.flatMap((l) => { const p = [...l.pts].reverse().find((q) => q[1] !== null); return p ? [{ id: l.id, text: l.end!, x: X(p[0]), y: Y(p[1]!), at: 0 }] : []; }).sort((a, b) => a.y - b.y);
+  endLabels.forEach((e, i) => { e.at = i ? Math.max(e.y, endLabels[i - 1].at + 15) : e.y; if (e.at > e.y) e.x = Math.max(e.x, endLabels[i - 1].x); });
   const tableXs = xs.length > 400 ? xs.filter((_, i) => i % Math.ceil(xs.length / 400) === 0) : xs;
 
   return (
@@ -121,7 +156,8 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
       )}
       <div ref={box} className="chart-box">
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={title} tabIndex={0}
-          onPointerMove={move} onPointerDown={move} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)} onKeyDown={key} onBlur={() => setHover(null)}>
+          className={onZoom ? "can-zoom" : undefined}
+          onPointerMove={move} onPointerDown={down} onPointerUp={up} onPointerCancel={() => setDrag(null)} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)} onKeyDown={key} onBlur={() => setHover(null)}>
           {dom.ticks.map((y) => (
             <g key={y}>
               <line x1={L} x2={W - R} y1={Y(y)} y2={Y(y)} className={zero && Math.abs(y) < 1e-6 ? "axis-zero" : "grid"} />
@@ -132,14 +168,21 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
           {ticksX.map((k, i) => i % every === 0 && (
             <text key={k.x} x={X(k.x)} y={H - 8} textAnchor={X(k.x) > W - R - 24 ? "end" : X(k.x) < L + 16 ? "start" : "middle"} className="tick">{k.label}</text>
           ))}
-          {bands.map((b) => <path key={b.id} d={bandPath(b.pts)} fill={b.color} opacity={b.strong ? 0.26 : 0.16} />)}
-          {refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => (
-            <g key={r.label}>
-              <line x1={L} x2={W - R} y1={Y(r.y)} y2={Y(r.y)} className="ref" />
-              <text x={W - R} y={Y(r.y) - 5} textAnchor="end" className="ref-label">{r.label} {fy(r.y)}</text>
-            </g>
-          ))}
-          {lines.map((l) => <path key={l.id} d={linePath(l.pts)} fill="none" stroke={l.color} strokeWidth={l.thin ? 1.5 : 2.25} strokeDasharray={l.dash ? "6 4" : undefined} strokeLinejoin="round" strokeLinecap="round" />)}
+          {bands.map((b) => <path key={b.id} d={bandPath(b.pts)} fill={b.color} opacity={b.strong ? 0.3 : 0.17} />)}
+          {refs.filter((r) => r.y > dom.lo && r.y < dom.hi).slice(0, 1).map((r) => <rect key="zone" x={L} width={W - L - R} y={T} height={Math.max(0, Y(r.y) - T)} className="flood-zone" />)}
+          {lines.filter((l) => l.area).map((l) => {
+            const id = `${tableId}${l.id}`, p = l.pts.filter((q): q is [number, number] => q[1] !== null);
+            return p.length > 1 && <g key={id}><defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={l.color} stopOpacity=".28" /><stop offset="1" stopColor={l.color} stopOpacity=".03" /></linearGradient></defs>
+              <path d={`${linePath(p)}L${X(p[p.length - 1][0]).toFixed(1)} ${H - B}L${X(p[0][0]).toFixed(1)} ${H - B}Z`} fill={`url(#${id})`} /></g>;
+          })}
+          {mark && <g><line x1={X(mark.x)} x2={X(mark.x)} y1={T - 6} y2={H - B} className="mark-line" /><text x={X(mark.x)} y={T - 11} textAnchor="middle" className="ref-label">{mark.label}</text></g>}
+          {lines.map((l) => <path key={l.id} d={linePath(l.pts)} fill="none" stroke={l.color} strokeWidth={l.quiet ? 1.2 : l.thin ? 1.5 : 2.5} opacity={l.quiet ? 0.45 : 1} strokeDasharray={l.dash ? "6 4" : undefined} strokeLinejoin="round" strokeLinecap="round" />)}
+          {refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => {
+            const text = `${r.label} ${fy(r.y)}`, side = refSide(r.y, text.length);
+            return <g key={r.label}><line x1={L} x2={W - R} y1={Y(r.y)} y2={Y(r.y)} className="ref" /><text x={side === "end" ? W - R - 4 : L + 4} y={Y(r.y) - 6} textAnchor={side} className="ref-label">{text}</text></g>;
+          })}
+          {endLabels.map((e) => <text key={e.id} x={e.x + 9} y={e.at + 4.5} className="ref-label">{e.text}</text>)}
+          {drag && <rect x={X(Math.min(...drag))} width={Math.abs(X(drag[1]) - X(drag[0]))} y={T} height={H - T - B} className="zoom-box" />}
           {lines.filter((l) => dotLast.includes(l.id)).map((l) => {
             const p = [...l.pts].reverse().find((q) => q[1] !== null);
             return p && <circle key={l.id} cx={X(p[0])} cy={Y(p[1]!)} r={5} fill={l.color} className="ring" />;
@@ -147,7 +190,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
           {hx !== null && (
             <g>
               <line x1={X(hx)} x2={X(hx)} y1={T} y2={H - B} className="cross" />
-              {lines.map((l, i) => { const y = maps.lines[i].get(hx); return y != null && <circle key={l.id} cx={X(hx)} cy={Y(y)} r={4.5} fill={l.color} className="ring" />; })}
+              {lines.map((l, i) => { const y = maps.lines[i].get(hx); return y != null && !l.quiet && <circle key={l.id} cx={X(hx)} cy={Y(y)} r={4.5} fill={l.color} className="ring" />; })}
             </g>
           )}
         </svg>
@@ -156,14 +199,14 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
             <b>{fx(hx)}</b>
             {lines.map((l, i) => {
               const y = maps.lines[i].get(hx);
-              return y !== undefined && <span key={l.id}><i className={`key key-${l.dash ? "dash" : "line"}`} style={{ "--c": l.color } as React.CSSProperties} /><em>{y === null ? t.noReading : fy(y)}</em> {l.label}</span>;
+              return y !== undefined && !l.quiet && <span key={l.id}><i className={`key key-${l.dash ? "dash" : "line"}`} style={{ "--c": l.color } as React.CSSProperties} /><em>{y === null ? t.noReading : fy(y)}</em> {l.label}</span>;
             })}
             {bands.map((b, i) => { const p = maps.bands[i].get(hx); return p && Number.isFinite(p[1]) && <span key={b.id}><i className="key key-band" style={{ "--c": b.color } as React.CSSProperties} /><em>{fy(p[1])} – {fy(p[2])}</em> {b.label}</span>; })}
           </div>
         )}
       </div>
-      <button type="button" className="link small" aria-expanded={table} aria-controls={tableId} onClick={() => setTable(!table)}>{table ? t.hide : t.tableView}</button>
-      <div id={tableId} hidden={!table} className="table-scroll table-tall">
+      {!noTable && <button type="button" className="link small" aria-expanded={table} aria-controls={tableId} onClick={() => setTable(!table)}>{table ? t.hide : t.tableView}</button>}
+      {!noTable && <div id={tableId} hidden={!table} className="table-scroll table-tall">
         {table && (
           <table>
             <thead><tr><th scope="col">{t.day}</th>{lines.map((l) => <th scope="col" key={l.id}>{l.label}</th>)}{bands.map((b) => <th scope="col" key={b.id}>{b.label}</th>)}</tr></thead>
@@ -174,7 +217,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
               </tr>))}</tbody>
           </table>
         )}
-      </div>
+      </div>}
     </figure>
   );
 }
