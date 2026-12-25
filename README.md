@@ -54,7 +54,7 @@ O botão **Ver o pulso do rio** passa o último ano dia a dia. Cada marcador é 
 | --- | --- |
 | <img src="docs/historico.png" alt="Gráfico do histórico de Manaus nos últimos cinco anos"> | <img src="docs/previsao.png" alt="Previsão para 7, 15 e 30 dias com a faixa provável"> |
 | **Comparação entre anos** | **125 anos em uma imagem** |
-| <img src="docs/comparar.png" alt="Anos de 2021, 2024 e 2026 sobre a faixa normal"> | <img src="docs/calor.png" alt="Mapa de calor: cada linha é um ano e cada coluna um dia, em vermelho abaixo do normal e em azul acima"> |
+| <img src="docs/comparar.png" alt="Anos de 2021, 2024 e 2026 com o nome no fim de cada linha, sobre a faixa normal"> | <img src="docs/calor.png" alt="Mapa de calor: cada linha é um ano e cada coluna um dia, em vermelho abaixo do normal e em azul acima"> |
 
 ## Como a previsão é feita
 
