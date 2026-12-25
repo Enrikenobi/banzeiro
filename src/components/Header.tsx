@@ -3,6 +3,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { dicts, LANGS, LOCALE, type Lang } from "@/i18n";
+import { GitHub, REPO } from "./GitHub";
 import { InstallRow, ShareRow } from "./AppActions";
 import { Lettering } from "./Lettering";
 
@@ -101,6 +102,7 @@ export function Header({ lang }: { lang: Lang }) {
             {(["comparar", "estatisticas", "sobre"] as Key[]).map((k) => <li key={k}><Link href={href(k)} aria-current={here === k ? "page" : undefined} onClick={() => { aim(k); if (here === k) sheet.current?.close(); }}><Icon k={k} />{label[k]}</Link></li>)}
             <li><ShareRow t={t} /></li>
             <InstallRow t={t} />
+            <li><a href={REPO}><GitHub />{t.app.code}</a></li>
           </ul>
           <p className="sheet-t">{t.nav.language}</p>
           <div className="lang-grid">

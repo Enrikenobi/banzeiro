@@ -302,3 +302,5 @@ thead th { font-weight: 600; color: var(--tinta-2); font-size: .92rem; } tbody t
 }
 @media (min-width: 641px) and (max-width: 860px) { .page-map .map-frame { margin: 0 calc(-1 * clamp(16px, 4vw, 32px)); } }
 .read .trend, .read .when { text-wrap: balance; }
+.foot-code { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; } .foot-code a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #fff; font-weight: 600; }
+[data-sky="night"] .top-home .lang-btn { background: #ffffffe6; }

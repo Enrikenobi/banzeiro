@@ -1,3 +1,4 @@
+import { GitHub, REPO } from "@/components/GitHub";
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
@@ -11,7 +12,7 @@ import { pageLang } from "@/lib/page";
 type P = { params: Promise<{ lang: string }> };
 
 export const viewport: Viewport = { themeColor: "#CBE2DC", width: "device-width", initialScale: 1, viewportFit: "cover" };
-// Endereço oficial; o antigo banzeiro-ten.vercel.app continua abrindo o mesmo site.
+// Endereço oficial.
 const host = process.env.VERCEL && "banzeiro-am.vercel.app";
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -40,7 +41,7 @@ export default async function Layout({ children, params }: P & { children: React
         <main id="main">{children}</main>
         <Offline lang={lang} text={t.app.offline} />
         <Refresher label={t.checking} />
-        <footer className="foot"><p>{t.footer}</p></footer>
+        <footer className="foot"><p>{t.footer}</p><p className="foot-code"><a href={REPO}><GitHub />{t.app.code}</a> {t.app.license}</p></footer>
       </body>
     </html>
   );

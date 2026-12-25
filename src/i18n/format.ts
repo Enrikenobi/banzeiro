@@ -11,11 +11,11 @@ export function formatter(lang: Lang) {
   return {
     n,
     /** Cota em metros, com duas casas. */
-    m: (cm: number) => `${minus(n(cm / 100, 2))} m`,
+    m: (cm: number) => `${minus(n(cm / 100, 2))}\u00a0m`,
     mNum: (cm: number) => minus(n(cm / 100, 2)),
     /** Diferença sem sinal: centímetros abaixo de 1 m, metros acima. */
-    diff: (cm: number) => (Math.abs(cm) < 99.5 ? `${n(Math.abs(cm))} cm` : `${n(Math.abs(cm) / 100, 2)} m`),
-    signed: (cm: number) => `${Math.round(cm) > 0 ? "+" : Math.round(cm) < 0 ? "−" : ""}${Math.abs(cm) < 99.5 ? `${n(Math.abs(cm))} cm` : `${n(Math.abs(cm) / 100, 2)} m`}`,
+    diff: (cm: number) => (Math.abs(cm) < 99.5 ? `${n(Math.abs(cm))}\u00a0cm` : `${n(Math.abs(cm) / 100, 2)}\u00a0m`),
+    signed: (cm: number) => `${Math.round(cm) > 0 ? "+" : Math.round(cm) < 0 ? "−" : ""}${Math.abs(cm) < 99.5 ? `${n(Math.abs(cm))}\u00a0cm` : `${n(Math.abs(cm) / 100, 2)}\u00a0m`}`,
     pct: (x: number) => `${n(x * 100)}%`,
     long: (day: number) => date(day, { day: "numeric", month: "long", year: "numeric" }),
     short: (day: number) => date(day, { day: "numeric", month: "short", year: "numeric" }),

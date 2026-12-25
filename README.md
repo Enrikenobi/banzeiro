@@ -1,33 +1,127 @@
-# Banzeiro
+<p align="center">
+  <a href="https://banzeiro-am.vercel.app"><img src="docs/capa.gif" width="880" alt="Página inicial: um barco regional atraca no Rio Negro e uma casa flutuante balança no Solimões, cada rio na altura real do dia, com a régua do porto entre os dois"></a>
+</p>
 
-Site público com o nível dos rios Negro e Solimões: cota de hoje, histórico desde 1902, comparação entre anos, estatísticas, previsão com o cálculo aberto e mapa. Em português, inglês, espanhol e chinês. No ar em https://banzeiro-am.vercel.app
+<h1 align="center">Banzeiro</h1>
+
+<p align="center">
+  O nível dos rios Negro e Solimões, todo dia, desde 1902.<br>
+  <a href="https://banzeiro-am.vercel.app"><b>banzeiro-am.vercel.app</b></a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1C5743"></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-3A1D14">
+  <img alt="Banco no Neon" src="https://img.shields.io/badge/Postgres-Neon-174A86">
+  <img alt="Português, inglês, espanhol e chinês" src="https://img.shields.io/badge/idiomas-PT%20EN%20ES%20ZH-C8924A">
+</p>
+
+Banzeiro é a onda que o barco deixa no rio. O site mostra a cota de hoje em Manaus, Manacapuru e outras dez estações da bacia, compara com mais de um século de medições e estima os próximos 30 dias, com a conta aberta para quem quiser conferir.
+
+*English: daily water levels of the Negro and Solimões rivers in the Amazon, with history since 1902, statistics, an open forecast method and an interactive map. The site is available in English.*
+
+## No celular
+
+<img align="right" src="docs/celular.gif" width="270" alt="Navegação no celular: Hoje, Histórico, Previsão, Mapa e o menu Mais">
+
+O site funciona como um app:
+
+- barra fixa embaixo com Hoje, Histórico, Previsão, Mapa e Mais;
+- pode ser instalado na tela inicial, em **Mais → Instalar o app**;
+- as páginas principais abrem sem internet, com as últimas leituras salvas;
+- respeita quem desativa animações no aparelho.
+
+A cena da página inicial usa dados de verdade. A água de cada lado fica na altura do dia, entre a mínima e a máxima já registradas, e o número sobe ou desce a partir da cota de sete dias atrás.
+
+<br clear="both">
+
+### O céu acompanha a hora de Manaus
+
+<img src="docs/ceu.png" alt="A mesma cena ao amanhecer, de dia, ao entardecer e à noite, com lua, estrelas e janelas acesas">
+
+## Mapa
+
+<img src="docs/mapa.gif" width="800" alt="Mapa da bacia com a linha do tempo rodando: as réguas de cada estação enchem e secam ao longo do ano">
+
+O botão **Ver o pulso do rio** passa o último ano dia a dia. Cada marcador é uma régua que enche conforme a posição do rio entre a mínima e a máxima daquela estação. As cores separam rios de águas pretas, brancas e claras.
+
+## Gráficos
+
+| Histórico desde 1902 | Previsão de 30 dias |
+| --- | --- |
+| <img src="docs/historico.png" alt="Gráfico do histórico de Manaus nos últimos cinco anos"> | <img src="docs/previsao.png" alt="Previsão para 7, 15 e 30 dias com a faixa provável"> |
+| **Comparação entre anos** | **125 anos em uma imagem** |
+| <img src="docs/comparar.png" alt="Anos de 2021, 2024 e 2026 sobre a faixa normal"> | <img src="docs/calor.png" alt="Mapa de calor: cada linha é um ano e cada coluna um dia, em vermelho abaixo do normal e em azul acima"> |
+
+## Como a previsão é feita
+
+1. O estado de hoje é descrito por três números: a cota e quanto ela mudou em 7 e em 30 dias.
+2. O programa procura, em cada ano do histórico, o dia mais parecido na mesma época.
+3. A previsão é a cota de hoje mais a média do que o rio fez depois desses dias, com peso maior para os mais parecidos.
+4. A conta é repetida em datas passadas, sem usar o próprio ano testado. O erro medido ali define a faixa provável, que contém 80% dos casos.
+
+É uma estimativa estatística, sem previsão de chuva. **Não substitui os alertas da Defesa Civil e do Serviço Geológico do Brasil.**
 
 ## Como funciona
 
-- **Coleta** (`src/lib/ana.ts`, `src/lib/sync.ts`): lê a série histórica e a telemetria da ANA e a régua do Porto de Manaus (`src/lib/porto.ts`) e grava no Neon. Roda por `/api/refresh`, chamado por cron diário (`vercel.json`) e por quem abre o site, no máximo a cada 20 minutos por estação.
-- **Contas** (`src/lib/analysis.ts`): faixa normal, recordes, previsão por anos análogos com teste em datas passadas, e pico ou mínima da estação do rio.
-- **Páginas** (`src/app/[lang]`): Next.js, refeitas a cada 15 minutos ou quando chegam dados novos.
-- **Textos** (`src/i18n`): um arquivo por idioma.
+```mermaid
+flowchart LR
+  ANA[ANA<br>série histórica e telemetria] --> R["/api/refresh"]
+  PORTO[Porto de Manaus<br>régua diária] --> R
+  R --> DB[(Neon Postgres)]
+  DB --> A[Contas<br>analysis.ts]
+  A --> S[Páginas em 4 idiomas<br>Next.js na Vercel]
+```
 
-## Rodar localmente
+| Parte | Onde | O que faz |
+| --- | --- | --- |
+| Coleta | `src/lib/ana.ts`, `porto.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda por um cron diário e por quem abre o site, no máximo a cada 20 minutos por estação. |
+| Contas | `src/lib/analysis.ts` | Faixa normal, recordes, previsão e estimativa do pico ou da mínima da estação. |
+| Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
+| Desenhos | `src/components` | Cena, logo, gráficos e mapa, em SVG, CSS, canvas e Leaflet. |
+| Textos | `src/i18n` | Um arquivo por idioma. |
+| Modo sem internet | `public/sw.js` | Rede primeiro; o que foi salvo só entra quando ela falha. |
+
+## Rodar no seu computador
+
+Precisa do Node.js 22. O banco local já vem com cotas **inventadas**, só para desenvolvimento.
 
 ```sh
+git clone https://github.com/Enrikenobi/banzeiro.git
+cd banzeiro
 npm install
-node scripts/dev-db.mjs   # banco local com cotas inventadas
+node scripts/dev-db.mjs   # deixe rodando e abra outro terminal
+```
+
+```sh
 DATABASE_URL=postgres://u:p@localhost/db NEON_FETCH_ENDPOINT=http://localhost:4444/sql npm run dev
 npm test
 ```
 
-Em produção basta `DATABASE_URL`, a string de conexão do Neon. O esquema está em `db/schema.sql`.
+Em produção basta `DATABASE_URL`, a string de conexão do Neon. O esquema está em [`db/schema.sql`](db/schema.sql).
 
-Os campos `flood`, `severeFlood` e `since` em `src/lib/stations.ts` guardam as referências de cada estação; `since` ignora anos em que o zero da régua era outro.
+<details>
+<summary>Notas para quem for mexer</summary>
 
-## Fontes
+- `flood`, `severeFlood` e `since`, em `src/lib/stations.ts`, guardam as referências de cada estação. `since` ignora anos em que o zero da régua era outro.
+- As imagens em `public/mapa` já vêm prontas. Para refazê-las: `cd scripts/mapa`, baixe `ne_10m_rivers_lake_centerlines.json` (Natural Earth) em `ne/` e rode `python3 get.py && python3 out.py` (precisa de numpy e Pillow). `fix.json` corrige à mão onde passa cada tipo de água perto de Manaus.
+- O logo está em `src/components/letters.ts`, gerado por `scripts/logo.py`.
+- Ao mudar o `sw.js`, suba o número dos nomes de cache.
 
-Cotas: Agência Nacional de Águas e Saneamento Básico (ANA) e Porto de Manaus. Cotas de inundação: boletins da ANA e do SGB. Contorno dos rios: EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021). Relevo: Terrain Tiles na AWS. Fronteiras: Natural Earth (domínio público).
+</details>
 
-As imagens em `public/mapa` já vêm prontas. Para refazê-las: `cd scripts/mapa`, baixe `ne_10m_rivers_lake_centerlines.json` (Natural Earth) em `ne/` e rode `python3 get.py && python3 out.py` (precisa de numpy e Pillow). `fix.json` corrige à mão onde passa cada tipo de água perto de Manaus.
+## Dados e créditos
 
-O logo usa contornos da fonte Rye (licença OFL), guardados em `src/components/letters.ts` e gerados por `scripts/logo.py`.
+- **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br).
+- **Cotas de inundação:** boletins da ANA e do Serviço Geológico do Brasil (SGB).
+- **Contorno dos rios:** fonte EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021).
+- **Relevo:** Terrain Tiles, na AWS. **Fronteiras:** Natural Earth, domínio público.
+- **Letras:** o logo parte da fonte Rye e os textos usam Atkinson Hyperlegible Next, as duas com licença OFL.
 
-O site pode ser instalado como app: `public/manifest.webmanifest` traz nome e ícones, e `public/sw.js` guarda as páginas principais para abrir sem internet. Ao mudar o `sw.js`, suba o número dos nomes de cache.
+Cada estação mede a partir de um zero próprio, então cotas de cidades diferentes não se comparam diretamente. O site é independente e não tem vínculo com esses órgãos.
+
+## Licença
+
+O código e os desenhos são livres para usar, mudar e distribuir, com a [licença MIT](LICENSE). Os dados, as fontes e as imagens de satélite listados acima continuam com as condições de quem os publica.
+
+Achou um erro ou tem uma ideia? [Abra uma issue](https://github.com/Enrikenobi/banzeiro/issues).

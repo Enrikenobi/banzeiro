@@ -5,7 +5,7 @@ export const zh: Dict = {
   tagline: "内格罗河与索利蒙伊斯河水位",
   description: "关注亚马孙内格罗河与索利蒙伊斯河：今日水位、历史数据、年份对比、统计、预测和地图。",
   nav: { home: "今日", history: "历史", compare: "对比", stats: "统计", forecast: "预测", map: "地图", about: "数据与方法", menu: "菜单", language: "语言", skip: "跳到正文" },
-  app: { more: "更多", install: "安装应用", installText: "添加到主屏幕，离线也能打开。", installIos: "点按“分享”，再选择“添加到主屏幕”。", share: "分享", copied: "链接已复制", offline: "当前离线，显示的是上次保存的读数。", close: "关闭" },
+  app: { code: "GitHub 上的源代码", license: "采用 MIT 许可证，可自由使用和修改。", more: "更多", install: "安装应用", installText: "添加到主屏幕，离线也能打开。", installIos: "点按“分享”，再选择“添加到主屏幕”。", share: "分享", copied: "链接已复制", offline: "当前离线，显示的是上次保存的读数。", close: "关闭" },
   river: { negro: "内格罗河", solimoes: "索利蒙伊斯河", amazonas: "亚马孙河" },
   station: "水文站",
   state: { low: "低于正常", normal: "正常范围内", high: "高于正常", none: "记录较短" },
