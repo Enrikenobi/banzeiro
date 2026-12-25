@@ -16,9 +16,9 @@ export async function GET() {
     const jobs = await syncAll();
     const updated = jobs.some((j) => j.rows > 0);
     if (updated) revalidatePath("/", "layout");
-    // Um defeito nos alertas não pode derrubar a coleta.
+    // Confere mesmo sem cota nova, para recuperar uma rodada interrompida. Um defeito aqui não derruba a coleta.
     let alerts = 0;
-    try { if (updated) await checkAlerts(); alerts = await deliver(); } catch (e) { console.error("alertas", e); }
+    try { if (jobs.length) await checkAlerts(); alerts = await deliver(); } catch (e) { console.error("alertas", e); }
     return Response.json({ updated, jobs, alerts }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error(e);
