@@ -216,8 +216,7 @@ Os pesos da tabela estão arredondados, então a soma à mão pode diferir em al
 
 ## Outras contas
 
-<details>
-<summary><b>Faixa normal e situação do rio</b></summary>
+### Faixa normal e situação do rio
 
 Para cada dia do ano $`d`$, junta as cotas de todos os outros anos, até 3 dias antes e depois, e toma os percentis 10 e 90:
 
@@ -239,10 +238,7 @@ O rio esteve dentro dela em cerca de 8 de cada 10 anos. A situação de hoje com
 \end{cases}
 ```
 
-</details>
-
-<details>
-<summary><b>Anos parecidos</b></summary>
+### Anos parecidos
 
 Compara três números de hoje (cota e variações em 7 e 30 dias) com os de cada ano $`a`$, em datas a até 15 dias da de hoje. Cada diferença é dividida pela variação típica $`\sigma_j`$:
 
@@ -258,10 +254,7 @@ w_a = \frac{(d_a + 0{,}25)^{-1}}{\sum_{b=1}^{12} (d_b + 0{,}25)^{-1}}
 
 Eles aparecem na página Previsão como comparação e não entram na conta principal.
 
-</details>
-
-<details>
-<summary><b>Alerta de subida rápida</b></summary>
+### Alerta de subida rápida
 
 Avisa quando a subida em 7 dias alcança o percentil 99 de todas as subidas já medidas na estação:
 
@@ -271,10 +264,7 @@ c_t - c_{t-7}\ \ge\ Q_{99}\left( \left\{\, c_k - c_{k-7} \,\right\} \right)
 
 Em Manaus, esse limite é de 97 cm. O aviso espera a leitura anterior também mostrar subida forte, de ao menos 80% do limite, para não disparar por defeito do sensor.
 
-</details>
-
-<details>
-<summary><b>Leituras descartadas</b></summary>
+### Leituras descartadas
 
 Um dia isolado sai das contas quando fica mais de 1 m acima, ou mais de 1 m abaixo, das medianas $`m`$ das medições vizinhas dos dois lados. As duas condições precisam valer:
 
@@ -286,8 +276,6 @@ Um dia isolado sai das contas quando fica mais de 1 m acima, ou mais de 1 m abai
 ```
 
 Mudanças que duram ficam, porque aí os vizinhos acompanham.
-
-</details>
 
 As contas estão em [`forecast.ts`](src/lib/forecast.ts), [`outlook.ts`](src/lib/outlook.ts), [`analysis.ts`](src/lib/analysis.ts), [`alerts.ts`](src/lib/alerts.ts) e [`series.ts`](src/lib/series.ts), com testes em [`tests`](tests).
 
