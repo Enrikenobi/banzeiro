@@ -1,0 +1,27 @@
+# Banzeiro
+
+Site público com o nível dos rios Negro e Solimões: cota de hoje, histórico desde 1902, comparação entre anos, estatísticas, previsão com o cálculo aberto e mapa. Em português, inglês, espanhol e chinês.
+
+## Como funciona
+
+- **Coleta** (`src/lib/ana.ts`, `src/lib/sync.ts`): lê a série histórica e a telemetria da ANA e grava no Neon. Roda por `/api/refresh`, chamado por cron diário (`vercel.json`) e por quem abre o site, no máximo a cada 20 minutos por estação.
+- **Contas** (`src/lib/analysis.ts`): faixa normal, recordes, previsão por anos análogos com teste em datas passadas, e pico ou mínima da estação do rio.
+- **Páginas** (`src/app/[lang]`): Next.js, refeitas a cada 15 minutos ou quando chegam dados novos.
+- **Textos** (`src/i18n`): um arquivo por idioma.
+
+## Rodar localmente
+
+```sh
+npm install
+node scripts/dev-db.mjs   # banco local com cotas inventadas
+DATABASE_URL=postgres://u:p@localhost/db NEON_FETCH_ENDPOINT=http://localhost:4444/sql npm run dev
+npm test
+```
+
+Em produção basta `DATABASE_URL`, a string de conexão do Neon. O esquema está em `db/schema.sql`.
+
+Os campos `flood`, `severeFlood` e `since` em `src/lib/stations.ts` guardam as referências de cada estação; `since` ignora anos em que o zero da régua era outro.
+
+## Fontes
+
+Cotas: Agência Nacional de Águas e Saneamento Básico (ANA). Cotas de inundação: boletins da ANA e do SGB. Rios e fronteiras: Natural Earth (domínio público).

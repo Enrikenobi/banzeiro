@@ -1,0 +1,90 @@
+import type { Dict } from "@/i18n";
+import { fill, type Fmt } from "@/i18n/format";
+import type { Today } from "@/lib/analysis";
+import { lastDay, yearOf, type Series } from "@/lib/series";
+import type { Station } from "@/lib/stations";
+import { Lettering } from "./Lettering";
+
+export type Side = { station: Station; now: Today | null; series: Series; time?: string };
+
+// Alturas da cena, em % a partir do fundo: a mínima histórica e a cheia histórica.
+const LOW = 38, HIGH = 63;
+const pos = (cm: number, now: Today) => LOW + ((cm - now.recordMin.min) / (now.recordMax.max - now.recordMin.min)) * (HIGH - LOW);
+
+/** O encontro das águas: cada rio na altura real de hoje, com a régua do porto entre os dois. */
+export function Encontro({ t, f, sides }: { t: Dict; f: Fmt; sides: [Side, Side] }) {
+  return (
+    <section className="encontro">
+      <div className="sky">
+        <h1><Lettering id="lt" /><span className="vh">{t.title}</span></h1>
+        <p>{t.tagline}</p>
+      </div>
+      <Forest />
+      {sides.map((s, i) => <Water key={s.station.slug} side={s} t={t} f={f} right={i === 1} />)}
+      <Regua sides={sides} f={f} />
+    </section>
+  );
+}
+
+function Forest() {
+  const canopy = "M0 60 V34 q18-22 40-10 q14-26 44-12 q20-20 44 0 q26-18 46 6 q18-24 46-8 q22-22 50 2 q18-18 40-2 q26-24 52 0 q20-16 40 4 q22-24 50-6 q24-20 46 6 q20-18 44-4 q22-22 48 2 q18-20 44-2 q24-20 48 4 q18-22 44-4 q24-22 50 4 q20-18 44 0 q24-20 48 4 q16-18 42-2 q22-20 40 6 V60Z";
+  return (
+    <div className="forest" aria-hidden>
+      <svg className="canopy" viewBox="0 0 950 60" preserveAspectRatio="none"><path d={canopy} /></svg>
+      <svg className="trunks"><defs><pattern id="tr" width="190" height="600" patternUnits="userSpaceOnUse">
+        <path d="M14 0v600M62 0v600M101 0v600M153 0v600" strokeWidth="7" /><path d="M36 0v600M84 0v600M126 0v600M177 0v600" strokeWidth="3" />
+      </pattern></defs><rect width="100%" height="100%" fill="url(#tr)" /></svg>
+    </div>
+  );
+}
+
+function Water({ side: { station, now, series, time }, t, f, right }: { side: Side; t: Dict; f: Fmt; right: boolean }) {
+  const level = now ? pos(now.cm, now) : LOW + 8;
+  const mean = now ? now.cm - now.dateMean : 0;
+  const old = now && Date.now() / 86_400_000 - lastDay(series) > 10;
+  return (
+    <div className={`water water-${station.river} ${right ? "right" : "left"}`} style={{ "--level": `${level}%` } as React.CSSProperties}>
+      {now && (
+        <>
+          <p className={`mark high ${now.cm >= now.recordMax.max ? "in" : ""}`} style={{ bottom: `${HIGH}%` }}><span>{t.home.recordHigh}</span> {f.m(now.recordMax.max)} <span className="yr">{yearOf(now.recordMax.maxDay)}</span></p>
+          <p className="mark low" style={{ bottom: `${LOW}%` }}><span>{t.home.recordLow}</span> {f.m(now.recordMin.min)} <span className="yr">{yearOf(now.recordMin.minDay)}</span></p>
+        </>
+      )}
+      <div className="body">
+        <svg className="wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden><path d="M0 14V8q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V14Z" /></svg>
+      </div>
+      <div className="read">
+        <h2>{t.river[station.river]} <span>{station.name}</span></h2>
+        {now ? (
+          <>
+            <p className="level">{f.mNum(now.cm)}<small> m</small></p>
+            <p className="trend">{now.d7 === null ? null : Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) })}</p>
+            <p>{Math.abs(mean) < 3 ? t.home.onMean : fill(mean > 0 ? t.home.aboveMean : t.home.belowMean, { v: f.diff(mean) })}</p>
+            <p className="when">{old ? fill(t.stale, { date: f.long(now.day) }) : time ? fill(t.updatedAt, { date: f.dayMonth(now.day), time }) : fill(t.updated, { date: f.long(now.day) })}</p>
+          </>
+        ) : <p>{t.noData}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Regua({ sides, f }: { sides: [Side, Side]; f: Fmt }) {
+  return (
+    <div className="regua" aria-hidden>
+      {sides.map(({ now, station }, i) => {
+        if (!now) return null;
+        const lo = Math.floor(now.recordMin.min / 100), hi = Math.ceil(now.recordMax.max / 100);
+        return (
+          <div key={station.slug} className={i ? "scale r" : "scale l"}>
+            {Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map((m) => (
+              <span key={m} className={m % 5 === 0 ? "maj" : ""} style={{ bottom: `${pos(m * 100, now)}%` }}>{m % 5 === 0 ? f.n(m) : null}</span>
+            ))}
+            <span className="rec" style={{ bottom: `${pos(now.recordMax.max, now)}%` }} />
+            <span className="rec" style={{ bottom: `${pos(now.recordMin.min, now)}%` }} />
+            <span className="now" style={{ bottom: `${pos(now.cm, now)}%` }} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}

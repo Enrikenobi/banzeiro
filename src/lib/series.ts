@@ -16,6 +16,27 @@ export function buildSeries(rows: { day: string; cm: number }[]): Series {
   return { start, v };
 }
 
+/**
+ * Remove erros de digitação e do sensor: um dia isolado mais de 1 m acima, ou mais de 1 m abaixo,
+ * das medições dos dois lados (até 3 de cada lado, em 10 dias). Mudanças que duram ficam.
+ */
+export function despike(s: Series): Series {
+  const v = s.v.map((x, i) => {
+    if (x === null) return null;
+    const side = (dir: number) => {
+      const out: number[] = [];
+      for (let k = 1; k <= 10 && out.length < 3; k++) { const y = s.v[i + dir * k]; if (y != null) out.push(y); }
+      return out;
+    };
+    const a = side(-1), b = side(1);
+    if (a.length < 2 || b.length < 2) return x;
+    const med = (n: number[]) => { const q = [...n].sort((c, d) => c - d); return (q[(q.length - 1) >> 1] + q[q.length >> 1]) / 2; };
+    const da = x - med(a), db = x - med(b);
+    return Math.min(Math.abs(da), Math.abs(db)) > 100 && da * db > 0 ? null : x;
+  });
+  return { start: s.start, v };
+}
+
 export const at = (s: Series, day: number): number | null => s.v[day - s.start] ?? null;
 export const lastDay = (s: Series) => s.start + s.v.length - 1;
 

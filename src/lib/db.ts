@@ -8,5 +8,5 @@ export const hasDb = () => Boolean(process.env.DATABASE_URL);
 export async function query<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL não está definida");
-  return (await neon(url, { fetchOptions: { cache: "no-store" } }).query(text, params)) as T[];
+  return (await neon(url).query(text, params)) as T[];
 }

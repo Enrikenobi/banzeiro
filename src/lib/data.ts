@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { hasDb, query } from "./db";
-import { buildSeries, type Series } from "./series";
+import { buildSeries, despike, type Series } from "./series";
 import { STATIONS, type Station } from "./stations";
 
 const EMPTY: Series = { start: 0, v: [] };
@@ -9,9 +9,10 @@ const EMPTY: Series = { start: 0, v: [] };
 export const getSeries = cache(async (code: string): Promise<Series> => {
   if (!hasDb()) return EMPTY;
   const [r] = await query<{ txt: string | null }>(
-    `SELECT string_agg(day::text || ':' || round(level_cm)::text, ',' ORDER BY day) AS txt FROM daily_levels WHERE station_code = $1`, [code]);
+    `SELECT string_agg(day::text || ':' || round(level_cm)::text, ',' ORDER BY day) AS txt FROM daily_levels
+     WHERE station_code = $1 AND day >= $2::date`, [code, STATIONS.find((s) => s.code === code)?.since ?? "1900-01-01"]);
   if (!r?.txt) return EMPTY;
-  return buildSeries(r.txt.split(",").map((x) => { const [day, cm] = x.split(":"); return { day, cm: Number(cm) }; }));
+  return despike(buildSeries(r.txt.split(",").map((x) => { const [day, cm] = x.split(":"); return { day, cm: Number(cm) }; })));
 });
 
 export type Reading = { at: string; cm: number };

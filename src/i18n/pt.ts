@@ -56,7 +56,7 @@ export const pt = {
   },
   forecast: {
     title: "Previsão", intro: "Estimativa estatística feita só com o histórico de cotas. Não considera chuva prevista e não substitui os alertas da Defesa Civil e do SGB.",
-    in: "Em {n} dias", range: "{lo} a {hi}",
+    in: "Em {n} dias", in1: "Em 1 dia", range: "{lo} a {hi}",
     howTitle: "Como a conta é feita",
     s1: "O ponto de partida", s1t: "Três números descrevem o rio na última leitura: a cota, quanto mudou em 7 dias e quanto mudou em 30.",
     s2: "Os anos parecidos", s2t: "Em cada ano do histórico, procuramos o dia mais parecido com hoje, até 15 dias antes ou depois desta data. A distância soma as três diferenças, cada uma dividida pela sua variação típica (σ). Ficam os 12 anos mais próximos.",

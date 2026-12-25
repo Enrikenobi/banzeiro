@@ -57,7 +57,7 @@ export const en: Dict = {
   },
   forecast: {
     title: "Forecast", intro: "A statistical estimate made only from past river levels. It does not use rainfall forecasts and does not replace official alerts from Brazil's Civil Defense and Geological Survey (SGB).",
-    in: "In {n} days", range: "{lo} to {hi}",
+    in: "In {n} days", in1: "In 1 day", range: "{lo} to {hi}",
     howTitle: "How it is calculated",
     s1: "The starting point", s1t: "Three numbers describe the river at the last reading: the level, how much it changed in 7 days, and how much in 30.",
     s2: "The similar years", s2t: "In every year on record we look for the day most like today, up to 15 days before or after this date. The distance adds the three differences, each divided by its typical variation (σ). The 12 closest years are kept.",

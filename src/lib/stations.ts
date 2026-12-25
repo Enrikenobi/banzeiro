@@ -3,6 +3,8 @@ export type Station = {
   code: string; slug: string; name: string; river: River; lat: number; lng: number;
   /** Cotas de referência em cm (boletins da ANA e do SGB). */
   flood?: number; severeFlood?: number;
+  /** Primeiro dia usado nas contas, quando o zero da régua mudou antes disso. */
+  since?: string;
 };
 
 export const STATIONS: Station[] = [
@@ -15,8 +17,8 @@ export const STATIONS: Station[] = [
   { code: "12351000", slug: "fonte-boa", name: "Fonte Boa", river: "solimoes", lat: -2.4914, lng: -66.0619 },
   { code: "13150000", slug: "itapeua", name: "Coari (Itapéua)", river: "solimoes", lat: -4.058, lng: -63.0278 },
   { code: "15040000", slug: "careiro", name: "Careiro", river: "amazonas", lat: -3.1964, lng: -59.8347 },
-  { code: "16030000", slug: "itacoatiara", name: "Itacoatiara", river: "amazonas", lat: -3.1536, lng: -58.4114, flood: 1400, severeFlood: 1420 },
-  { code: "16350002", slug: "parintins", name: "Parintins", river: "amazonas", lat: -2.6306, lng: -56.7517, flood: 843, severeFlood: 930 },
+  { code: "16030000", slug: "itacoatiara", name: "Itacoatiara", river: "amazonas", lat: -3.1536, lng: -58.4114, flood: 1400, severeFlood: 1420, since: "2009-01-01" },
+  { code: "16350002", slug: "parintins", name: "Parintins", river: "amazonas", lat: -2.6306, lng: -56.7517, flood: 843, severeFlood: 930, since: "1975-01-01" },
   { code: "17050001", slug: "obidos", name: "Óbidos", river: "amazonas", lat: -1.9192, lng: -55.5131 },
 ];
 

@@ -57,7 +57,7 @@ export const es: Dict = {
   },
   forecast: {
     title: "Pronóstico", intro: "Estimación estadística hecha solo con el historial de niveles. No considera lluvia pronosticada ni sustituye las alertas de la Defensa Civil y del Servicio Geológico de Brasil (SGB).",
-    in: "En {n} días", range: "{lo} a {hi}",
+    in: "En {n} días", in1: "En 1 día", range: "{lo} a {hi}",
     howTitle: "Cómo se calcula",
     s1: "El punto de partida", s1t: "Tres números describen el río en la última lectura: el nivel, cuánto cambió en 7 días y cuánto en 30.",
     s2: "Los años parecidos", s2t: "En cada año del historial buscamos el día más parecido a hoy, hasta 15 días antes o después de esta fecha. La distancia suma las tres diferencias, cada una dividida por su variación típica (σ). Quedan los 12 años más cercanos.",
