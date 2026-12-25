@@ -27,7 +27,7 @@ export function OutlookPlot({ lang, o, now }: { lang: Lang; o: Outlook; now: num
   const p = sel === null ? null : o.pairs[sel];
   return (
     <div ref={box} className="chart-box">
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`${t.xToday} × ${o.kind === "peak" ? t.yPeak : t.yLow}`} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setSel(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`${t.xToday} × ${o.kind === "peak" ? t.yPeak : t.yLow}`} onPointerMove={pick} onPointerDown={pick} onPointerLeave={(e) => e.pointerType === "mouse" && setSel(null)}>
         {dy.k.map((y) => <g key={y}><line x1={L} x2={W - R} y1={Y(y)} y2={Y(y)} className="grid" /><text x={L - 7} y={Y(y) + 4} textAnchor="end" className="tick">{f.n(y / 100)}</text></g>)}
         {dx.k.filter((_, i) => i % Math.ceil(dx.k.length / (W / 60)) === 0).map((x) => <text key={x} x={X(x)} y={H - B + 18} textAnchor="middle" className="tick">{f.n(x / 100)}</text>)}
         <text x={0} y={10} className="tick">{o.kind === "peak" ? t.yPeak : t.yLow} (m)</text>

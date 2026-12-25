@@ -121,7 +121,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
       )}
       <div ref={box} className="chart-box">
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={title} tabIndex={0}
-          onPointerMove={move} onPointerDown={move} onPointerLeave={() => setHover(null)} onKeyDown={key} onBlur={() => setHover(null)}>
+          onPointerMove={move} onPointerDown={move} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)} onKeyDown={key} onBlur={() => setHover(null)}>
           {dom.ticks.map((y) => (
             <g key={y}>
               <line x1={L} x2={W - R} y1={Y(y)} y2={Y(y)} className={zero && Math.abs(y) < 1e-6 ? "axis-zero" : "grid"} />

@@ -29,7 +29,7 @@ export function RangeBars({ label, bars, ref_, unit, height = 300 }: { label: st
   return (
     <div ref={box} className="chart-box">
       <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} role="img" aria-label={label} tabIndex={0}
-        onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setH(null)} onBlur={() => setH(null)}
+        onPointerMove={pick} onPointerDown={pick} onPointerLeave={(e) => e.pointerType === "mouse" && setH(null)} onBlur={() => setH(null)}
         onKeyDown={(e) => { const k = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (k) { e.preventDefault(); setH((x) => Math.min(bars.length - 1, Math.max(0, (x ?? bars.length) + k))); } }}>
         <text x={0} y={11} className="tick">{unit}</text>
         {ticks.map((y) => <g key={y}><line x1={L} x2={W - R} y1={Y(y)} y2={Y(y)} className="grid" /><text x={L - 7} y={Y(y) + 4} textAnchor="end" className="tick">{y / 100}</text></g>)}
