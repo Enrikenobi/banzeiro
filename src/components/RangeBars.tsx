@@ -6,7 +6,7 @@ import { COLORS } from "./ticks";
 
 export type Bar = { key: string; tick?: string; lo: number; hi: number; mean?: number; light?: boolean; tip: string[]; title: string };
 
-export function RangeBars({ label, bars, ref_, unit, height = 300, color = COLORS.main, name = [] }: { label: string; bars: Bar[]; ref_?: { y: number; label: string }; unit: string; height?: number; color?: string; /** Barras com o nome escrito: a mais alta e a mais baixa. */ name?: string[] }) {
+export function RangeBars({ label, bars, ref_, unit, height = 300, color = COLORS.main, }: { label: string; bars: Bar[]; ref_?: { y: number; label: string }; unit: string; height?: number; color?: string }) {
   const [box, W] = useWidth<HTMLDivElement>();
   const phase = useDraw(box);
   const [h, setH] = useState<number | null>(null);
@@ -46,7 +46,6 @@ export function RangeBars({ label, bars, ref_, unit, height = 300, color = COLOR
             </g>
           );
         })}</g>
-        {name.map((k, j) => { const i = bars.findIndex((b) => b.key === k); return i >= 0 && <text key={j} x={cx(i)} y={j ? Y(bars[i].lo) + 15 : Y(bars[i].hi) - 6} textAnchor={cx(i) > W - 30 ? "end" : "middle"} className="ref-label">{k}</text>; })}
         {ref_ && <g><line x1={L} x2={W - R} y1={Y(ref_.y)} y2={Y(ref_.y)} className="ref" /><text x={W - R} y={11} textAnchor="end" className="ref-label">{ref_.label}</text></g>}
       </svg>
       {h !== null && (

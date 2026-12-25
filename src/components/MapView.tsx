@@ -220,7 +220,7 @@ function Spark({ s, i, label }: { s: MapStation; i: number | null; label: string
   const y = s.track[k];
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      <path d={band} className="spark-band" /><path d={d} className="spark-line" />
+      <path d={band} className="spark-band" /><path d={d} className="spark-line" style={{ stroke: RIVER[s.river] }} />
       {y !== null && <circle cx={X(k)} cy={Y(y)} r="4.5" className="spark-dot" />}
     </svg>
   );

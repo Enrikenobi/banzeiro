@@ -3,10 +3,9 @@ import { useMemo, useRef } from "react";
 import type { Fmt } from "@/i18n/format";
 import { dayOf, lastDay, yearOf, type Series } from "@/lib/series";
 import { useWidth } from "./Chart";
-import { COLORS } from "./ticks";
 
 /** A série inteira em miniatura, com uma janela que se arrasta e se estica. */
-export function Navigator({ s, a, b, onChange, f, label }: { s: Series; a: number; b: number; onChange: (a: number, b: number) => void; f: Fmt; label: string }) {
+export function Navigator({ s, a, b, onChange, f, label, color }: { s: Series; a: number; b: number; onChange: (a: number, b: number) => void; f: Fmt; label: string; color: string }) {
   const [box, W] = useWidth<HTMLDivElement>();
   const H = 62, P = 10;
   const end = lastDay(s), span = Math.max(1, end - s.start);
@@ -66,7 +65,7 @@ export function Navigator({ s, a, b, onChange, f, label }: { s: Series; a: numbe
     <div ref={box} className="navigator">
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="slider" tabIndex={0} aria-label={label} aria-valuemin={s.start} aria-valuemax={end} aria-valuenow={a} aria-valuetext={`${f.long(a)} – ${f.long(b)}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={() => { grab.current = null; }} onPointerCancel={() => { grab.current = null; }} onKeyDown={key}>
-        <path d={path} stroke={COLORS.main} strokeWidth="1" opacity=".8" />
+        <path d={path} stroke={color} strokeWidth="1" opacity=".8" />
         {ticks.map((y) => <text key={y} x={X(dayOf(y, 0, 1))} y={H - 3} textAnchor="middle" className="tick">{y}</text>)}
         <rect x={P} width={Math.max(0, X(a) - P)} y="0" height={H - 16} className="nav-off" /><rect x={X(b)} width={Math.max(0, W - P - X(b))} y="0" height={H - 16} className="nav-off" />
         <rect x={X(a)} width={Math.max(2, X(b) - X(a))} y="1" height={H - 18} className="nav-win" />

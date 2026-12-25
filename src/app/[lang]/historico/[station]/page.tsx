@@ -21,7 +21,7 @@ export default async function Page({ params }: P) {
     <JsonLd data={dataset(lang, station, s)} />
     <StationHead {...{ lang, t, f, station }} series={s} section="historico" title={t.history.title} text={s.v.length > 0 ? fill(t.history.intro, { year: yearOf(s.start) }) : undefined} />
     <div className="wrap">
-      <HistoryView key={station.slug} lang={lang} slug={station.slug} flood={station.flood} />
+      <HistoryView key={station.slug} lang={lang} slug={station.slug} river={station.river} flood={station.flood} />
       {s.v.length > 0 && <section><h2>{t.heat.title}</h2><HeatMap key={station.slug} lang={lang} slug={station.slug} /></section>}
     </div>
     </>

@@ -1,22 +1,23 @@
 import type { MapStation } from "@/components/MapView";
 import type { YearData } from "@/components/YearChart";
-import { normals, today } from "./analysis";
-import { at, calendarIndex, dayOf, lastDay, yearOf, type Series } from "./series";
+import { HORIZON, normals, today, type Today } from "./analysis";
+import { at, calendarIndex, lastDay, sameDate, yearOf, type Series } from "./series";
 import type { Station } from "./stations";
-
-/** Um ano inteiro alinhado ao calendário de 365 dias. */
-export function calendarYear(s: Series, y: number): (number | null)[] {
-  const out: (number | null)[] = new Array(365).fill(null);
-  for (let d = dayOf(y, 0, 1); d < dayOf(y + 1, 0, 1); d++) out[calendarIndex(d)] = at(s, d) ?? out[calendarIndex(d)];
-  return out;
-}
 
 const round = (a: number[]) => a.map((x) => Math.round(x));
 
-export function yearData(st: Station, s: Series): YearData {
-  const year = yearOf(lastDay(s));
-  const n = normals(s, year);
-  return { slug: st.slug, label: st.name, year, cur: calendarYear(s, year), prev: calendarYear(s, year - 1), p10: round(n.p10), p50: round(n.p50), p90: round(n.p90), flood: st.flood, severeFlood: st.severeFlood };
+/** O último ano até hoje e os 30 dias seguintes, para o gráfico da página inicial. */
+export function yearData(st: Station, s: Series, now: Today, points: YearData["next"]): YearData {
+  const day = lastDay(s), from = day - 334, n = normals(s, yearOf(day));
+  const days = Array.from({ length: 335 + HORIZON }, (_, i) => from + i);
+  return {
+    slug: st.slug, label: st.name, river: st.river, from, day,
+    cur: days.slice(0, 335).map((d) => at(s, d)), prev: days.map((d) => at(s, sameDate(d, yearOf(d) - 1))),
+    p10: round(days.map((d) => n.p10[calendarIndex(d)])), p90: round(days.map((d) => n.p90[calendarIndex(d)])),
+    next: points.map(({ h, cm, lo, hi }) => ({ h, cm: Math.round(cm), lo: Math.round(lo), hi: Math.round(hi) })),
+    lower: now.lower, years: now.yearsCompared, flood: st.flood,
+    high: { cm: now.recordMax.max, year: now.recordMax.year }, low: { cm: now.recordMin.min, year: now.recordMin.year },
+  };
 }
 
 /** Estação para o mapa, com os 365 dias até `end`. */

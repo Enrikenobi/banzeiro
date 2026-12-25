@@ -5,7 +5,8 @@ import type { Fmt } from "@/i18n/format";
 export const COLORS = { main: "var(--c-main)", red: "var(--c-red)", green: "var(--c-green)", ochre: "var(--c-ochre)", negro: "var(--c-negro)", solimoes: "var(--c-solimoes)", band: "var(--c-band)" };
 /** Cor de cada rio em gráficos e marcadores. */
 export const RIVER = { negro: "var(--r-negro)", solimoes: "var(--r-solimoes)", amazonas: "var(--r-amazonas)" };
-export const SLOTS = [COLORS.main, COLORS.red, COLORS.green, COLORS.ochre];
+/** Anos na comparação: o atual na cor do rio, a maior cheia em azul e a maior seca em vermelho. */
+export const SLOTS = ["", COLORS.main, COLORS.red, COLORS.green];
 
 /** Marcas do eixo para dias do calendário (0 a 364). */
 export const calendarTicks = (f: Fmt) => Array.from({ length: 12 }, (_, m) => ({ x: dayOf(2001, m, 1) - dayOf(2001, 0, 1), label: f.month(m) }));

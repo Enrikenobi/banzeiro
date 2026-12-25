@@ -1,16 +1,23 @@
 import Link from "next/link";
 import { Encontro } from "@/components/Encontro";
-import { ForecastChart } from "@/components/ForecastChart";
 import { YearChart } from "@/components/YearChart";
 import { JsonLd, website } from "@/components/JsonLd";
-import { fill } from "@/i18n/format";
 import { today } from "@/lib/analysis";
 import { getAll, getLatestReadings, getForecast } from "@/lib/data";
 import { meta, pageLang } from "@/lib/page";
-import { at, isoDay, yearOf } from "@/lib/series";
+import { isoDay } from "@/lib/series";
+import { STATIONS, type Station } from "@/lib/stations";
 import { yearData } from "@/lib/view";
 
 export const revalidate = 900;
+
+/** Recorte do mapa em public/mapa/janela.webp: oeste, leste, norte e sul. */
+const [W, E, N, S] = [-70.95, -54.5, 0.95, -5.75];
+const mercator = (lat: number) => Math.asinh(Math.tan((lat * Math.PI) / 180));
+const onWindow = ({ lat, lng }: Station) => ({ x: ((lng - W) / (E - W)) * 100, y: ((mercator(N) - mercator(lat)) / (mercator(N) - mercator(S))) * 100 });
+/** Lado do nome, para não cobrir o vizinho, e as estações com nome também no celular. */
+const SIDE: Record<string, string> = { manaus: "up", manacapuru: "left", careiro: "down", itacoatiara: "up", parintins: "down", obidos: "up-left", "fonte-boa": "up", itapeua: "down", tapuruquara: "down", barcelos: "up" };
+const BIG = ["manaus", "tabatinga", "sao-gabriel", "obidos"];
 type P = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: P) {
   const { lang, t } = await pageLang(params);
@@ -35,34 +42,19 @@ export default async function Home({ params }: P) {
       <JsonLd data={website(lang)} />
       <Encontro t={t} f={f} sides={[main[0], main[1]]} />
       <div className="wrap wrap-home">
-        {withData.length > 0 && (
+        {next.length > 0 && (
           <section>
-            <h2>{fill(t.home.yearTitle, { y: yearOf(withData[0].now!.day) })}</h2>
-            <ul className="ranks">{withData.map(({ station, now }) => <li key={station.slug}><b>{station.name}.</b> {fill(t.home.rankLow, { n: now!.lower, t: now!.yearsCompared })}</li>)}</ul>
-            <YearChart lang={lang} data={withData.map((m) => yearData(m.station, m.series))} />
-            <p className="sub">{t.home.normalNote}</p>
-            <p className="more"><Link href={`/${lang}/historico/manaus`}>{t.home.explore}</Link> <Link href={`/${lang}/comparar/manaus`}>{t.home.compareCta}</Link></p>
-          </section>
-        )}
-        {next.some((m) => m.fc) && (
-          <section>
-            <h2>{t.home.nextTitle}</h2>
-            <div className="duo">
-              {next.map(({ station, series, fc }) => fc && (
-                <div key={station.slug} className="next">
-                  <h3>{t.river[station.river]}, {station.name}</h3>
-                  <p>{fill(t.home.nextText, { a: f.m(fc.points[6].cm), b: f.m(fc.points[29].cm), lo: f.m(fc.points[29].lo), hi: f.m(fc.points[29].hi) })}</p>
-                  <ForecastChart small lang={lang} title={`${t.home.nextTitle}: ${station.name}`} day={fc.day} past={Array.from({ length: 30 }, (_, i) => at(series, fc.day - 29 + i))} points={fc.points.map(({ h, cm, lo, hi, lo50, hi50 }) => ({ h, cm, lo, hi, lo50, hi50 }))} />
-                  <Link href={`/${lang}/previsao/${station.slug}`}>{t.home.seeForecast}</Link>
-                </div>
-              ))}
-            </div>
-            <p className="more"><Link href={`/${lang}/alertas`}>{t.alerts.homeCta}</Link></p>
+            <h2>{t.home.yearTitle}</h2>
+            <YearChart lang={lang} data={next.map((m) => yearData(m.station, m.series, m.now!, m.fc?.points ?? []))} />
           </section>
         )}
         <section className="to-map">
           <Link href={`/${lang}/mapa`}>
-            <img src="/mapa/janela.webp" width="1200" height="480" alt="" loading="lazy" />{t.home.openMap}
+            <span className="window" aria-hidden>
+              <img src="/mapa/janela.webp" width="1600" height="653" alt="" loading="lazy" />
+              {STATIONS.map((s) => { const p = onWindow(s); return <span key={s.slug} className={`spot spot-${SIDE[s.slug] ?? "right"} ${BIG.includes(s.slug) ? "" : "spot-small"}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}><b>{s.name.replace(/ (da|do|\().*/, "")}</b></span>; })}
+            </span>
+            {t.home.openMap}
           </Link>
         </section>
       </div>

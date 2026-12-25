@@ -1,3 +1,4 @@
+import { ExtremesChart } from "@/components/ExtremesChart";
 import { RangeBars } from "@/components/RangeBars";
 import { StationHead } from "@/components/PageHead";
 import { RIVER } from "@/components/ticks";
@@ -25,23 +26,19 @@ export default async function Page({ params }: P) {
   const mo = monthly(s);
   const tm = timing(ys);
   const top = Math.max(1, ...tm.peak, ...tm.low);
-  const top1 = String(ys.reduce((a, b) => (b.max > a.max ? b : a)).year), bottom1 = String(ys.reduce((a, b) => (b.min < a.min ? b : a)).year);
-  // Barra da posição: do 10º colocado (curta) ao recorde (cheia).
-  const rel = (v: number, k: "max" | "min") => {
-    const l = [...ys].map((y) => y[k]).sort((a, b) => (k === "max" ? b - a : a - b)), first = l[0], tenth = l[Math.min(9, l.length - 1)];
-    return 0.25 + 0.75 * (first === tenth ? 1 : Math.min(1, Math.max(0, (v - tenth) / (first - tenth))));
-  };
+  const high = ys.reduce((a, b) => (b.max > a.max ? b : a)), low = ys.reduce((a, b) => (b.min < a.min ? b : a));
+  // Um ano incompleto só entra se tiver um dos recordes: o pico ou a mínima dele pode ter ficado sem medição.
+  const shown = ys.filter((y) => y.complete || y === high || y === low).map(({ year, max, min }) => ({ year, max, min }));
   const rank = (title: string, list: YearStat[], k: "max" | "min") => (
     <div><h2>{title}</h2><table className="rank"><thead><tr><th scope="col">{c.rank}</th><th scope="col">{c.year}</th><th scope="col">{c.level}</th><th scope="col">{c.date}</th></tr></thead>
-      <tbody>{list.slice(0, 10).map((y, i) => <tr key={y.year}><td>{i + 1}</td><th scope="row">{y.year}</th><td><span className="rank-bar"><i className={`rb-${k}`} style={{ width: `${rel(y[k], k) * 100}%` }} />{f.m(y[k])}</span></td><td>{f.dayMonth(k === "max" ? y.maxDay : y.minDay)}</td></tr>)}</tbody></table></div>
+      <tbody>{list.slice(0, 10).map((y, i) => <tr key={y.year}><td>{i + 1}</td><th scope="row">{y.year}</th><td>{f.m(y[k])}</td><td>{f.dayMonth(k === "max" ? y.maxDay : y.minDay)}</td></tr>)}</tbody></table></div>
   );
   return (
     <>
     {head}
     <div className="wrap">
       <section><h2>{c.yearsTitle}</h2><p className="sub">{c.yearsText}</p>
-        <RangeBars label={c.yearsTitle} unit={t.chart.meters} height={440} color={RIVER[station.river]} name={[top1, bottom1]} ref_={station.flood ? { y: station.flood, label: `${t.flood.flood} ${f.m(station.flood)}` } : undefined}
-          bars={ys.map((y) => ({ key: String(y.year), tick: y.year % 10 === 0 || ys.length < 25 ? String(y.year) : undefined, lo: y.min, hi: y.max, light: !y.complete, title: String(y.year), tip: [`${t.chart.max}: ${f.m(y.max)}, ${f.dayMon(y.maxDay)}`, `${t.chart.min}: ${f.m(y.min)}, ${f.dayMon(y.minDay)}`] }))} /></section>
+        {shown.length > 1 && <ExtremesChart lang={lang} river={station.river} years={shown} high={high} low={low} flood={station.flood} />}</section>
       <dl className="lines">
         <div><dt>{c.yearsMeasured}</dt><dd>{f.n(ys.length)}</dd><dd className="sub">{ys[0].year} – {ys[ys.length - 1].year}</dd></div>
         {amp !== null && <div><dt>{c.amplitude}</dt><dd>{f.m(amp)}</dd></div>}

@@ -21,7 +21,7 @@ export default async function Page({ params }: P) {
     <StationHead {...{ lang, t, f, station }} series={own} section="comparar" title={t.compare.title} />
     <div className="wrap">
       <section><h2 className="vh">{t.compare.yearsTitle}</h2>
-        <CompareYears key={station.slug} lang={lang} slug={station.slug} flood={station.flood} /></section>
+        <CompareYears key={station.slug} lang={lang} slug={station.slug} river={station.river} flood={station.flood} /></section>
       {n.v.length > 0 && s.v.length > 0 && (
         <section><h2>{t.compare.riversTitle}</h2>
           <CompareRivers lang={lang} from={end - 364} negro={anomaly(n, end)} solimoes={anomaly(s, end)} /></section>

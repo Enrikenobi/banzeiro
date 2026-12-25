@@ -5,8 +5,6 @@ import { yearOf, type Series } from "@/lib/series";
 import type { Station } from "@/lib/stations";
 import { StationNav } from "./StationNav";
 
-const EDGE = "M0 0H1200V9q-37 13-75 0t-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0-75 0Z";
-
 /** Topo das páginas internas. Nas de estação, a água do rio e a régua com o nível de hoje. */
 export function PageHead({ title, text, river, rule, children }: { title: string; text?: React.ReactNode; river?: string; rule?: React.ReactNode; children?: React.ReactNode }) {
   return (
@@ -15,7 +13,7 @@ export function PageHead({ title, text, river, rule, children }: { title: string
         <div className="band-title"><h1>{title}</h1>{text && <p>{text}</p>}</div>
         {children}
       </div>
-      {rule ?? <svg className="band-edge" viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden><path d={EDGE} /></svg>}
+      {rule}
     </div>
   );
 }

@@ -4,9 +4,10 @@ import { dicts, type Lang } from "@/i18n";
 import { formatter } from "@/i18n/format";
 import type { Outlook } from "@/lib/outlook";
 import { useWidth } from "./Chart";
-import { COLORS } from "./ticks";
+import { COLORS, RIVER } from "./ticks";
+import type { River } from "@/lib/stations";
 
-export function OutlookPlot({ lang, o }: { lang: Lang; o: Pick<Outlook<unknown>, "kind" | "year" | "cm" | "lo" | "hi" | "pairs"> }) {
+export function OutlookPlot({ lang, river, o }: { lang: Lang; river: River; o: Pick<Outlook<unknown>, "kind" | "year" | "cm" | "lo" | "hi" | "pairs"> }) {
   const t = dicts[lang].forecast;
   const f = useMemo(() => formatter(lang), [lang]);
   const [box, W] = useWidth<HTMLDivElement>();
@@ -33,8 +34,8 @@ export function OutlookPlot({ lang, o }: { lang: Lang; o: Pick<Outlook<unknown>,
         <text x={W - R} y={H - 4} textAnchor="end" className="tick">{t.xToday} (m)</text>
         {o.pairs.map((q, i) => <circle key={q.year} cx={X(q.est)} cy={Y(q.real)} r={i === sel ? 6 : 4} fill={COLORS.band} opacity={i === sel ? 1 : 0.55} />)}
         <line x1={X(Math.max(dx.lo, dy.lo))} x2={X(Math.min(dx.hi, dy.hi))} y1={Y(Math.max(dx.lo, dy.lo))} y2={Y(Math.min(dx.hi, dy.hi))} className="ref" />
-        <line x1={X(o.cm)} x2={X(o.cm)} y1={Y(o.lo)} y2={Y(o.hi)} stroke={COLORS.red} strokeWidth={3} strokeLinecap="round" />
-        <circle cx={X(o.cm)} cy={Y(o.cm)} r={7} fill={COLORS.red} className="ring" />
+        <line x1={X(o.cm)} x2={X(o.cm)} y1={Y(o.lo)} y2={Y(o.hi)} stroke={RIVER[river]} strokeWidth={3} strokeLinecap="round" />
+        <circle cx={X(o.cm)} cy={Y(o.cm)} r={7} fill={RIVER[river]} className="ring" />
         <text x={X(o.cm) + (X(o.cm) > W - 90 ? -12 : 12)} y={Y(o.cm) + 5} textAnchor={X(o.cm) > W - 90 ? "end" : "start"} className="ref-label">{o.year}: {f.m(o.cm)}</text>
       </svg>
       {p && <div className="tip" role="status" style={X(p.est) > W / 2 ? { right: `${((W - X(p.est) + 12) / W) * 100}%` } : { left: `${((X(p.est) + 12) / W) * 100}%` }}><b>{p.year}</b><span>{t.xToday}: {f.m(p.est)}</span><span>{o.kind === "peak" ? t.yPeak : t.yLow}: {f.m(p.real)}</span></div>}

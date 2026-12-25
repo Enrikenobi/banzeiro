@@ -33,7 +33,7 @@ export default async function Page({ params }: P) {
           <section><h2>{a.recentT}</h2>
             {past.length ? <ul className="past">{past.map((x) => {
               const m = message(lang, STATIONS.find((s) => s.slug === x.slug)!, x);
-              return <li key={`${x.slug}${x.kind}${x.day}`}><Link href={m.url}>{m.title}</Link><span>{m.body}</span></li>;
+              return <li key={`${x.slug}${x.kind}${x.day}`}><Link href={m.url}>{m.title}</Link><span>{f.m(x.cm)}, {f.dayMonth(x.day)}</span></li>;
             })}</ul> : <p>{a.recentNone}</p>}
           </section>
           <section><h2>{a.officialT}</h2><p>{a.official}</p></section>

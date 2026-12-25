@@ -35,12 +35,13 @@ export default async function Page({ params }: P) {
     <div className="wrap">
       {old && <p className="note" role="note">{fill(t.stale, { date: f.long(lastDay(s)) })}</p>}
       <dl className="ahead">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd>{f.signed(p(h).cm - fc.cm)}</dd><dd className="sub">{fill(c.range, { lo: f.mNum(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
-      <ForecastChart lang={lang} day={fc.day} past={past} points={fc.points} flood={station.flood} />
+      <ForecastChart lang={lang} river={station.river} day={fc.day} past={past} points={fc.points} flood={station.flood} />
+      <p className="sub">{c.bandsNote}</p>
       <p className="note only-small">{c.intro}</p>
       {ol && (
         <section className="big"><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
           <p className="lead">{fill(ol.kind === "peak" ? c.peakText : c.lowText, { v: f.m(ol.cm), lo: f.m(ol.lo), hi: f.m(ol.hi) })} {ol.r2 < 0.3 && c.weak}</p>
-          <OutlookPlot lang={lang} o={{ kind: ol.kind, year: ol.year, cm: ol.cm, lo: ol.lo, hi: ol.hi, pairs: ol.pairs }} />
+          <OutlookPlot lang={lang} river={station.river} o={{ kind: ol.kind, year: ol.year, cm: ol.cm, lo: ol.lo, hi: ol.hi, pairs: ol.pairs }} />
           <p className="note">{fill(c.outlookHow, { a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })}</p>
           <details className="calc"><summary>{c.seeMath}</summary>
             <p>{(station.upstream?.length ?? 0) > 0 && (ol.inputs.some((u, i) => i && u.station) ? c.outlookUp : c.outlookOwn)} {ol.inputs.some((u) => !u.station) && c.outlookOni}</p>
@@ -73,7 +74,7 @@ export default async function Page({ params }: P) {
         </ol></section>
       {sim && (
         <section><h2>{c.simT}</h2><p className="lead">{c.simText}</p>
-          <AnalogChart lang={lang} analogs={sim.analogs.map(({ year, change, weight }) => ({ year, change, weight }))} />
+          <AnalogChart lang={lang} river={station.river} analogs={sim.analogs.map(({ year, change, weight }) => ({ year, change, weight }))} />
           <details className="calc"><summary>{c.simSee}</summary>
             <Tex block>{String.raw`\begin{gathered}d_a = \sqrt{\sum_{j=1}^{3} \left( \frac{x_j - x_{aj}}{\sigma_j} \right)^{2}} \\[6pt] w_a = \frac{(d_a + ${texNum(num(0.25))})^{-1}}{\sum_{b} (d_b + ${texNum(num(0.25))})^{-1}}\end{gathered}`}</Tex>
             <div className="table-scroll stack"><table><thead><tr>{[c.analog, c.refDay, c.level, c.c7, c.c30, c.dist, c.weight, c.after7, c.after30].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>

@@ -6,18 +6,20 @@ import { normals, yearly } from "@/lib/analysis";
 import { calendarIndex, dayOf, lastDay, near, sameDate, yearOf, type Series } from "@/lib/series";
 import { Chart, type Line } from "./Chart";
 import { Loading } from "./Loading";
-import { calendarTicks, COLORS, dayTicks, SLOTS } from "./ticks";
+import { calendarTicks, COLORS, dayTicks, RIVER, SLOTS } from "./ticks";
+import type { River } from "@/lib/stations";
 import { useSeries } from "./useSeries";
 
-export function CompareYears({ lang, slug, flood }: { lang: Lang; slug: string; flood?: number }) {
+export function CompareYears({ lang, slug, river, flood }: { lang: Lang; slug: string; river: River; flood?: number }) {
   const { s, error, retry } = useSeries(slug);
   const t = dicts[lang];
   if (!s) return <Loading of="compare" t={t} error={error} retry={retry} />;
   if (!s.v.length) return <p className="note">{t.noData}</p>;
-  return <Years lang={lang} s={s} flood={flood} />;
+  return <Years lang={lang} s={s} river={river} flood={flood} />;
 }
 
-function Years({ lang, s, flood }: { lang: Lang; s: Series; flood?: number }) {
+function Years({ lang, s, river, flood }: { lang: Lang; s: Series; river: River; flood?: number }) {
+  const color = (i: number) => SLOTS[i] || RIVER[river];
   const t = dicts[lang];
   const c = t.compare;
   const f = useMemo(() => formatter(lang), [lang]);
@@ -29,10 +31,9 @@ function Years({ lang, s, flood }: { lang: Lang; s: Series; flood?: number }) {
   const bottom = useMemo(() => ys.reduce((a, b) => (b.min < a.min ? b : a)).year, [ys]);
   // Cada ano guarda a sua cor enquanto estiver na tela.
   const [slots, setSlots] = useState<(number | null)[]>(() => {
-    const u = [...new Set([now, top, bottom])];
-    return [0, 1, 2, 3].map((i) => u[i] ?? null);
+    return [now, top === now ? null : top, bottom === now || bottom === top ? null : bottom, null];
   });
-  const chosen = slots.flatMap((y, i) => (y === null ? [] : [{ y, color: SLOTS[i] }]));
+  const chosen = slots.flatMap((y, i) => (y === null ? [] : [{ y, color: color(i) }]));
   const add = (y: number) => setSlots((p) => {
     const i = p.indexOf(null);
     return p.includes(y) || i < 0 ? p : p.map((x, k) => (k === i ? y : x));
@@ -48,9 +49,9 @@ function Years({ lang, s, flood }: { lang: Lang; s: Series; flood?: number }) {
       if (pts.length && pts[pts.length - 1][0] === x) continue;
       pts.push([x, s.v[d - s.start] ?? null]);
     }
-    return [{ id: String(y), label: String(y), end: String(y), color: SLOTS[i], pts }];
-  }), [slots, s]);
-  const bands = useMemo(() => [{ id: "n", label: t.chart.normalBand, color: COLORS.band, pts: norm.p10.map((lo, x) => [x, lo, norm.p90[x]] as [number, number, number]) }], [norm, t]);
+    return [{ id: String(y), label: String(y), end: String(y), bold: !SLOTS[i], color: SLOTS[i] || RIVER[river], pts }];
+  }), [slots, s, river]);
+  const bands = useMemo(() => [{ id: "n", label: t.chart.normalBand, name: t.chart.normalBand, color: COLORS.band, pts: norm.p10.map((lo, x) => [x, lo, norm.p90[x]] as [number, number, number]) }], [norm, t]);
   const suggest = [{ y: now, l: String(now) }, { y: top, l: `${c.bigFlood}, ${top}` }, { y: bottom, l: `${c.bigDrought}, ${bottom}` }].filter((x) => !slots.includes(x.y));
 
   return (
@@ -95,8 +96,8 @@ export function CompareRivers({ lang, from, negro, solimoes }: { lang: Lang; fro
   const lines = useMemo(() => {
     const p = (a: (number | null)[]) => a.map((y, i) => [from + i, y] as [number, number | null]);
     return [
-      { id: "n", label: `${t.river.negro}, Manaus`, color: COLORS.negro, pts: p(negro) },
-      { id: "s", label: `${t.river.solimoes}, Manacapuru`, color: COLORS.solimoes, pts: p(solimoes) },
+      { id: "n", label: `${t.river.negro}, Manaus`, end: t.river.negro, color: RIVER.negro, pts: p(negro) },
+      { id: "s", label: `${t.river.solimoes}, Manacapuru`, end: t.river.solimoes, color: RIVER.solimoes, pts: p(solimoes) },
     ];
   }, [from, negro, solimoes, t]);
   return <Chart title={t.compare.riversTitle} t={t.chart} lines={lines} zero xTicks={dayTicks(from, from + negro.length - 1, f)}

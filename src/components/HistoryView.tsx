@@ -6,20 +6,21 @@ import { at, isoDay, lastDay, toDay, type Series } from "@/lib/series";
 import { Chart } from "./Chart";
 import { Loading } from "./Loading";
 import { Navigator } from "./Navigator";
-import { COLORS, dayTicks } from "./ticks";
+import { dayTicks, RIVER } from "./ticks";
+import type { River } from "@/lib/stations";
 import { useSeries } from "./useSeries";
 
 const PRESETS = [["p30", 30], ["p1y", 365], ["p5y", 1826], ["p20y", 7305], ["all", Infinity]] as const;
 
-export function HistoryView({ lang, slug, flood }: { lang: Lang; slug: string; flood?: number }) {
+export function HistoryView({ lang, slug, river, flood }: { lang: Lang; slug: string; river: River; flood?: number }) {
   const { s, error, retry } = useSeries(slug);
   const t = dicts[lang];
   if (!s) return <Loading of="history" t={t} error={error} retry={retry} />;
   if (!s.v.length) return <p className="note">{t.noData}</p>;
-  return <Explorer lang={lang} s={s} slug={slug} flood={flood} />;
+  return <Explorer lang={lang} s={s} slug={slug} river={river} flood={flood} />;
 }
 
-function Explorer({ lang, s, slug, flood }: { lang: Lang; s: Series; slug: string; flood?: number }) {
+function Explorer({ lang, s, slug, river, flood }: { lang: Lang; s: Series; slug: string; river: River; flood?: number }) {
   const t = dicts[lang];
   const h = t.history;
   const f = useMemo(() => formatter(lang), [lang]);
@@ -64,8 +65,9 @@ function Explorer({ lang, s, slug, flood }: { lang: Lang; s: Series; slug: strin
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const main = [{ id: "o", label: view.n > 1 ? t.chart.mean : t.chart.observed, color: COLORS.main, pts: view.line, area: view.n === 1 }];
-  const bands = view.n > 1 ? [{ id: "mm", label: `${t.chart.min} – ${t.chart.max}`, color: COLORS.main, pts: view.band, strong: true }] : [];
+  const notes = [view.hi && { x: view.hi[0], y: view.hi[1], text: `${f.m(view.hi[1])}, ${f.monYear(view.hi[0])}` }, view.lo && { x: view.lo[0], y: view.lo[1], text: `${f.m(view.lo[1])}, ${f.monYear(view.lo[0])}`, below: true }].filter((n) => n !== null);
+  const main = [{ id: "o", label: view.n > 1 ? t.chart.mean : t.chart.observed, color: RIVER[river], pts: view.line, area: view.n === 1 }];
+  const bands = view.n > 1 ? [{ id: "mm", label: `${t.chart.min} – ${t.chart.max}`, color: RIVER[river], pts: view.band, strong: true }] : [];
   return (
     <>
       <div className="controls">
@@ -76,14 +78,9 @@ function Explorer({ lang, s, slug, flood }: { lang: Lang; s: Series; slug: strin
         <label>{h.to}<input type="date" value={isoDay(b)} min={isoDay(s.start)} max={isoDay(end)} onChange={(e) => setDate(1, e.target.value)} /></label>
       </div>
       <Chart title={h.title} t={t.chart} lines={main} bands={bands} refs={flood ? [{ y: flood, label: t.flood.flood }] : []}
-        xTicks={dayTicks(a, b, f)} fx={f.long} fy={f.m} fyTick={(y) => f.n(y / 100, Math.abs(y % 100) > 0.01 ? 1 : 0)} unit={t.chart.meters} height={470} onZoom={zoom} dotLast={b === end ? ["o"] : []} />
-      <Navigator s={s} a={a} b={b} onChange={zoom} f={f} label={h.window} />
-      <p className="note small"><span className="mouse">{h.hint} </span>{view.n > 1 && fill(h.grouped, { n: view.n })}</p>
-      <dl className="lines">
-        {view.hi && <div><dt>{h.highest}</dt><dd>{f.m(view.hi[1])}</dd><dd className="sub">{f.long(view.hi[0])}</dd></div>}
-        {view.lo && <div><dt>{h.lowest}</dt><dd>{f.m(view.lo[1])}</dd><dd className="sub">{f.long(view.lo[0])}</dd></div>}
-        {view.avg !== null && <div><dt>{h.average}</dt><dd>{f.m(view.avg)}</dd></div>}
-      </dl>
+        xTicks={dayTicks(a, b, f)} fx={f.long} fy={f.m} fyTick={(y) => f.n(y / 100, Math.abs(y % 100) > 0.01 ? 1 : 0)} unit={t.chart.meters} height={470} notes={notes} onZoom={zoom} dotLast={b === end ? ["o"] : []} />
+      <Navigator s={s} a={a} b={b} onChange={zoom} f={f} label={h.window} color={RIVER[river]} />
+      <p className="note small"><span className="mouse">{h.hint} </span>{view.n > 1 && `${fill(h.grouped, { n: view.n })} `}{view.avg !== null && `${h.average}: ${f.m(view.avg)}.`}</p>
       <button type="button" className="btn" onClick={csv}>{h.download}</button>
     </>
   );
