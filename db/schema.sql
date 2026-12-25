@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS stations (
   code text PRIMARY KEY, slug text UNIQUE NOT NULL, name text NOT NULL, river text NOT NULL,
   lat double precision NOT NULL, lng double precision NOT NULL, sort int NOT NULL
 );
--- Uma cota por dia. "source" é consistida | bruta | telemetria (da mais para a menos confiável).
+-- Uma cota por dia. "source" é consistida | porto | bruta | telemetria (da mais para a menos confiável).
 CREATE TABLE IF NOT EXISTS daily_levels (
   station_code text NOT NULL REFERENCES stations(code), day date NOT NULL, level_cm real NOT NULL,
   source text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (station_code, day)

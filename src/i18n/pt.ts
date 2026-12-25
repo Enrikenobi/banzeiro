@@ -75,8 +75,8 @@ export const pt = {
   map: { title: "Mapa", text: "Toque em uma estação para ver a cota. O quanto o marcador está cheio mostra a posição do rio entre a mínima e a máxima já medidas ali.", details: "Ver histórico", legend: "Situação para a data", nodata: "Sem dados", zoomIn: "Aproximar", zoomOut: "Afastar" },
   about: {
     title: "Dados e método",
-    sourceT: "De onde vêm os números", source: "As cotas são da rede hidrometeorológica nacional, publicadas pela Agência Nacional de Águas e Saneamento Básico (ANA). Usamos dois serviços: a série histórica diária e as leituras automáticas das estações com telemetria.",
-    dailyT: "Uma cota por dia", daily: "Quando há mais de uma versão do mesmo dia, vale a mais confiável: primeiro o dado revisado pela ANA, depois o dado bruto, depois a mediana das leituras automáticas do dia. Leituras com defeito evidente do sensor são descartadas.",
+    sourceT: "De onde vêm os números", source: "As cotas são da rede hidrometeorológica nacional, publicadas pela Agência Nacional de Águas e Saneamento Básico (ANA). Usamos dois serviços: a série histórica diária e as leituras automáticas das estações com telemetria. Em Manaus, a leitura diária é a da régua do Porto de Manaus, quando já publicada.",
+    dailyT: "Uma cota por dia", daily: "Quando há mais de uma versão do mesmo dia, vale a mais confiável: primeiro o dado revisado pela ANA, depois o dado bruto, depois a mediana das leituras automáticas do dia. Em Manaus, a leitura do Porto vale mais que o dado bruto, e o sensor automático é ajustado à régua do Porto até sair a leitura do dia. Leituras com defeito evidente do sensor são descartadas.",
     freshT: "Quão atual é", fresh: "O site procura leituras novas a cada 20 minutos quando alguém o visita, e ao menos uma vez por dia. Estações sem telemetria dependem da publicação da série histórica, que pode demorar meses.",
     cotaT: "O que é cota", cota: "É a altura da água lida na régua da estação. Não é a profundidade do rio nem a altitude: o zero de cada régua é próprio.",
     limitsT: "Limites", limits: "Os dados recentes são provisórios e podem mudar. A previsão é estatística e serve para informação geral. Para decisões de segurança, siga a Defesa Civil e o Serviço Geológico do Brasil (SGB).",
@@ -84,7 +84,7 @@ export const pt = {
     nameT: "O nome", name: "Banzeiro é como se chama, na Amazônia, a onda que os barcos e o vento levantam no rio. As letras do título homenageiam os abridores de letras, que pintam à mão os nomes dos barcos da região.",
     statusT: "Situação da coleta", lastDay: "Último dia", firstDay: "Primeiro dia", days: "Dias medidos",
   },
-  footer: "Dados: ANA. Mapa: Natural Earth. Site independente, sem vínculo com órgãos públicos.",
+  footer: "Dados: ANA e Porto de Manaus. Mapa: Natural Earth. Site independente, sem vínculo com órgãos públicos.",
   notFound: "Esta página não existe.", backHome: "Ir para o início",
 };
 export type Dict = typeof pt;

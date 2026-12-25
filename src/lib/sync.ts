@@ -1,7 +1,8 @@
 import { RateLimited, cleanReadings, dailyFromReadings, fetchHistory, fetchTelemetry, type DailyRow, type Reading } from "./ana";
 import { query } from "./db";
+import { alignToPorto, fetchPorto } from "./porto";
 import { isoDay, toDay } from "./series";
-import { STATIONS, type Station } from "./stations";
+import { NEGRO, STATIONS, type Station } from "./stations";
 
 export type SyncResult = { key: string; rows: number; error?: string; limited?: boolean };
 
@@ -40,8 +41,8 @@ export async function saveDaily(code: string, rows: DailyRow[]): Promise<number>
        SELECT $1, * FROM unnest($2::date[], $3::real[], $4::text[])
        ON CONFLICT (station_code, day) DO UPDATE
          SET level_cm = EXCLUDED.level_cm, source = EXCLUDED.source, updated_at = now()
-         WHERE array_position(ARRAY['telemetria','bruta','consistida'], EXCLUDED.source)
-            >= array_position(ARRAY['telemetria','bruta','consistida'], d.source)
+         WHERE array_position(ARRAY['telemetria','bruta','porto','consistida'], EXCLUDED.source)
+            >= array_position(ARRAY['telemetria','bruta','porto','consistida'], d.source)
            AND (d.level_cm, d.source) IS DISTINCT FROM (EXCLUDED.level_cm, EXCLUDED.source)
        RETURNING 1`,
       [code, part.map((x) => x.day), part.map((x) => x.cm), part.map((x) => x.source)],
@@ -74,7 +75,7 @@ async function syncHistory(st: Station) {
 async function rangeOf(code: string) {
   const [r] = await query<{ min: number | null; max: number | null; n: string; last: string | null }>(
     `SELECT min(level_cm) AS min, max(level_cm) AS max, count(*) AS n, max(day)::text AS last
-     FROM daily_levels WHERE station_code = $1 AND source <> 'telemetria'`, [code]);
+     FROM daily_levels WHERE station_code = $1 AND source IN ('bruta', 'consistida')`, [code]);
   return { last: r.last, range: Number(r.n) > 365 ? { min: Number(r.min), max: Number(r.max) } : null };
 }
 
@@ -86,7 +87,10 @@ async function syncLive(st: Station) {
   const { range } = await rangeOf(st.code);
   const clean = cleanReadings(await fetchTelemetry(st.code, isoDay(now - 14), isoDay(now)), range);
   await saveReadings(st.code, clean);
-  return saveDaily(st.code, dailyFromReadings(clean));
+  const porto = await query<{ day: string; cm: number }>(
+    `SELECT day::text AS day, level_cm AS cm FROM daily_levels WHERE station_code = $1 AND source = 'porto' AND day >= $2::date ORDER BY day`,
+    [st.code, isoDay(now - 14)]);
+  return saveDaily(st.code, alignToPorto(dailyFromReadings(clean), porto.map((p) => ({ day: p.day, cm: Number(p.cm) }))));
 }
 
 /**
@@ -124,6 +128,7 @@ export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   };
   // O histórico vem antes: ele define a faixa usada para filtrar o sensor.
   for (const st of STATIONS) await step(`history:${st.code}`, 7 * 1440, 60, () => syncHistory(st));
+  await step(`porto:${NEGRO.code}`, 60, 10, async () => saveDaily(NEGRO.code, await fetchPorto()));
   for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
   for (const st of STATIONS) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
   return out;

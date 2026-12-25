@@ -3,7 +3,7 @@ import { XMLParser } from "fast-xml-parser";
 const BASE = "https://telemetriaws1.ana.gov.br/ServiceANA.asmx";
 const parser = new XMLParser({ ignoreAttributes: true, parseTagValue: false, removeNSPrefix: true });
 
-export type DailyRow = { day: string; cm: number; source: "consistida" | "bruta" | "telemetria" };
+export type DailyRow = { day: string; cm: number; source: "consistida" | "porto" | "bruta" | "telemetria" };
 export type Reading = { at: string; cm: number };
 
 /** Recolhe todos os elementos com o nome pedido, em qualquer profundidade do diffgram. */

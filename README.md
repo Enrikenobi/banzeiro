@@ -4,7 +4,7 @@ Site público com o nível dos rios Negro e Solimões: cota de hoje, histórico 
 
 ## Como funciona
 
-- **Coleta** (`src/lib/ana.ts`, `src/lib/sync.ts`): lê a série histórica e a telemetria da ANA e grava no Neon. Roda por `/api/refresh`, chamado por cron diário (`vercel.json`) e por quem abre o site, no máximo a cada 20 minutos por estação.
+- **Coleta** (`src/lib/ana.ts`, `src/lib/sync.ts`): lê a série histórica e a telemetria da ANA e a régua do Porto de Manaus (`src/lib/porto.ts`) e grava no Neon. Roda por `/api/refresh`, chamado por cron diário (`vercel.json`) e por quem abre o site, no máximo a cada 20 minutos por estação.
 - **Contas** (`src/lib/analysis.ts`): faixa normal, recordes, previsão por anos análogos com teste em datas passadas, e pico ou mínima da estação do rio.
 - **Páginas** (`src/app/[lang]`): Next.js, refeitas a cada 15 minutos ou quando chegam dados novos.
 - **Textos** (`src/i18n`): um arquivo por idioma.
@@ -24,4 +24,4 @@ Os campos `flood`, `severeFlood` e `since` em `src/lib/stations.ts` guardam as r
 
 ## Fontes
 
-Cotas: Agência Nacional de Águas e Saneamento Básico (ANA). Cotas de inundação: boletins da ANA e do SGB. Rios e fronteiras: Natural Earth (domínio público).
+Cotas: Agência Nacional de Águas e Saneamento Básico (ANA) e Porto de Manaus. Cotas de inundação: boletins da ANA e do SGB. Rios e fronteiras: Natural Earth (domínio público).

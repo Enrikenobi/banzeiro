@@ -76,8 +76,8 @@ export const es: Dict = {
   map: { title: "Mapa", text: "Toque una estación para ver el nivel. Cuanto más lleno está el marcador, más cerca está el río del máximo medido allí.", details: "Ver historial", legend: "Situación para la fecha", nodata: "Sin datos", zoomIn: "Acercar", zoomOut: "Alejar" },
   about: {
     title: "Datos y método",
-    sourceT: "De dónde vienen los números", source: "Los niveles son de la red hidrometeorológica nacional de Brasil, publicados por la Agencia Nacional de Aguas y Saneamiento Básico (ANA). Usamos dos servicios: la serie histórica diaria y las lecturas automáticas de las estaciones con telemetría.",
-    dailyT: "Un nivel por día", daily: "Cuando hay más de una versión del mismo día, vale la más confiable: primero el dato revisado por la ANA, luego el dato bruto, luego la mediana de las lecturas automáticas del día. Se descartan las lecturas con fallas evidentes del sensor.",
+    sourceT: "De dónde vienen los números", source: "Los niveles son de la red hidrometeorológica nacional de Brasil, publicados por la Agencia Nacional de Aguas y Saneamiento Básico (ANA). Usamos dos servicios: la serie histórica diaria y las lecturas automáticas de las estaciones con telemetría. En Manaos, la lectura diaria es la de la regla del Puerto de Manaos, cuando ya está publicada.",
+    dailyT: "Un nivel por día", daily: "Cuando hay más de una versión del mismo día, vale la más confiable: primero el dato revisado por la ANA, luego el dato bruto, luego la mediana de las lecturas automáticas del día. En Manaos, la lectura del Puerto vale más que el dato bruto, y el sensor automático se ajusta a la regla del Puerto hasta que sale la lectura del día. Se descartan las lecturas con fallas evidentes del sensor.",
     freshT: "Qué tan actual es", fresh: "El sitio busca lecturas nuevas cada 20 minutos cuando alguien lo visita, y al menos una vez al día. Las estaciones sin telemetría dependen de la publicación de la serie histórica, que puede tardar meses.",
     cotaT: "Qué es el nivel", cota: "Es la altura del agua leída en la regla de la estación. No es la profundidad del río ni la altitud: cada regla tiene su propio cero.",
     limitsT: "Límites", limits: "Los datos recientes son provisionales y pueden cambiar. El pronóstico es estadístico y sirve como información general. Para decisiones de seguridad, siga a la Defensa Civil y al Servicio Geológico de Brasil (SGB).",
@@ -85,6 +85,6 @@ export const es: Dict = {
     nameT: "El nombre", name: "En la Amazonia, banzeiro es la ola que los barcos y el viento levantan en el río. Las letras del título homenajean a los abridores de letras, que pintan a mano los nombres de los barcos de la región.",
     statusT: "Estado de la recopilación", lastDay: "Último día", firstDay: "Primer día", days: "Días medidos",
   },
-  footer: "Datos: ANA. Mapa: Natural Earth. Sitio independiente, sin vínculo con organismos públicos.",
+  footer: "Datos: ANA y Puerto de Manaos. Mapa: Natural Earth. Sitio independiente, sin vínculo con organismos públicos.",
   notFound: "Esta página no existe.", backHome: "Ir al inicio",
 };

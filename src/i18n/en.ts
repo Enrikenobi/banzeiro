@@ -76,8 +76,8 @@ export const en: Dict = {
   map: { title: "Map", text: "Tap a station to see its level. How full the marker is shows where the river stands between the lowest and highest levels ever measured there.", details: "See history", legend: "Status for the date", nodata: "No data", zoomIn: "Zoom in", zoomOut: "Zoom out" },
   about: {
     title: "Data and method",
-    sourceT: "Where the numbers come from", source: "Levels come from Brazil's national hydrological network, published by the National Water and Sanitation Agency (ANA). We use two services: the daily historical series and the automatic readings from telemetry stations.",
-    dailyT: "One level per day", daily: "When a day has more than one version, the most reliable wins: first the data reviewed by ANA, then the raw data, then the median of that day's automatic readings. Readings with clear sensor faults are discarded.",
+    sourceT: "Where the numbers come from", source: "Levels come from Brazil's national hydrological network, published by the National Water and Sanitation Agency (ANA). We use two services: the daily historical series and the automatic readings from telemetry stations. In Manaus, the daily reading is the one from the Port of Manaus gauge, once published.",
+    dailyT: "One level per day", daily: "When a day has more than one version, the most reliable wins: first the data reviewed by ANA, then the raw data, then the median of that day's automatic readings. In Manaus the Port's reading outranks raw data, and the automatic sensor is adjusted to the Port's gauge until the day's reading is out. Readings with clear sensor faults are discarded.",
     freshT: "How current it is", fresh: "The site looks for new readings every 20 minutes when someone visits, and at least once a day. Stations without telemetry depend on the historical series being published, which can take months.",
     cotaT: "What the level means", cota: "It is the height of the water read on the station's gauge. It is not the river's depth or its altitude: every gauge has its own zero.",
     limitsT: "Limits", limits: "Recent data is provisional and may change. The forecast is statistical and meant for general information. For safety decisions, follow Civil Defense and the Geological Survey of Brazil (SGB).",
@@ -85,6 +85,6 @@ export const en: Dict = {
     nameT: "The name", name: "In the Amazon, banzeiro is the wave that boats and wind raise on the river. The title lettering honors the abridores de letras, the sign painters who hand-letter the names of the region's boats.",
     statusT: "Collection status", lastDay: "Last day", firstDay: "First day", days: "Days measured",
   },
-  footer: "Data: ANA. Map: Natural Earth. Independent site, not affiliated with any government agency.",
+  footer: "Data: ANA and Port of Manaus. Map: Natural Earth. Independent site, not affiliated with any government agency.",
   notFound: "This page does not exist.", backHome: "Go to the start",
 };
