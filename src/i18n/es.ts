@@ -97,7 +97,7 @@ export const es: Dict = {
     title: "Datos y método",
     sourceT: "De dónde vienen los números", source: "De la Agencia Nacional de Aguas de Brasil (ANA): la serie histórica y las lecturas automáticas. En Manaos vale la regla del Puerto. São Gabriel, Santa Isabel y Coari usan también el boletín semanal del Servicio Geológico de Brasil (SGB). El índice de El Niño es de la NOAA. Los niveles de inundación son de la ANA y del SGB.",
     dailyT: "Un nivel por día", daily: "Si hay más de una lectura en el día, vale la del Puerto o la revisada por la ANA. Sin ellas, vale la mediana de las automáticas. Se descartan las lecturas con fallas evidentes del sensor.",
-    freshT: "Qué tan actual es", fresh: "El sitio busca lecturas nuevas cada 20 minutos cuando alguien lo visita, y al menos una vez al día. Las estaciones sin telemetría dependen de la publicación de la serie histórica, que puede tardar meses.",
+    freshT: "Qué tan actual es", fresh: "El sitio busca lecturas nuevas cada hora, o cada 20 minutos cuando alguien lo visita. Las estaciones sin telemetría dependen de la publicación de la serie histórica, que puede tardar meses.",
     cotaT: "Qué es el nivel", cota: "La altura del agua en la regla de la estación. No es la profundidad del río ni la altitud: cada regla tiene su propio cero.",
     limitsT: "Límites", limits: "Los datos recientes pueden corregirse, y el pronóstico es una estimación. Para decisiones de seguridad, siga a la Defensa Civil y al SGB.",
     floodT: "Niveles de inundación",

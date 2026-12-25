@@ -97,7 +97,7 @@ export const en: Dict = {
     title: "Data and method",
     sourceT: "Where the numbers come from", source: "From Brazil's National Water Agency (ANA): the historical series and the automatic readings. In Manaus, the Port gauge prevails. São Gabriel, Santa Isabel and Coari also use the weekly bulletin of the Geological Survey of Brazil (SGB). The El Niño index is from NOAA. Flood levels are from ANA and SGB.",
     dailyT: "One level per day", daily: "When a day has more than one reading, the Port's or the one reviewed by ANA counts. Without them, the median of the automatic readings does. Readings with clear sensor faults are discarded.",
-    freshT: "How current it is", fresh: "The site looks for new readings every 20 minutes when someone visits, and at least once a day. Stations without telemetry depend on the historical series being published, which can take months.",
+    freshT: "How current it is", fresh: "The site looks for new readings every hour, or every 20 minutes when someone visits. Stations without telemetry depend on the historical series being published, which can take months.",
     cotaT: "What the level means", cota: "The height of the water on the station's gauge. It is not the river's depth or its altitude: every gauge has its own zero.",
     limitsT: "Limits", limits: "Recent data may be corrected, and the forecast is an estimate. For safety decisions, follow Civil Defense and SGB.",
     floodT: "Flood levels",
