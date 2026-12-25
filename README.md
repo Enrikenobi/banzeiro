@@ -1,6 +1,6 @@
 # Banzeiro
 
-Site público com o nível dos rios Negro e Solimões: cota de hoje, histórico desde 1902, comparação entre anos, estatísticas, previsão com o cálculo aberto e mapa. Em português, inglês, espanhol e chinês.
+Site público com o nível dos rios Negro e Solimões: cota de hoje, histórico desde 1902, comparação entre anos, estatísticas, previsão com o cálculo aberto e mapa. Em português, inglês, espanhol e chinês. No ar em https://banzeiro-am.vercel.app
 
 ## Como funciona
 

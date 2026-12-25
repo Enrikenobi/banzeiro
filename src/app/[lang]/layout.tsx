@@ -11,7 +11,8 @@ import { pageLang } from "@/lib/page";
 type P = { params: Promise<{ lang: string }> };
 
 export const viewport: Viewport = { themeColor: "#CBE2DC", width: "device-width", initialScale: 1, viewportFit: "cover" };
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+// Endereço oficial; o antigo banzeiro-ten.vercel.app continua abrindo o mesmo site.
+const host = process.env.VERCEL && "banzeiro-am.vercel.app";
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params;
