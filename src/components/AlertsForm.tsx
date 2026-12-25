@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
-import { ALERTS_KEY, currentSub, saveSub } from "./alertsClient";
+import { ALERTS_KEY, claim, currentSub, saveSub } from "./alertsClient";
+
+/** Código do link de quem cuida do site (#dono=…). O trecho depois do # não vai para o servidor nem para os registros. */
+const ownerCode = () => location.hash.match(/^#dono=([\w-]{20,})$/)?.[1];
+const OWNER = { ok: "Pronto. Este aparelho recebe um aviso se a coleta falhar.", bad: "Este link já foi usado ou não vale mais.", first: "Toque em Ligar alertas para receber também o aviso de falha da coleta." };
 
 type Row = { slug: string; name: string; note: string };
 type State = "loading" | "unsupported" | "ios" | "denied" | "off" | "on";
@@ -20,7 +24,11 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
       return setState(ios ? "ios" : "unsupported");
     }
     if (Notification.permission === "denied") return setState("denied");
-    currentSub().then((s) => setState(s && saved ? "on" : "off")).catch(() => setState("off"));
+    currentSub().then(async (s) => {
+      const on = Boolean(s && saved), code = ownerCode();
+      setState(on ? "on" : "off");
+      if (code) setMsg(on ? await claim(code).then(() => OWNER.ok, () => OWNER.bad) : OWNER.first);
+    }).catch(() => setState("off"));
   }, []);
 
   const save = async () => {
@@ -32,7 +40,8 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
       if (p !== "granted") { if (p === "denied") setState("denied"); return; }
       const was = state;
       await saveSub(lang, pick);
-      setState("on"); setMsg(was === "on" ? t.saved : t.welcomeHint);
+      const code = ownerCode();
+      setState("on"); setMsg(code ? await claim(code).then(() => OWNER.ok, () => OWNER.bad) : was === "on" ? t.saved : t.welcomeHint);
     } catch (e) { console.warn(e); setMsg(t.error); } finally { setBusy(false); }
   };
   const stop = async () => {

@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { hasDb } from "@/lib/db";
 import { checkAlerts, deliver } from "@/lib/push";
 import { syncAll } from "@/lib/sync";
+import { watch } from "@/lib/watch";
 
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export async function GET(req: Request) {
     // Confere mesmo sem cota nova, para recuperar uma rodada interrompida. Um defeito aqui não derruba a coleta.
     let alerts = 0;
     try { if (jobs.length) await checkAlerts(); alerts = await deliver(); } catch (e) { console.error("alertas", e); }
+    try { await watch(); } catch (e) { console.error("aviso da coleta", e); }
     return Response.json({ updated, jobs, alerts }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error(e);

@@ -12,10 +12,18 @@ export async function saveSub(lang: string, stations: string[]) {
     const { key } = await (await fetch("/api/alerts")).json();
     sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
   }
-  const r = await fetch("/api/alerts", { method: "POST", body: JSON.stringify({ subscription: sub, stations, lang }) });
+  const previous = localStorage.getItem(`${ALERTS_KEY}-id`)?.slice(0, -2);
+  const r = await fetch("/api/alerts", { method: "POST", body: JSON.stringify({ subscription: sub, stations, lang, previous }) });
   if (!r.ok) throw new Error(`alertas: ${r.status}`);
   localStorage.setItem(ALERTS_KEY, JSON.stringify(stations));
   localStorage.setItem(`${ALERTS_KEY}-id`, sub.endpoint + lang);
+}
+
+/** Liga neste aparelho o aviso de falha da coleta, com o código do link enviado a quem cuida do site. */
+export async function claim(code: string) {
+  const r = await fetch("/api/alerts", { method: "PUT", body: JSON.stringify({ subscription: await currentSub(), code }) });
+  if (!r.ok) throw new Error(`dono: ${r.status}`);
+  history.replaceState(null, "", location.pathname);
 }
 
 /** O navegador às vezes troca a inscrição sozinho; ao abrir o site, reenvia se mudou. */

@@ -3,6 +3,7 @@ import { fill } from "@/i18n/format";
 import { query } from "@/lib/db";
 import { parseSub, publicKey, send } from "@/lib/push";
 import { stationBySlug } from "@/lib/stations";
+import { claimOwner, moveOwner } from "@/lib/watch";
 
 export const dynamic = "force-dynamic";
 const json = (x: unknown, status = 200) => Response.json(x, { status, headers: { "Cache-Control": "no-store" } });
@@ -32,6 +33,19 @@ export async function POST(req: Request) {
       `INSERT INTO push_subs (endpoint, p256dh, auth, lang, stations, last_alert) VALUES ($1, $2, $3, $4, $5::text[], (SELECT coalesce(max(id), 0) FROM alerts))
        ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang, stations = EXCLUDED.stations`,
       [sub.endpoint, sub.p256dh, sub.auth, lang, slugs]);
+    if (typeof b.previous === "string" && b.previous !== sub.endpoint) await moveOwner(b.previous, sub.endpoint);
+    return json({ ok: true });
+  } catch (e) { console.error(e); return json({ error: "Falha ao guardar" }, 500); }
+}
+
+/** Marca este aparelho, já inscrito, como o que recebe os avisos de falha da coleta. O código vale uma vez. */
+export async function PUT(req: Request) {
+  const b = await read(req);
+  const sub = parseSub(b?.subscription);
+  if (!sub || typeof b?.code !== "string") return json({ error: "Pedido inválido" }, 400);
+  try {
+    if (!(await claimOwner(b.code, sub.endpoint))) return json({ error: "Código inválido" }, 403);
+    await send(sub, { title: "Aviso da coleta ligado", body: "Este aparelho recebe um aviso se a coleta de cotas falhar.", url: "/pt/sobre", tag: "coleta" });
     return json({ ok: true });
   } catch (e) { console.error(e); return json({ error: "Falha ao guardar" }, 500); }
 }
