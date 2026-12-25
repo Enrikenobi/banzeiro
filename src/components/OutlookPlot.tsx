@@ -36,7 +36,7 @@ export function OutlookPlot({ lang, o, now }: { lang: Lang; o: Outlook; now: num
         <line x1={X(dx.lo)} x2={X(dx.hi)} y1={Y(fit(dx.lo))} y2={Y(fit(dx.hi))} className="ref" />
         <line x1={X(now)} x2={X(now)} y1={Y(o.lo)} y2={Y(o.hi)} stroke={COLORS.red} strokeWidth={3} strokeLinecap="round" />
         <circle cx={X(now)} cy={Y(o.cm)} r={7} fill={COLORS.red} className="ring" />
-        <text x={X(now) + (X(now) > W - 90 ? -12 : 12)} y={Y(o.cm) + 5} textAnchor={X(now) > W - 90 ? "end" : "start"} className="ref-label">{t.now}: {f.m(o.cm)}</text>
+        <text x={X(now) + (X(now) > W - 90 ? -12 : 12)} y={Y(o.cm) + 5} textAnchor={X(now) > W - 90 ? "end" : "start"} className="ref-label">{o.year}: {f.m(o.cm)}</text>
       </svg>
       {p && <div className="tip" role="status" style={X(p.x) > W / 2 ? { right: `${((W - X(p.x) + 12) / W) * 100}%` } : { left: `${((X(p.x) + 12) / W) * 100}%` }}><b>{p.year}</b><span>{t.xToday}: {f.m(p.x)}</span><span>{o.kind === "peak" ? t.yPeak : t.yLow}: {f.m(p.y)}</span></div>}
     </div>

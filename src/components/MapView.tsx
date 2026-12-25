@@ -94,7 +94,10 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
     return () => { dead = true; map.current?.remove(); map.current = null; all.clear(); setReady(false); };
   }, [stations, t]);
 
+  // Leitura com mais de 10 dias: o marcador fica apagado e a lista mostra a data.
+  const old = (s: MapStation) => i === null && !!s.now && end - s.now.day > 10;
   const view = (s: MapStation) => {
+    if (old(s)) return { cm: s.now!.cm, state: "none" as State, h: (s.now!.cm - s.lo) / Math.max(1, s.hi - s.lo) };
     if (i === null) return { cm: s.now?.cm ?? null, state: s.now?.state ?? ("none" as State), h: s.now ? (s.now.cm - s.lo) / Math.max(1, s.hi - s.lo) : null };
     return { cm: s.track[i], state: stateAt(s, i), h: frac(s, i) };
   };
@@ -105,7 +108,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
       if (!mk || !node || !pin) continue;
       const v = view(s);
       node.classList.toggle("on", s.slug === sel);
-      pin.className = `pin pin-${v.state}${v.cm === null ? " pin-empty" : ""}`;
+      pin.className = `pin pin-${v.state}${v.cm === null || old(s) ? " pin-empty" : ""}`;
       pin.querySelector("i")!.style.height = `${Math.round((v.h ?? 0) * 100)}%`;
       const tip = mk.getTooltip()!;
       const html = `${s.name}<b>${v.cm === null ? "" : f.m(v.cm)}</b>`;
@@ -168,10 +171,10 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
           {cur.now ? (
             <>
               <p className="map-level">{cv.cm === null ? t.chart.noReading : f.m(cv.cm)}</p>
-              <p><span className="state"><i className={`state-dot s-${cv.state}`} />{t.state[cv.state]}</span></p>
-              {i === null && cur.now.d7 !== null && <p>{Math.abs(cur.now.d7) < 2 ? t.home.steady : fill(cur.now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(cur.now.d7) })}</p>}
+              {old(cur) ? <p>{fill(t.stale, { date: f.long(cur.now.day) })}</p> : <p><span className="state"><i className={`state-dot s-${cv.state}`} />{cur.now.state !== "none" && cv.state === "none" ? t.chart.noReading : t.state[cv.state]}</span></p>}
+              {i === null && !old(cur) && cur.now.d7 !== null && <p>{Math.abs(cur.now.d7) < 2 ? t.home.steady : fill(cur.now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(cur.now.d7) })}</p>}
               <Spark s={cur} i={i} label={t.map.timeline} />
-              <p className="sub">{i === null ? fill(t.updated, { date: f.long(cur.now.day) }) : f.long(day)}</p>
+              {!old(cur) && <p className="sub">{i === null ? fill(t.updated, { date: f.long(cur.now.day) }) : f.long(day)}</p>}
               <Link className="btn" href={`/${lang}/historico/${cur.slug}`}>{t.map.details}</Link>
             </>
           ) : <p>{t.map.nodata}</p>}
@@ -179,7 +182,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
         <ul className="map-list">
           {list.map((s) => { const v = view(s); return (
             <li key={s.slug}><button type="button" aria-pressed={s.slug === sel} onClick={() => choose(s)}>
-              <i className={`state-dot s-${v.state}`} /><span>{s.name}</span><b>{v.cm === null ? "–" : f.m(v.cm)}</b>
+              <i className={`state-dot s-${v.state}`} /><span>{s.name}{old(s) && <small className="block sub">{f.short(s.now!.day)}</small>}</span><b>{v.cm === null ? "–" : f.m(v.cm)}</b>
             </button></li>); })}
         </ul>
       </aside>
