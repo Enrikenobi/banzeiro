@@ -31,6 +31,7 @@ O site funciona como um app:
 - pode ser instalado na tela inicial, em **Mais → Instalar o app**;
 - avisa quando o rio chega perto da inundação ou sobe rápido demais, em **Mais → Alertas**;
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
+- tem modo escuro, que segue o aparelho ou fica fixo em **Mais → Aparência**;
 - respeita quem desativa animações no aparelho.
 
 A cena da página inicial usa dados de verdade. A água de cada lado fica na altura do dia, entre a mínima e a máxima já registradas, e o número sobe ou desce a partir da cota de sete dias atrás.
