@@ -32,7 +32,7 @@ export default async function Page({ params }: P) {
     return 0.25 + 0.75 * (first === tenth ? 1 : Math.min(1, Math.max(0, (v - tenth) / (first - tenth))));
   };
   const rank = (title: string, list: YearStat[], k: "max" | "min") => (
-    <div><h2>{title}</h2><table><thead><tr><th scope="col">{c.rank}</th><th scope="col">{c.year}</th><th scope="col">{c.level}</th><th scope="col">{c.date}</th></tr></thead>
+    <div><h2>{title}</h2><table className="rank"><thead><tr><th scope="col">{c.rank}</th><th scope="col">{c.year}</th><th scope="col">{c.level}</th><th scope="col">{c.date}</th></tr></thead>
       <tbody>{list.slice(0, 10).map((y, i) => <tr key={y.year}><td>{i + 1}</td><th scope="row">{y.year}</th><td><span className="rank-bar"><i className={`rb-${k}`} style={{ width: `${rel(y[k], k) * 100}%` }} />{f.m(y[k])}</span></td><td>{f.dayMonth(k === "max" ? y.maxDay : y.minDay)}</td></tr>)}</tbody></table></div>
   );
   return (

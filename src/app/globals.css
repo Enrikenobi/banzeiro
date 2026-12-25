@@ -380,4 +380,4 @@ thead th { font-weight: 600; color: var(--tinta-2); font-size: .92rem; } tbody t
 [data-theme="dark"] .rule-board { background: #E3EBE5; }
 .wrap-home { padding-top: 40px; }
 .nw { white-space: nowrap; }
-@media (max-width: 480px) { .rank-bar { width: 96px; } }
+@media (max-width: 480px) { .rank-bar { width: 110px; } .rank tr > :first-child { display: none; } .rank tr > :nth-child(2) { padding-left: 0; } }
