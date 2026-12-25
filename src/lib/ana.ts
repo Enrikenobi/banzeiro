@@ -86,10 +86,10 @@ let queue: Promise<unknown> = Promise.resolve();
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** A ANA recusa rajadas (429): um pedido por vez, com intervalo, e no máximo duas novas tentativas. */
-function get(op: string, params: Record<string, string>): Promise<string> {
+function get(op: string, params: Record<string, string>, timeout = 90_000): Promise<string> {
   const job = queue.then(async () => {
     for (let attempt = 0; ; attempt++) {
-      const res = await fetch(`${BASE}/${op}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(90_000), cache: "no-store" });
+      const res = await fetch(`${BASE}/${op}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(timeout), cache: "no-store" });
       if (res.ok) { const text = await res.text(); await wait(GAP); return text; }
       if (attempt === 2) throw res.status === 429 ? new RateLimited(`ANA limitou os pedidos em ${op}`) : new Error(`ANA respondeu ${res.status} em ${op}`);
       const after = Number(res.headers.get("retry-after"));
@@ -104,4 +104,4 @@ export const fetchHistory = async (code: string, from: string) =>
   parseHistory(await get("HidroSerieHistorica", { codEstacao: code, dataInicio: br(from), dataFim: "", tipoDados: "1", nivelConsistencia: "" }));
 
 export const fetchTelemetry = async (code: string, from: string, to: string) =>
-  parseTelemetry(await get("DadosHidrometeorologicos", { codEstacao: code, dataInicio: br(from), dataFim: br(to) }));
+  parseTelemetry(await get("DadosHidrometeorologicos", { codEstacao: code, dataInicio: br(from), dataFim: br(to) }, 45_000));

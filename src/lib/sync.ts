@@ -150,8 +150,9 @@ export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   // O histórico vem antes: ele define a faixa usada para filtrar o sensor.
   for (const st of STATIONS) await step(`history:${st.code}`, 7 * 1440, 60, () => syncHistory(st));
   await step(`porto:${NEGRO.code}`, 60, 10, async () => saveDaily(NEGRO.code, await fetchPorto()));
-  for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
+  // Antes das leituras da ANA, para não ficar sem vez quando ela está lenta.
   await step("sgb:amazonas", 360, 60, syncSgb);
+  for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
   for (const st of STATIONS) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
   return out;
 }
