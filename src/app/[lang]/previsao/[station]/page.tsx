@@ -3,8 +3,8 @@ import { OutlookPlot } from "@/components/OutlookPlot";
 import { StationHead } from "@/components/PageHead";
 import { Tex, texNum } from "@/components/Tex";
 import { fill } from "@/i18n/format";
-import { outlook, similarYears } from "@/lib/analysis";
-import { getForecast, getSeries } from "@/lib/data";
+import { similarYears } from "@/lib/analysis";
+import { getForecast, getOutlook, getSeries } from "@/lib/data";
 import { pageStation, stationMeta } from "@/lib/page";
 import { at, lastDay, yearOf } from "@/lib/series";
 
@@ -18,7 +18,7 @@ export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);
   const c = t.forecast;
   const s = await getSeries(station.code);
-  const fc = await getForecast(station), ol = outlook(s), sim = similarYears(s);
+  const fc = await getForecast(station), ol = await getOutlook(station), sim = similarYears(s);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
   if (!fc) return <>{head}<div className="wrap"><p className="note">{s.v.length ? t.notEnough : t.noData}</p></div></>;
   const old = Date.now() / 86_400_000 - fc.day > 10;
@@ -39,9 +39,10 @@ export default async function Page({ params }: P) {
       {ol && (
         <section><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
           <p className="lead">{fill(ol.kind === "peak" ? c.peakText : c.lowText, { v: f.m(ol.cm), lo: f.m(ol.lo), hi: f.m(ol.hi) })} {ol.r2 < 0.3 && c.weak}</p>
-          <OutlookPlot lang={lang} o={ol} now={fc.cm} />
-          <Tex block>{`\\hat{y} = ${m(ol.a)} ${ol.b < 0 ? "-" : "+"} ${texNum(num(Math.abs(ol.b)))}\\,x \\qquad R^2 = ${texNum(num(ol.r2))}`}</Tex>
-          <p className="note">{fill(c.outlookHow, { n: ol.n, r: f.pct(ol.r2) })}</p></section>
+          <OutlookPlot lang={lang} o={{ kind: ol.kind, year: ol.year, cm: ol.cm, lo: ol.lo, hi: ol.hi, pairs: ol.pairs }} />
+          <p className="note">{fill(c.outlookHow, { n: ol.pairs.length, a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })} {ol.inputs.length > 1 ? c.outlookUp : c.outlookOwn}</p>
+          <Tex block>{String.raw`\begin{aligned}\hat{y} &= a + \sum_{i=1}^{${ol.inputs.length}} b_i\,x_i \\ &= ${m(ol.a)} ${ol.inputs.map((u, i) => `${i && i % 2 === 0 ? "\\\\ &\\quad " : ""}${u.b < 0 ? "-" : "+"} ${texNum(f.n(Math.abs(u.b), 3))} \\cdot ${m(u.cm)}`).join(" ")} \\ &\approx ${m(ol.a + ol.inputs.reduce((t, u) => t + u.b * u.cm, 0))}\ \text{m}\end{aligned}`}</Tex>
+          <dl className="symbols">{ol.inputs.map((u, i) => <div key={u.station.slug}><dt><Tex>{`x_{${i + 1}}`}</Tex></dt><dd>{u.station.name}, {f.m(u.cm)} ({f.dayMon(u.day)})</dd></div>)}</dl></section>
       )}
       <section className="how"><h2>{c.howTitle}</h2>
         <ol>

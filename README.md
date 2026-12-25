@@ -93,8 +93,8 @@ flowchart LR
 | --- | --- | --- |
 | Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pelo GitHub Actions, uma vez por dia pelo cron da Vercel e por quem abre o site, no máximo a cada 20 minutos por estação. |
 | Aviso de falha | `src/lib/health.ts`, `.github/workflows/coleta.yml` | `/api/status` diz se a coleta está em dia. Se não estiver, o GitHub abre uma issue e fecha quando normalizar. |
-| Previsão | `src/lib/forecast.ts` | Regressão com as estações rio acima e teste do erro no histórico. |
-| Contas | `src/lib/analysis.ts` | Faixa normal, recordes, anos parecidos e estimativa do pico ou da mínima da estação. |
+| Previsão | `src/lib/forecast.ts`, `outlook.ts` | Regressões com as estações rio acima (30 dias, e pico ou mínima da estação) e teste do erro no histórico. |
+| Contas | `src/lib/analysis.ts` | Faixa normal, recordes e anos parecidos. |
 | Alertas | `src/lib/alerts.ts`, `push.ts` | Depois de cada coleta, compara a cota com a de inundação e com as subidas do histórico, e envia notificações (Web Push) a quem se inscreveu. |
 | Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
 | Desenhos | `src/components` | Cena, logo, gráficos e mapa, em SVG, CSS, canvas e Leaflet. |

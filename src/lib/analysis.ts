@@ -178,51 +178,6 @@ export function similarYears(s: Series): Similar | null {
   return found && features ? { day, cm: features[0], features, scale: found.scale, analogs: found.list } : null;
 }
 
-export type Outlook = {
-  kind: "peak" | "low"; year: number; a: number; b: number; r2: number;
-  cm: number; lo: number; hi: number; n: number; pairs: { year: number; x: number; y: number }[];
-};
-
-/** Reta entre a cota desta data e o próximo pico (ou a próxima mínima) em cada ano do histórico. */
-export function outlook(s: Series): Outlook | null {
-  if (!s.v.length) return null;
-  const day = lastDay(s);
-  const c = calendarIndex(day);
-  const kind = c >= 305 || c < 166 ? "peak" : "low"; // 1/nov a 14/jun: próxima cheia
-  const target = (y0: number): number | null => {
-    // y0: ano em que cai a data de partida
-    const from = sameDate(day, y0);
-    const to = kind === "peak" ? dayOf(c >= 305 ? y0 + 1 : y0, 7, 15) : dayOf(y0 + 1, 0, 15);
-    if (to > day) return null;
-    let best: number | null = null, n = 0;
-    for (let d = from; d <= to; d++) {
-      const x = at(s, d);
-      if (x === null) continue;
-      n++;
-      if (best === null || (kind === "peak" ? x > best : x < best)) best = x;
-    }
-    return n >= (to - from) * 0.8 ? best : null;
-  };
-  const pairs: Outlook["pairs"] = [];
-  for (const { year } of yearly(s)) {
-    const x = near(s, sameDate(day, year), 2), y = target(year);
-    if (x !== null && y !== null) pairs.push({ year, x, y });
-  }
-  if (pairs.length < 15) return null;
-  const mx = mean(pairs.map((p) => p.x)), my = mean(pairs.map((p) => p.y));
-  const sxx = pairs.reduce((a, p) => a + (p.x - mx) ** 2, 0);
-  const sxy = pairs.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0);
-  const syy = pairs.reduce((a, p) => a + (p.y - my) ** 2, 0);
-  if (!sxx || !syy) return null;
-  const b = sxy / sxx, a = my - b * mx;
-  const cm0 = at(s, day)!;
-  const cm = a + b * cm0;
-  const res = pairs.map((p) => p.y - a - b * p.x).sort((x, y) => x - y);
-  const lo = cm + quantile(res, 0.1), hi = cm + quantile(res, 0.9);
-  const clamp = (x: number) => (kind === "peak" ? Math.max(x, cm0) : Math.min(x, cm0));
-  return { kind, year: yearOf(day) + (kind === "peak" && c >= 305 ? 1 : 0), a, b, r2: sxy ** 2 / (sxx * syy), cm: clamp(cm), lo: clamp(lo), hi: clamp(hi), n: pairs.length, pairs };
-}
-
 /* ---------- Estatísticas ---------- */
 
 export function monthly(s: Series) {

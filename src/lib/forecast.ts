@@ -6,7 +6,7 @@ const WINDOW = 45, STEP = 5;
 /** Regularização da regressão (ridge): evita pesos exagerados em estações que sobem juntas. */
 const LAMBDA = 0.03;
 /** Estação rio acima sem leitura há mais tempo que isto fica fora da conta. */
-const MAX_LAG = 10;
+export const MAX_LAG = 10;
 /** Um ano só entra no teste com datas a até este tanto de dias da de hoje. */
 const TEST_WINDOW = 15, TEST_YEARS = 30;
 
@@ -28,7 +28,7 @@ export type Forecast<T> = {
 };
 
 /** Resolve A·X = B por eliminação de Gauss com pivô. B tem uma coluna por prazo. */
-function solve(A: number[][], B: number[][]): number[][] {
+export function solve(A: number[][], B: number[][]): number[][] {
   const n = A.length, m = A.map((r, i) => [...r, ...B[i]]);
   for (let i = 0; i < n; i++) {
     let p = i;

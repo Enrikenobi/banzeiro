@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normals, outlook, quantile, similarYears, today, yearly } from "../src/lib/analysis";
+import { normals, quantile, similarYears, today, yearly } from "../src/lib/analysis";
+import { outlook } from "../src/lib/outlook";
 import { at, buildSeries, despike, calendarIndex, dayOf, isoDay, lastDay, toDay, type Series } from "../src/lib/series";
 
 /** Rio sintético: onda anual mais um desvio próprio de cada ano. */
@@ -55,11 +56,22 @@ describe("análise", () => {
     for (const a of f.analogs) expect(a.day + 30).toBeLessThanOrEqual(f.day);
   });
   it("em dezembro aponta a cheia do ano seguinte e em agosto a vazante do mesmo ano", () => {
-    const p = outlook(s)!;
+    const p = outlook("x", s)!;
     expect([p.kind, p.year]).toEqual(["peak", 2027]);
     expect(p.lo).toBeLessThanOrEqual(p.hi);
-    const l = outlook(river(1960, "2026-08-20"))!;
+    const l = outlook("x", river(1960, "2026-08-20"))!;
     expect([l.kind, l.year]).toEqual(["low", 2026]);
+  });
+  it("só soma a estação rio acima quando ela diminui o erro", () => {
+    // Rio acima mostra desde já o desvio que a cheia seguinte vai ter; a outra é só ruído.
+    const start = dayOf(1960, 0, 1), dev = (y: number) => Math.sin(y * 12.9898) * 150;
+    const make = (f: (y: number, x: number, d: number) => number): Series => ({ start, v: s.v.map((_, i) => { const d = start + i, y = new Date(d * 86_400_000).getUTCFullYear(); return Math.round(f(y, (d - dayOf(y, 0, 1)) / 365.25, d)); }) });
+    const down = make((y, x) => 2200 + 500 * Math.sin(2 * Math.PI * (x - 0.2)) + dev(y) * Math.sin(Math.PI * x) ** 2);
+    const useful = outlook("baixo", down, [{ station: "cima", series: make((y, x) => 900 + (x > 0.7 ? dev(y + 1) : 0)) }])!;
+    const noise = outlook("baixo", down, [{ station: "cima", series: make((y, _, d) => 900 + 200 * Math.sin(d * 7.7 + y)) }])!;
+    expect(useful.inputs.map((u) => u.station)).toEqual(["baixo", "cima"]);
+    expect(noise.inputs.map((u) => u.station)).toEqual(["baixo"]);
+    expect(useful.mae).toBeLessThan(noise.mae);
   });
   it("não inventa previsão com pouco histórico", () => {
     expect(similarYears(river(2022, "2026-12-24"))).toBeNull();
