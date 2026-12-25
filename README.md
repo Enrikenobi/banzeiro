@@ -220,7 +220,7 @@ São estimativas estatísticas, sem previsão de chuva. **Não substituem os ale
 
 | Parte | Onde | O que faz |
 | --- | --- | --- |
-| Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pelo GitHub Actions, uma vez por dia pelo cron da Vercel e por quem abre o site, no máximo a cada 20 minutos por estação. |
+| Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pela Vercel e quando alguém abre o site, no máximo a cada 20 minutos por estação. O GitHub Actions confere a situação e abre uma issue se houver falha. |
 | Aviso de falha | `src/lib/health.ts`, `.github/workflows/coleta.yml` | `/api/status` diz se a coleta está em dia. Se não estiver, o GitHub abre uma issue e fecha quando normalizar. |
 | Previsão | `src/lib/forecast.ts`, `outlook.ts` | Regressões com as estações rio acima (30 dias, e pico ou mínima da estação) e teste do erro no histórico. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes e anos parecidos. |

@@ -7,13 +7,16 @@ export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 /**
- * Busca cotas novas na ANA. Chamado pelo cron diário e por quem abre o site.
+ * Busca cotas novas na ANA. Chamado de hora em hora pela Vercel e por quem abre o site.
+ * O cron diário do vercel.json é uma reserva, porque os agendamentos de hora em hora ainda estão em beta.
  * Pode ficar público: a trava em sync_jobs limita o quanto cada tarefa roda.
  */
-export async function GET() {
+export async function GET(req: Request) {
   if (!hasDb()) return Response.json({ error: "Banco não configurado" }, { status: 503 });
   try {
     const jobs = await syncAll();
+    const cron = req.headers.get("x-vercel-cron-schedule");
+    if (cron) console.log(`coleta agendada (${cron}): ${jobs.length} tarefas, ${jobs.reduce((n, j) => n + j.rows, 0)} cotas`);
     const updated = jobs.some((j) => j.rows > 0);
     if (updated) revalidatePath("/", "layout");
     // Confere mesmo sem cota nova, para recuperar uma rodada interrompida. Um defeito aqui não derruba a coleta.
