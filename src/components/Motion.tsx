@@ -50,3 +50,16 @@ export function useDraw<T extends Element>(ref: React.RefObject<T | null>) {
   }, [ref]);
   return phase;
 }
+
+/** Fica verdadeiro quando o elemento chega perto da tela. Deixa o trabalho pesado para quem rola até ele. */
+export function useNear<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [near, set] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { set(true); io.disconnect(); } }, { rootMargin: "600px 0px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return [ref, near] as const;
+}

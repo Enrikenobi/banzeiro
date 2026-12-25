@@ -14,7 +14,7 @@ const PRESETS = [["p30", 30], ["p1y", 365], ["p5y", 1826], ["p20y", 7305], ["all
 export function HistoryView({ lang, slug, flood }: { lang: Lang; slug: string; flood?: number }) {
   const { s, error, retry } = useSeries(slug);
   const t = dicts[lang];
-  if (!s) return <Loading t={t} error={error} retry={retry} />;
+  if (!s) return <Loading of="history" t={t} error={error} retry={retry} />;
   if (!s.v.length) return <p className="note">{t.noData}</p>;
   return <Explorer lang={lang} s={s} slug={slug} flood={flood} />;
 }

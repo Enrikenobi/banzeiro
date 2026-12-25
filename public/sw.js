@@ -64,7 +64,7 @@ self.addEventListener("message", (e) => {
         for (const a of new Set(html.match(/\/_next\/static\/[^"'\\ )]+/g) || [])) if (!(await caches.match(a, { cacheName: FILES }))) await file(new Request(a)).catch(() => {});
       } catch { /* sem rede agora: tenta na próxima visita */ }
     }
-    for (const a of ["/amazonia.geojson", "/mapa/geral.webp", "/api/series/manaus"]) await (a.startsWith("/api") ? fresh : file)(new Request(a)).catch(() => {});
+    for (const a of ["/amazonia.geojson", "/mapa/previa.webp", "/mapa/geral.webp", "/api/series/manaus"]) await (a.startsWith("/api") ? fresh : file)(new Request(a)).catch(() => {});
   })());
 });
 self.addEventListener("push", (e) => {

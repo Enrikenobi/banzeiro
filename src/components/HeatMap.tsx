@@ -6,7 +6,7 @@ import { normals } from "@/lib/analysis";
 import { calendarIndex, dayOf, lastDay, yearOf, type Series } from "@/lib/series";
 import { useWidth } from "./Chart";
 import { Loading } from "./Loading";
-import { useDraw } from "./Motion";
+import { useDraw, useNear } from "./Motion";
 import { useSeries } from "./useSeries";
 
 const DIFF = [[122, 24, 12], [194, 51, 29], [229, 142, 116], [236, 236, 230], [132, 170, 208], [31, 95, 168], [12, 45, 92]];
@@ -19,9 +19,10 @@ const css = (ramp: number[][]) => `linear-gradient(90deg, ${ramp.map((c) => `rgb
 
 /** Todos os anos de uma estação: uma linha por ano, uma coluna por dia. */
 export function HeatMap({ lang, slug }: { lang: Lang; slug: string }) {
-  const { s, error, retry } = useSeries(slug);
+  const [box, near] = useNear<HTMLDivElement>();
+  const { s, error, retry } = useSeries(slug, near);
   const t = dicts[lang];
-  if (!s) return <Loading t={t} error={error} retry={retry} />;
+  if (!s) return <div ref={box}><Loading of="heat" t={t} error={error} retry={retry} /></div>;
   if (!s.v.length) return null;
   return <Heat lang={lang} s={s} />;
 }

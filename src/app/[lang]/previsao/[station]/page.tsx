@@ -47,15 +47,15 @@ export default async function Page({ params }: P) {
       <section className="how"><h2>{c.howTitle}</h2>
         <ol>
           <li><h3>{c.s1}</h3><p>{fc.inputs.length > 1 ? c.s1t : c.s1o}</p>
-            <div className="table-scroll"><table><thead><tr>{[c.station, c.read, c.level, c.c7, c.c20].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
-              <tbody>{fc.inputs.map(({ station: u, day, values: [a, b, d] }) => <tr key={u.slug}><th scope="row">{u.name}</th><td>{f.dayMon(day)}</td><td>{f.m(a)}</td><td>{f.signed(b)}</td><td>{f.signed(d)}</td></tr>)}</tbody></table></div></li>
+            <div className="table-scroll stack"><table><thead><tr>{[c.station, c.read, c.level, c.c7, c.c20].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
+              <tbody>{fc.inputs.map(({ station: u, day, values: [a, b, d] }) => <tr key={u.slug}><th scope="row">{u.name}</th><td data-l={c.read}>{f.dayMon(day)}</td><td data-l={c.level}>{f.m(a)}</td><td data-l={c.c7}>{f.signed(b)}</td><td data-l={c.c20}>{f.signed(d)}</td></tr>)}</tbody></table></div></li>
           <li><h3>{c.s2}</h3><p>{fill(c.s2t, { n: fc.years, a: fc.from })}</p>
             <Tex block>{String.raw`\hat{c}_{t+h} = c_t + \alpha_h + \sum_{i=1}^{${fc.inputs.length}} \sum_{j=1}^{3} \beta_{hij}\,\frac{x_{ij} - \mu_{ij}}{\sigma_{ij}}`}</Tex>
             <dl className="symbols">{[String.raw`\hat{c}_{t+h}`, "c_t", String.raw`\alpha_h`, "x_{ij}", String.raw`\mu_{ij},\ \sigma_{ij}`, String.raw`\beta_{hij}`].map((x, i) => <div key={x}><dt><Tex>{x}</Tex></dt><dd>{c.symbols[i]}</dd></div>)}</dl>
             <p>{c.fitT}</p>
             <Tex block>{String.raw`\min_{\alpha,\,\beta}\ \sum_{k=1}^{N} \left( c_{k+h} - \hat{c}_{k+h} \right)^2 + \lambda N \sum_{i,\,j} \beta_{hij}^{\,2}`}</Tex></li>
           <li><h3>{c.s3}</h3><p>{c.s3t}</p>
-            <div className="table-scroll"><table className="sum"><thead><tr><td />{short.map((h) => <th scope="col" key={h}>{fill(c.in, { n: h })}</th>)}</tr></thead>
+            <div className="table-scroll fit"><table className="sum"><thead><tr><td />{short.map((h) => <th scope="col" key={h}>{fill(c.in, { n: h })}</th>)}</tr></thead>
               <tbody>
                 <tr><th scope="row">{c.base}</th>{short.map((h) => <td key={h}>{f.signed(fc.base[h - 1])}</td>)}</tr>
                 {fc.inputs.map((u) => <tr key={u.station.slug}><th scope="row">{u.station.name}</th>{short.map((h) => <td key={h}>{f.signed(u.effect[h - 1])}</td>)}</tr>)}
@@ -65,7 +65,7 @@ export default async function Page({ params }: P) {
             <Tex block>{String.raw`\begin{aligned}\hat{c}_{t+7} &= ${m(fc.cm)} ${term(fc.base[6])} ${fc.inputs.map((u, i) => `${i && i % 3 === 0 ? "\\\\ &\\quad " : ""}${term(u.effect[6])}`).join(" ")} \\ &\approx ${m(p(7).cm)}\ \text{m}\end{aligned}`}</Tex></li>
           <li><h3>{c.s4}</h3><p>{fill(c.s4t, { n: fc.tests })} {fill(c.better, { a: f.diff(p(7).mae), b: f.diff(p(7).naive) })}</p>
             <Tex block>{String.raw`\begin{gathered}e_k = c_{k+h} - \hat{c}_{k+h} \qquad \bar{e}_h = \frac{1}{N} \sum_{k=1}^{N} \left| e_k \right| \\[4pt] \left[\ \hat{c}_{t+h} + Q_{10\%}(e),\ \ \hat{c}_{t+h} + Q_{90\%}(e)\ \right]\end{gathered}`}</Tex>
-            <div className="table-scroll"><table><thead><tr><th scope="col">{c.horizon}</th><th scope="col">{c.err}</th><th scope="col">{c.naive}</th><th scope="col">{t.chart.likely}</th></tr></thead>
+            <div className="table-scroll fit"><table><thead><tr><th scope="col">{c.horizon}</th><th scope="col">{c.err}</th><th scope="col">{c.naive}</th><th scope="col">{t.chart.likely}</th></tr></thead>
               <tbody>{[1, 3, 7, 15, 30].map((h) => <tr key={h}><th scope="row">{h === 1 ? c.in1 : fill(c.in, { n: h })}</th><td>{f.diff(p(h).mae)}</td><td>{f.diff(p(h).naive)}</td><td>{f.m(p(h).lo)} – {f.m(p(h).hi)}</td></tr>)}</tbody></table></div></li>
         </ol></section>
       {sim && (
@@ -73,11 +73,11 @@ export default async function Page({ params }: P) {
           <AnalogChart lang={lang} analogs={sim.analogs.map(({ year, change, weight }) => ({ year, change, weight }))} />
           <Tex block>{String.raw`\begin{gathered}d_a = \sqrt{\sum_{j=1}^{3} \left( \frac{x_j - x_{aj}}{\sigma_j} \right)^{2}} \\[6pt] w_a = \frac{(d_a + ${texNum(num(0.25))})^{-1}}{\sum_{b} (d_b + ${texNum(num(0.25))})^{-1}}\end{gathered}`}</Tex>
           <details className="more-numbers"><summary>{c.simSee}</summary>
-            <div className="table-scroll"><table><thead><tr>{[c.analog, c.refDay, c.level, c.c7, c.c30, c.dist, c.weight, c.after7, c.after30].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
+            <div className="table-scroll stack"><table><thead><tr>{[c.analog, c.refDay, c.level, c.c7, c.c30, c.dist, c.weight, c.after7, c.after30].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
               <tbody>
-                <tr><th scope="row">{c.now}</th><td>{f.dayMon(sim.day)}</td><td>{f.m(sim.features[0])}</td><td>{f.signed(sim.features[1])}</td><td>{f.signed(sim.features[2])}</td><td /><td /><td /><td /></tr>
-                <tr><th scope="row">{c.typical}</th><td />{sim.scale.map((x, i) => <td key={i}>{f.diff(x)}</td>)}<td /><td /><td /><td /></tr>
-                {sim.analogs.map((a) => <tr key={a.year}><th scope="row">{a.year}</th><td>{f.dayMon(a.day)}{yearOf(a.day) !== a.year ? ` ${yearOf(a.day)}` : ""}</td><td>{f.m(a.features[0])}</td><td>{f.signed(a.features[1])}</td><td>{f.signed(a.features[2])}</td><td>{num(a.distance)}</td><td>{f.pct(a.weight)}</td><td>{f.signed(a.change[6])}</td><td>{f.signed(a.change[29])}</td></tr>)}
+                <tr><th scope="row">{c.now}</th><td data-l={c.refDay}>{f.dayMon(sim.day)}</td><td data-l={c.level}>{f.m(sim.features[0])}</td><td data-l={c.c7}>{f.signed(sim.features[1])}</td><td data-l={c.c30}>{f.signed(sim.features[2])}</td><td /><td /><td /><td /></tr>
+                <tr><th scope="row">{c.typical}</th><td />{sim.scale.map((x, i) => <td key={i} data-l={[c.level, c.c7, c.c30][i]}>{f.diff(x)}</td>)}<td /><td /><td /><td /></tr>
+                {sim.analogs.map((a) => <tr key={a.year}><th scope="row">{a.year}</th><td data-l={c.refDay}>{f.dayMon(a.day)}{yearOf(a.day) !== a.year ? ` ${yearOf(a.day)}` : ""}</td><td data-l={c.level}>{f.m(a.features[0])}</td><td data-l={c.c7}>{f.signed(a.features[1])}</td><td data-l={c.c30}>{f.signed(a.features[2])}</td><td data-l={c.dist}>{num(a.distance)}</td><td data-l={c.weight}>{f.pct(a.weight)}</td><td data-l={c.after7}>{f.signed(a.change[6])}</td><td data-l={c.after30}>{f.signed(a.change[29])}</td></tr>)}
               </tbody></table></div></details></section>
       )}
     </div>

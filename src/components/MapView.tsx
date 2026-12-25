@@ -2,11 +2,13 @@
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, Marker } from "leaflet";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import type { State } from "@/lib/analysis";
 import type { River } from "@/lib/stations";
+import { useNear } from "./Motion";
 import { RIVER } from "./ticks";
 
 export type MapStation = {
@@ -45,9 +47,12 @@ const reading = (s: MapStation, i: number) => { for (let k = i; k >= 0 && k > i 
 const frac = (s: MapStation, i: number) => { const x = reading(s, i); return x === null ? null : (x - s.lo) / Math.max(1, s.hi - s.lo); };
 
 export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: MapStation[]; end: number; tall?: boolean }) {
+  // Na página do mapa as imagens vêm junto com o HTML. Aqui, e não na página, para os links das outras telas não baixarem isso.
+  if (tall) { preload("/mapa/previa.webp", { as: "image", fetchPriority: "high" }); preload("/mapa/geral.webp", { as: "image" }); }
   const t = dicts[lang];
   const f = useMemo(() => formatter(lang), [lang]);
   const el = useRef<HTMLDivElement>(null);
+  const [frame, near] = useNear<HTMLDivElement>();
   const map = useRef<LMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
   const [ready, setReady] = useState(false);
@@ -59,9 +64,11 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
   const cur = stations.find((s) => s.slug === sel) ?? stations[0];
 
   useEffect(() => {
+    if (!near) return;
     let dead = false;
     (async () => {
-      const [{ default: L }, geo] = await Promise.all([import("leaflet"), fetch("/amazonia.geojson").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+      const lines = fetch("/amazonia.geojson").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const { default: L } = await import("leaflet");
       if (dead || !el.current || map.current) return;
       // Tela em pé mostra mais ao norte e ao sul: só ela baixa essas duas faixas.
       const tallBox = el.current.clientHeight > 380;
@@ -70,6 +77,8 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
       L.control.zoom({ position: "topright", zoomInTitle: t.map.zoomIn, zoomOutTitle: t.map.zoomOut }).addTo(m);
       L.control.scale({ imperial: false, position: "bottomleft" }).addTo(m);
       m.attributionControl.setPrefix(false).addAttribution("EC JRC/Google, Terrain Tiles, Natural Earth");
+      // Prévia leve, que aparece antes das imagens grandes.
+      L.imageOverlay("/mapa/previa.webp", [[-19.31114335506464, -75.9375], [11.178401873711781, -50.625]], { pane: "tilePane", zIndex: 0 }).addTo(m);
       // De longe, uma imagem só; de perto, blocos de satélite; em volta de Manaus, o detalhe máximo.
       L.imageOverlay("/mapa/geral.webp", [[-11.178401873711781, -75.9375], [5.615985819155334, -50.625]], { pane: "tilePane", zIndex: 1 }).addTo(m);
       if (tallBox) {
@@ -79,10 +88,10 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
       const near = { bounds: [[-5.9, -71], [1.3, -54.1]] as [[number, number], [number, number]], minZoom: 7, maxZoom: 12, minNativeZoom: 8, maxNativeZoom: 9, zIndex: 2 };
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", near).addTo(m);
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", { bounds: [[-3.864, -61.523], [-2.4602, -59.063]], minZoom: 10, maxZoom: 12, maxNativeZoom: 11, zIndex: 3 }).addTo(m);
-      if (geo) L.geoJSON(geo, {
+      lines.then((geo) => geo && map.current === m && L.geoJSON(geo, {
         interactive: false,
         style: (x) => (x!.properties.k === "land" ? { color: "#2C5B48", weight: 1.4, opacity: 0.55, fill: false } : { color: "#2C5B48", weight: 1, opacity: 0.4, dashArray: "2 5" }),
-      }).addTo(m);
+      }).addTo(m));
       for (const [name, lat, lng, deg, k] of RIVERS)
         L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: `river-name rn-${k}`, iconSize: [0, 0], html: `<span style="transform:translate(-50%,-50%) rotate(${deg}deg)">${name}</span>` }) }).addTo(m);
       for (const s of stations) {
@@ -100,7 +109,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
     })();
     const all = markers.current;
     return () => { dead = true; map.current?.remove(); map.current = null; all.clear(); setReady(false); };
-  }, [stations, t, tall]);
+  }, [stations, t, tall, near]);
 
   // Leitura com mais de 10 dias: o marcador fica apagado e a lista mostra a data.
   const old = (s: MapStation) => i === null && !!s.now && end - s.now.day > 10;
@@ -145,7 +154,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
   return (
     <div className={`map ${tall ? "map-tall" : ""}`} data-ready={ready}>
       <div className="map-main">
-        <div className="map-frame">
+        <div className="map-frame" ref={frame}>
           <div ref={el} className="map-canvas" />
           <div className="map-jump">
             <button type="button" onClick={() => fly(FULL)}>{t.map.basin}</button>

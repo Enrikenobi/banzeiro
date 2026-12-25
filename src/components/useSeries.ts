@@ -15,7 +15,8 @@ function get(slug: string): Promise<Series> {
   return p;
 }
 
-export function useSeries(slug: string) {
+/** Com `on` falso, espera para baixar. */
+export function useSeries(slug: string, on = true) {
   const [state, set] = useState<{ s: Series | null; error: boolean }>({ s: null, error: false });
   const load = useCallback(() => {
     let live = true;
@@ -25,6 +26,6 @@ export function useSeries(slug: string) {
       .catch(() => live && set({ s: null, error: true }));
     return () => { live = false; };
   }, [slug]);
-  useEffect(() => load(), [load]);
+  useEffect(() => (on ? load() : undefined), [on, load]);
   return { ...state, retry: load };
 }

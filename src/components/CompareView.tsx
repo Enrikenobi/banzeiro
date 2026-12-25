@@ -12,7 +12,7 @@ import { useSeries } from "./useSeries";
 export function CompareYears({ lang, slug, flood }: { lang: Lang; slug: string; flood?: number }) {
   const { s, error, retry } = useSeries(slug);
   const t = dicts[lang];
-  if (!s) return <Loading t={t} error={error} retry={retry} />;
+  if (!s) return <Loading of="compare" t={t} error={error} retry={retry} />;
   if (!s.v.length) return <p className="note">{t.noData}</p>;
   return <Years lang={lang} s={s} flood={flood} />;
 }
@@ -72,7 +72,7 @@ function Years({ lang, s, flood }: { lang: Lang; s: Series; flood?: number }) {
       </div>
       <Chart title={c.yearsTitle} t={t.chart} lines={lines} bands={bands} refs={flood ? [{ y: flood, label: t.flood.flood }] : []}
         xTicks={calendarTicks(f)} fx={(x) => f.dayMonth(dayOf(2001, 0, 1) + x)} fy={f.m} fyTick={(y) => f.n(y / 100)} unit={t.chart.meters} height={420} />
-      <div className="table-scroll">
+      <div className="table-scroll fit">
         <table>
           <thead><tr><th scope="col">{t.chart.year}</th><th scope="col">{fill(c.onDate, { date: f.dayMonth(last) })}</th><th scope="col">{c.peak}</th><th scope="col">{c.low}</th></tr></thead>
           <tbody>{chosen.map(({ y, color }) => {
