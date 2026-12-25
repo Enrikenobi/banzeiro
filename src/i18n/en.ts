@@ -7,7 +7,7 @@ export const en: Dict = {
   nav: { home: "Today", history: "History", compare: "Compare", stats: "Statistics", forecast: "Forecast", map: "Map", about: "Data and method", menu: "Menu", language: "Language", skip: "Skip to content" },
   river: { negro: "Negro River", solimoes: "Solimões River", amazonas: "Amazon River" },
   station: "Station",
-  state: { low: "Below normal", normal: "Within normal", high: "Above normal" },
+  state: { low: "Below normal", normal: "Within normal", high: "Above normal", none: "Short record" },
   flood: { flood: "Flood level", severe: "Severe flood", above: "Above flood level", aboveSevere: "Above severe flood level" },
   updated: "Reading from {date}",
   updatedAt: "Reading from {date}, {time} (Brasília time)",
@@ -32,7 +32,7 @@ export const en: Dict = {
     basinText: "What happens in Tabatinga and São Gabriel da Cachoeira reaches Manaus weeks later. Every gauge has its own zero, so levels can't be compared between towns: compare the position in the range.",
     openMap: "Open the map", explore: "See the full history", compareCta: "Compare years",
   },
-  table: { station: "Station", river: "River", level: "Level", d1: "1 day", d7: "7 days", d30: "30 days", vsMean: "Against average", date: "Date", range: "Position between lowest and highest", state: "Status" },
+  table: { station: "Station", river: "River", level: "Level", d1: "1 day", d7: "7 days", d30: "30 days", vsMean: "Against average", date: "Date", range: "Between low and high", state: "Status" },
   chart: { median: "Median", normalBand: "Normal range", observed: "Observed", forecast: "Forecast", likely: "Likely range", meters: "meters", tableView: "View as table", hide: "Hide table", day: "Day", year: "Year", noReading: "no reading", max: "Highest", min: "Lowest", mean: "Average" },
   history: {
     title: "History", intro: "Every daily level since {year}. Pick a period or set the dates.",

@@ -7,7 +7,7 @@ export const es: Dict = {
   nav: { home: "Hoy", history: "Historial", compare: "Comparar", stats: "Estadísticas", forecast: "Pronóstico", map: "Mapa", about: "Datos y método", menu: "Menú", language: "Idioma", skip: "Ir al contenido" },
   river: { negro: "Río Negro", solimoes: "Río Solimões", amazonas: "Río Amazonas" },
   station: "Estación",
-  state: { low: "Por debajo de lo normal", normal: "Dentro de lo normal", high: "Por encima de lo normal" },
+  state: { low: "Por debajo de lo normal", normal: "Dentro de lo normal", high: "Por encima de lo normal", none: "Historial corto" },
   flood: { flood: "Nivel de inundación", severe: "Inundación severa", above: "Por encima del nivel de inundación", aboveSevere: "Por encima del nivel de inundación severa" },
   updated: "Lectura del {date}",
   updatedAt: "Lectura del {date}, {time} (hora de Brasilia)",
@@ -32,7 +32,7 @@ export const es: Dict = {
     basinText: "Lo que ocurre en Tabatinga y São Gabriel da Cachoeira llega a Manaos semanas después. Cada regla tiene su propio cero, por eso los niveles no se comparan entre ciudades: compare la posición en el rango.",
     openMap: "Abrir el mapa", explore: "Ver el historial completo", compareCta: "Comparar años",
   },
-  table: { station: "Estación", river: "Río", level: "Nivel", d1: "1 día", d7: "7 días", d30: "30 días", vsMean: "Frente al promedio", date: "Fecha", range: "Posición entre el mínimo y el máximo", state: "Situación" },
+  table: { station: "Estación", river: "Río", level: "Nivel", d1: "1 día", d7: "7 días", d30: "30 días", vsMean: "Frente al promedio", date: "Fecha", range: "Entre mínimo y máximo", state: "Situación" },
   chart: { median: "Mediana", normalBand: "Rango normal", observed: "Observado", forecast: "Pronóstico", likely: "Rango probable", meters: "metros", tableView: "Ver en tabla", hide: "Ocultar tabla", day: "Día", year: "Año", noReading: "sin lectura", max: "Máximo", min: "Mínimo", mean: "Promedio" },
   history: {
     title: "Historial", intro: "Todos los niveles diarios desde {year}. Elija un período o ajuste las fechas.",

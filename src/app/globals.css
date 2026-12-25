@@ -148,16 +148,16 @@ select, input[type="date"] { background: var(--folha); border: 1.5px solid #8FA7
 .tip span { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } .tip em { font-style: normal; font-weight: 700; }
 
 /* Tabelas */
-.table-scroll { overflow-x: auto; margin: 16px 0; } .table-tall { max-height: 380px; overflow-y: auto; }
+.table-scroll { position: relative; overflow-x: auto; margin: 16px 0; } .table-tall { max-height: 380px; overflow-y: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--linha); white-space: nowrap; vertical-align: middle; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--linha); white-space: nowrap; vertical-align: middle; }
 thead th { font-weight: 600; color: var(--tinta-2); font-size: .92rem; } tbody th { font-weight: 650; }
 .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; }
-.meter { display: block; width: 130px; height: 12px; border-radius: 6px; background: #D3E1D8; overflow: hidden; } .meter i { display: block; height: 100%; }
+.meter { position: relative; display: block; width: 104px; height: 12px; border-radius: 6px; background: #D3E1D8; overflow: hidden; } .meter i { display: block; height: 100%; }
 .w-negro { background: #6B3420; } .w-solimoes { background: var(--solimoes); } .w-amazonas { background: var(--amazonas); }
 .state { display: inline-flex; align-items: center; gap: 8px; }
 .state-dot { width: 13px; height: 13px; display: inline-block; flex: none; }
-.s-low { background: var(--urucum); clip-path: polygon(0 10%, 100% 10%, 50% 100%); } .s-normal { background: #0E8A66; border-radius: 50%; } .s-high { background: var(--azul); clip-path: polygon(50% 0, 100% 90%, 0 90%); }
+.s-low { background: var(--urucum); clip-path: polygon(0 10%, 100% 10%, 50% 100%); } .s-normal { background: #0E8A66; border-radius: 50%; } .s-none { border: 2px solid var(--tinta-2); border-radius: 50%; } .s-high { background: var(--azul); clip-path: polygon(50% 0, 100% 90%, 0 90%); }
 .timing td { height: 104px; vertical-align: bottom; text-align: center; padding: 6px 4px; min-width: 38px; } .timing thead td { height: auto; } .timing thead th { text-align: center; padding: 6px 4px; }
 .timing i { display: block; width: 22px; margin: 0 auto 4px; border-radius: 4px 4px 0 0; } .t-p { background: var(--azul); } .t-l { background: var(--solimoes); }
 

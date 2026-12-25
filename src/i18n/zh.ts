@@ -7,7 +7,7 @@ export const zh: Dict = {
   nav: { home: "今日", history: "历史", compare: "对比", stats: "统计", forecast: "预测", map: "地图", about: "数据与方法", menu: "菜单", language: "语言", skip: "跳到正文" },
   river: { negro: "内格罗河", solimoes: "索利蒙伊斯河", amazonas: "亚马孙河" },
   station: "水文站",
-  state: { low: "低于正常", normal: "正常范围内", high: "高于正常" },
+  state: { low: "低于正常", normal: "正常范围内", high: "高于正常", none: "记录较短" },
   flood: { flood: "洪水水位", severe: "严重洪水水位", above: "已超过洪水水位", aboveSevere: "已超过严重洪水水位" },
   updated: "{date}读数",
   updatedAt: "{date} {time} 读数（巴西利亚时间）",

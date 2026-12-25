@@ -17,7 +17,7 @@ export function StationTable({ lang, t, f, rows }: { lang: Lang; t: Dict; f: Fmt
             {now ? (
               <>
                 <td><b>{f.m(now.cm)}</b></td><td>{now.d7 === null ? "" : f.signed(now.d7)}</td><td>{now.d30 === null ? "" : f.signed(now.d30)}</td>
-                <td>{f.signed(now.cm - now.dateMean)}</td>
+                <td>{now.state === "none" ? "" : f.signed(now.cm - now.dateMean)}</td>
                 <td><span className="state"><i className={`state-dot s-${now.state}`} />{t.state[now.state]}</span></td>
                 <td><Meter now={now} f={f} river={s.river} /></td><td>{yearOf(now.day) === new Date().getUTCFullYear() ? f.dayMon(now.day) : f.short(now.day)}</td>
               </>

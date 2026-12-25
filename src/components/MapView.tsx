@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
+import type { State } from "@/lib/analysis";
 import type { River } from "@/lib/stations";
 
 export type MapStation = {
   slug: string; name: string; river: River; lat: number; lng: number;
-  now: null | { cm: number; day: number; d7: number | null; frac: number; state: "low" | "normal" | "high"; vsMean: number };
+  now: null | { cm: number; day: number; d7: number | null; frac: number; state: State; vsMean: number };
 };
 
 const RIVER_COLOR: Record<string, string> = { Negro: "#5A2A18", Solimoes: "#C08A3E", Amazonas: "#9C7A45" };
@@ -98,6 +99,6 @@ export function MapView({ lang, stations, tall }: { lang: Lang; stations: MapSta
   );
 }
 
-function StateTag({ t, state }: { t: (typeof dicts)["pt"]; state: "low" | "normal" | "high" }) {
+function StateTag({ t, state }: { t: (typeof dicts)["pt"]; state: State }) {
   return <span className="state"><i className={`state-dot s-${state}`} />{t.state[state]}</span>;
 }

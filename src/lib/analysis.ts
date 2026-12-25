@@ -64,13 +64,16 @@ export function normals(s: Series, excludeYear: number): Normal {
   return n;
 }
 
+export type State = "low" | "normal" | "high" | "none";
+
 export type Today = {
   day: number; cm: number;
   d1: number | null; d7: number | null; d30: number | null;
   /** Média histórica desta data e quantos anos tiveram o rio mais baixo/alto nela. */
   dateMean: number; lower: number; higher: number; yearsCompared: number;
   recordMax: YearStat; recordMin: YearStat;
-  state: "low" | "normal" | "high";
+  /** "none": menos de 10 anos para comparar. */
+  state: State;
 };
 
 export function today(s: Series): Today | null {
@@ -90,7 +93,7 @@ export function today(s: Series): Today | null {
     return x === null ? null : cm - x;
   };
   const sorted = [...same].sort((a, b) => a - b);
-  const state = sorted.length < 10 ? "normal" : cm < quantile(sorted, 0.1) ? "low" : cm > quantile(sorted, 0.9) ? "high" : "normal";
+  const state = sorted.length < 10 ? "none" : cm < quantile(sorted, 0.1) ? "low" : cm > quantile(sorted, 0.9) ? "high" : "normal";
   return {
     day, cm, d1: change(1), d7: change(7), d30: change(30),
     dateMean: same.length ? mean(same) : cm,
