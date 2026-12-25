@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1C5743"></a>
+  <a href="https://github.com/Enrikenobi/banzeiro/actions/workflows/testes.yml"><img alt="Testes" src="https://github.com/Enrikenobi/banzeiro/actions/workflows/testes.yml/badge.svg"></a>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-3A1D14">
   <img alt="Banco no Neon" src="https://img.shields.io/badge/Postgres-Neon-174A86">
   <img alt="Português, inglês, espanhol e chinês" src="https://img.shields.io/badge/idiomas-PT%20EN%20ES%20ZH-C8924A">
@@ -75,7 +76,8 @@ flowchart LR
 
 | Parte | Onde | O que faz |
 | --- | --- | --- |
-| Coleta | `src/lib/ana.ts`, `porto.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda por um cron diário e por quem abre o site, no máximo a cada 20 minutos por estação. |
+| Coleta | `src/lib/ana.ts`, `porto.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pelo GitHub Actions, uma vez por dia pelo cron da Vercel e por quem abre o site, no máximo a cada 20 minutos por estação. |
+| Aviso de falha | `src/lib/health.ts`, `.github/workflows/coleta.yml` | `/api/status` diz se a coleta está em dia. Se não estiver, o GitHub abre uma issue e fecha quando normalizar. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes, previsão e estimativa do pico ou da mínima da estação. |
 | Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
 | Desenhos | `src/components` | Cena, logo, gráficos e mapa, em SVG, CSS, canvas e Leaflet. |

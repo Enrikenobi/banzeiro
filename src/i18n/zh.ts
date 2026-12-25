@@ -11,7 +11,7 @@ export const zh: Dict = {
   state: { low: "低于正常", normal: "正常范围内", high: "高于正常", none: "记录较短" },
   flood: { flood: "洪水水位", severe: "严重洪水水位", above: "已超过洪水水位", aboveSevere: "已超过严重洪水水位" },
   updated: "{date}读数",
-  updatedAt: "{date} {time} 读数（巴西利亚时间）",
+  updatedAt: "{date} {time} 读数（马瑙斯时间）",
   stale: "该站自{date}起没有新读数。",
   checking: "正在获取新读数",
   noData: "该站暂无水位数据。正在从巴西国家水务局（ANA）采集，请几分钟后再来。",

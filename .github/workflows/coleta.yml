@@ -1,0 +1,66 @@
+name: Coleta
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: Simular uma falha para testar o aviso
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+  actions: write
+concurrency:
+  group: coleta
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE: https://banzeiro-am.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Buscar cotas novas
+        # Uma falha aqui não encerra: quem decide se há problema é a situação, no passo seguinte.
+        run: curl -sS --max-time 290 "$SITE/api/refresh" || true
+
+      - name: Conferir a situação
+        env:
+          SIMULAR: ${{ inputs.simular }}
+        run: |
+          for i in 1 2 3; do
+            curl -sS --max-time 60 -o status.json "$SITE/api/status" || true
+            jq -e 'has("ok")' status.json > /dev/null 2>&1 && break
+            echo '{"ok":false,"problems":["O site não respondeu a três tentativas"]}' > status.json
+            [ "$i" = 3 ] || sleep 60
+          done
+          if [ "$SIMULAR" = true ]; then
+            echo '{"ok":false,"problems":["Isto é um teste do aviso. A coleta está normal."]}' > status.json
+          fi
+          jq . status.json
+
+      - name: Abrir ou fechar o aviso
+        run: |
+          titulo="A coleta de cotas está com problema"
+          numero=$(gh issue list --state open --author "app/github-actions" --json number,title \
+            --jq "map(select(.title == \"$titulo\"))[0].number // empty")
+          if [ "$(jq -r .ok status.json)" = true ]; then
+            if [ -n "$numero" ]; then gh issue close "$numero" --comment "A coleta voltou ao normal."; fi
+          elif [ -z "$numero" ]; then
+            {
+              jq -r '.problems[] | "- " + .' status.json
+              echo
+              echo "Situação agora: $SITE/api/status"
+              echo "Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              echo
+              echo "Este aviso fecha sozinho quando a coleta normalizar."
+            } > corpo.md
+            gh issue create --title "$titulo" --body-file corpo.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi
+
+      - name: Manter o agendamento ligado
+        # O GitHub desliga agendamentos de repositórios públicos parados há 60 dias.
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/coleta.yml/enable"

@@ -11,7 +11,7 @@ export const es: Dict = {
   state: { low: "Por debajo de lo normal", normal: "Dentro de lo normal", high: "Por encima de lo normal", none: "Historial corto" },
   flood: { flood: "Nivel de inundación", severe: "Inundación severa", above: "Por encima del nivel de inundación", aboveSevere: "Por encima del nivel de inundación severa" },
   updated: "Lectura del {date}",
-  updatedAt: "Lectura del {date}, {time} (hora de Brasilia)",
+  updatedAt: "Lectura del {date}, {time} (hora de Manaos)",
   stale: "La estación no envía lecturas nuevas desde el {date}.",
   checking: "Buscando lecturas nuevas",
   noData: "Aún no hay niveles de esta estación. Los datos se están recopilando de la ANA; vuelva en unos minutos.",

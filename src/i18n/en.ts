@@ -11,7 +11,7 @@ export const en: Dict = {
   state: { low: "Below normal", normal: "Within normal", high: "Above normal", none: "Short record" },
   flood: { flood: "Flood level", severe: "Severe flood", above: "Above flood level", aboveSevere: "Above severe flood level" },
   updated: "Reading from {date}",
-  updatedAt: "Reading from {date}, {time} (Brasília time)",
+  updatedAt: "Reading from {date}, {time} (Manaus time)",
   stale: "This station has sent no new readings since {date}.",
   checking: "Checking for new readings",
   noData: "There are no levels for this station yet. Data is being collected from ANA; come back in a few minutes.",

@@ -10,7 +10,7 @@ export const pt = {
   state: { low: "Abaixo do normal", normal: "Dentro do normal", high: "Acima do normal", none: "Histórico curto" },
   flood: { flood: "Cota de inundação", severe: "Inundação severa", above: "Acima da cota de inundação", aboveSevere: "Acima da cota de inundação severa" },
   updated: "Leitura de {date}",
-  updatedAt: "Leitura de {date}, {time} (horário de Brasília)",
+  updatedAt: "Leitura de {date}, {time} (horário de Manaus)",
   stale: "A estação não envia leituras novas desde {date}.",
   checking: "Buscando leituras novas",
   noData: "Ainda não há cotas desta estação. Os dados estão sendo coletados na ANA; volte em alguns minutos.",

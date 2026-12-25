@@ -7,7 +7,7 @@ import { Lettering } from "./Lettering";
 import { CountUp, SceneClock } from "./Motion";
 import { Birds, Boat, Boto, Forest, House, Meeting, Moon, Sun } from "./Scene";
 
-export type Side = { station: Station; now: Today | null; series: Series; time?: string };
+export type Side = { station: Station; now: Today | null; series: Series; read?: { day: number; time: string } };
 
 // Alturas da cena, em % a partir do fundo: a mínima histórica e a cheia histórica.
 const LOW = 38, HIGH = 63;
@@ -33,7 +33,7 @@ export function Encontro({ t, f, sides }: { t: Dict; f: Fmt; sides: [Side, Side]
   );
 }
 
-function Water({ side: { station, now, series, time }, t, f, right }: { side: Side; t: Dict; f: Fmt; right: boolean }) {
+function Water({ side: { station, now, series, read }, t, f, right }: { side: Side; t: Dict; f: Fmt; right: boolean }) {
   const level = now ? pos(now.cm, now) : LOW + 8;
   const mean = now ? now.cm - now.dateMean : 0;
   const old = now && Date.now() / 86_400_000 - lastDay(series) > 10;
@@ -60,7 +60,7 @@ function Water({ side: { station, now, series, time }, t, f, right }: { side: Si
             <p className="level"><span className="vh">{f.mNum(now.cm)}</span><CountUp from={now.cm - (now.d7 ?? 0)} to={now.cm} texts={steps(now, f)} /><small> m</small></p>
             <p className="trend">{now.d7 === null ? null : Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) })}</p>
             <p>{Math.abs(mean) < 3 ? t.home.onMean : fill(mean > 0 ? t.home.aboveMean : t.home.belowMean, { v: f.diff(mean) })}</p>
-            <p className="when">{old ? fill(t.stale, { date: f.long(now.day) }) : time ? fill(t.updatedAt, { date: f.dayMonth(now.day), time }) : fill(t.updated, { date: f.long(now.day) })}</p>
+            <p className="when">{old ? fill(t.stale, { date: f.long(now.day) }) : read ? fill(t.updatedAt, { date: f.dayMonth(read.day), time: read.time }) : fill(t.updated, { date: f.long(now.day) })}</p>
           </>
         ) : <p>{t.noData}</p>}
       </div>

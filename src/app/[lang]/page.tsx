@@ -24,8 +24,9 @@ export default async function Home({ params }: P) {
   const main = all.slice(0, 2).map(({ station, series }) => {
     const now = today(series);
     const r = readings[station.code];
+    // O dia da série segue o horário de Brasília, como na ANA; na tela vale o de Manaus.
     const sameDay = now && r && new Date(Date.parse(r.at) - 3 * 3_600_000).toISOString().slice(0, 10) === isoDay(now.day);
-    return { station, series, now, time: sameDay ? f.time(r.at) : undefined };
+    return { station, series, now, read: sameDay ? { day: Math.floor((Date.parse(r.at) - 4 * 3_600_000) / 86_400_000), time: f.time(r.at) } : undefined };
   });
   const withData = main.filter((m) => m.now);
   const next = withData.map((m) => ({ ...m, fc: forecast(m.series) }));
