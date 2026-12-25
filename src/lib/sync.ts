@@ -1,9 +1,9 @@
-import { cleanReadings, dailyFromReadings, fetchHistory, fetchTelemetry, type DailyRow, type Reading } from "./ana";
+import { RateLimited, cleanReadings, dailyFromReadings, fetchHistory, fetchTelemetry, type DailyRow, type Reading } from "./ana";
 import { query } from "./db";
 import { isoDay, toDay } from "./series";
 import { STATIONS, type Station } from "./stations";
 
-export type SyncResult = { key: string; rows: number; error?: string };
+export type SyncResult = { key: string; rows: number; error?: string; limited?: boolean };
 
 /** Reserva a tarefa se ela não rodou há pouco. A trava mora no banco: visitas simultâneas não repetem a coleta. */
 async function claim(key: string, everyMinutes: number, retryMinutes: number) {
@@ -27,7 +27,7 @@ async function run(key: string, work: () => Promise<number>): Promise<SyncResult
     const error = e instanceof Error ? e.message : String(e);
     console.error(`sync ${key}: ${error}`);
     await query(`UPDATE sync_jobs SET last_error = $2 WHERE key = $1`, [key, error.slice(0, 500)]);
-    return { key, rows: 0, error };
+    return { key, rows: 0, error, limited: e instanceof RateLimited };
   }
 }
 
@@ -83,22 +83,29 @@ async function syncLive(st: Station) {
   const windows: [number, number][] = [];
   for (; from <= now; from += 31) windows.push([from, Math.min(from + 30, now)]);
   let written = 0;
-  for (let i = 0; i < windows.length; i += 4) {
-    const parts = await Promise.all(windows.slice(i, i + 4).map(([a, b]) => fetchTelemetry(st.code, isoDay(a), isoDay(b))));
-    const clean = cleanReadings(parts.flat(), range);
+  // Da mais antiga para a mais nova: se a ANA interromper, a próxima rodada continua do ponto certo.
+  for (const [a, b] of windows) {
+    const clean = cleanReadings(await fetchTelemetry(st.code, isoDay(a), isoDay(b)), range);
     written += await saveDaily(st.code, dailyFromReadings(clean));
     await saveReadings(st.code, clean.filter((r) => toDay(r.at) >= now - 14));
   }
   return written;
 }
 
-/** Atualiza o que estiver vencido: leituras a cada 20 min, série histórica a cada 7 dias. */
-export async function syncAll(): Promise<SyncResult[]> {
+/**
+ * Atualiza o que estiver vencido: leituras a cada 20 min, série histórica a cada 7 dias.
+ * Uma estação por vez, na ordem de importância, parando antes do limite da função ou se a ANA pedir pausa.
+ */
+export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
+  const started = Date.now();
   const out: SyncResult[] = [];
-  await Promise.all(STATIONS.map(async (st) => {
+  const paused = () => Date.now() - started > budgetMs || out.some((r) => r.limited);
+  for (const st of STATIONS) {
     // O histórico vem antes: ele define a faixa usada para filtrar o sensor.
+    if (paused()) break;
     if (await claim(`history:${st.code}`, 7 * 1440, 60)) out.push(await run(`history:${st.code}`, () => syncHistory(st)));
+    if (paused()) break;
     if (await claim(`live:${st.code}`, 20, 10)) out.push(await run(`live:${st.code}`, () => syncLive(st)));
-  }));
+  }
   return out;
 }

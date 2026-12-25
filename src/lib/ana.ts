@@ -79,10 +79,25 @@ export function dailyFromReadings(rs: Reading[]): DailyRow[] {
 
 const br = (iso: string) => iso.split("-").reverse().join("/");
 
-async function get(op: string, params: Record<string, string>) {
-  const res = await fetch(`${BASE}/${op}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(90_000), cache: "no-store" });
-  if (!res.ok) throw new Error(`ANA respondeu ${res.status} em ${op}`);
-  return res.text();
+export class RateLimited extends Error {}
+
+const GAP = 1200;
+let queue: Promise<unknown> = Promise.resolve();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** A ANA recusa rajadas (429): um pedido por vez, com intervalo, e no máximo duas novas tentativas. */
+function get(op: string, params: Record<string, string>): Promise<string> {
+  const job = queue.then(async () => {
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(`${BASE}/${op}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(90_000), cache: "no-store" });
+      if (res.ok) { const text = await res.text(); await wait(GAP); return text; }
+      if (attempt === 2) throw res.status === 429 ? new RateLimited(`ANA limitou os pedidos em ${op}`) : new Error(`ANA respondeu ${res.status} em ${op}`);
+      const after = Number(res.headers.get("retry-after"));
+      await wait(Math.min(after > 0 ? after * 1000 : 5000 * (attempt + 1), 30_000));
+    }
+  });
+  queue = job.catch(() => {});
+  return job;
 }
 
 export const fetchHistory = async (code: string, from: string) =>
