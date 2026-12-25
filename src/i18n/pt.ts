@@ -80,7 +80,7 @@ export const pt = {
   about: {
     mapT: "O mapa", map: "O contorno dos rios vem de 37 anos de imagens de satélite Landsat, reunidas pelo Joint Research Centre da Comissão Europeia, e o relevo, do Terrain Tiles. Nas vistas afastadas, os rios aparecem mais largos do que são, para que se possa vê-los. As cores seguem a classificação de Harald Sioli em águas pretas, brancas e claras, e são aproximadas longe dos rios principais.",
     title: "Dados e método",
-    sourceT: "De onde vêm os números", source: "As cotas são da rede hidrometeorológica nacional, publicadas pela Agência Nacional de Águas e Saneamento Básico (ANA). Usamos dois serviços: a série histórica diária e as leituras automáticas das estações com telemetria. Em Manaus, a leitura diária é a da régua do Porto de Manaus, quando já publicada.",
+    sourceT: "De onde vêm os números", source: "As cotas são da rede hidrometeorológica nacional, publicadas pela Agência Nacional de Águas e Saneamento Básico (ANA). Usamos dois serviços: a série histórica diária e as leituras automáticas das estações com telemetria. São Gabriel da Cachoeira, Santa Isabel e Coari usam também o boletim semanal do Serviço Geológico do Brasil (SGB), quando a ANA atrasa. Em Manaus, a leitura diária é a da régua do Porto de Manaus, quando já publicada.",
     dailyT: "Uma cota por dia", daily: "Quando há mais de uma versão do mesmo dia, vale a mais confiável: primeiro o dado revisado pela ANA, depois o dado bruto, depois a mediana das leituras automáticas do dia. Em Manaus, a leitura do Porto vale mais que o dado bruto, e o sensor automático é ajustado à régua do Porto até sair a leitura do dia. Leituras com defeito evidente do sensor são descartadas.",
     freshT: "Quão atual é", fresh: "O site procura leituras novas a cada 20 minutos quando alguém o visita, e ao menos uma vez por dia. Estações sem telemetria dependem da publicação da série histórica, que pode demorar meses.",
     cotaT: "O que é cota", cota: "É a altura da água lida na régua da estação. Não é a profundidade do rio nem a altitude: o zero de cada régua é próprio.",
@@ -89,7 +89,7 @@ export const pt = {
     nameT: "O nome", name: "Banzeiro é como se chama, na Amazônia, a onda que os barcos e o vento levantam no rio. As letras do título homenageiam os abridores de letras, que pintam à mão os nomes dos barcos da região.",
     statusT: "Situação da coleta", lastDay: "Último dia", firstDay: "Primeiro dia", days: "Dias medidos",
   },
-  footer: "Dados: ANA e Porto de Manaus. Mapa: EC JRC/Google, Terrain Tiles e Natural Earth. Site independente, sem vínculo com órgãos públicos.",
+  footer: "Dados: ANA, SGB e Porto de Manaus. Mapa: EC JRC/Google, Terrain Tiles e Natural Earth. Site independente, sem vínculo com órgãos públicos.",
   notFound: "Esta página não existe.", backHome: "Ir para o início",
 };
 export type Dict = typeof pt;

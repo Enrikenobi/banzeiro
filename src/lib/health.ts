@@ -7,7 +7,7 @@ export type Health = { ok: boolean; problems: string[]; stations: { name: string
 
 const HOUR = 3_600_000;
 // Folga em horas até uma tarefa parada virar aviso. Leituras rodam a cada hora; o histórico, a cada 7 dias.
-const LIMIT = { porto: 12, live: 6, history: 10 * 24 } as const;
+const LIMIT = { porto: 12, live: 6, history: 10 * 24, sgb: 48 } as const;
 /** Dias sem cota nova até avisar. Só nas duas estações principais: as outras podem parar por meses na própria ANA. */
 const MAX_BEHIND = 2;
 
@@ -25,6 +25,7 @@ export function health(jobs: Job[], last: Last[], now = Date.now()): Health {
     const what = key === "live" ? `ANA, leituras automáticas: sem coleta há mais de ${LIMIT.live} horas` : `ANA, série histórica: sem coleta há mais de ${LIMIT.history / 24} dias`;
     if (names.length) problems.push(`${what} em ${names.join(", ")}`);
   }
+  if (late("sgb", "amazonas")) problems.push(`Boletim do SGB: nenhuma consulta deu certo nas últimas ${LIMIT.sgb} horas`);
   const today = Math.floor((now - 3 * HOUR) / (24 * HOUR));
   const days = new Map(last.map((l) => [l.code, l.day]));
   const stations = STATIONS.map((s) => {

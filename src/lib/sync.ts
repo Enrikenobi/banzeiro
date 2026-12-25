@@ -1,6 +1,7 @@
 import { RateLimited, cleanReadings, dailyFromReadings, fetchHistory, fetchTelemetry, type DailyRow, type Reading } from "./ana";
 import { query } from "./db";
 import { alignToPorto, fetchPorto } from "./porto";
+import { fetchBulletin, listBulletins, readingsFrom, type BulletinRow } from "./sgb";
 import { isoDay, toDay } from "./series";
 import { NEGRO, STATIONS, type Station } from "./stations";
 
@@ -41,8 +42,8 @@ export async function saveDaily(code: string, rows: DailyRow[]): Promise<number>
        SELECT $1, * FROM unnest($2::date[], $3::real[], $4::text[])
        ON CONFLICT (station_code, day) DO UPDATE
          SET level_cm = EXCLUDED.level_cm, source = EXCLUDED.source, updated_at = now()
-         WHERE array_position(ARRAY['telemetria','bruta','porto','consistida'], EXCLUDED.source)
-            >= array_position(ARRAY['telemetria','bruta','porto','consistida'], d.source)
+         WHERE array_position(ARRAY['sgb','telemetria','bruta','porto','consistida'], EXCLUDED.source)
+            >= array_position(ARRAY['sgb','telemetria','bruta','porto','consistida'], d.source)
            AND (d.level_cm, d.source) IS DISTINCT FROM (EXCLUDED.level_cm, EXCLUDED.source)
        RETURNING 1`,
       [code, part.map((x) => x.day), part.map((x) => x.cm), part.map((x) => x.source)],
@@ -65,7 +66,7 @@ export async function saveReadings(code: string, rows: Reading[]) {
 
 async function syncHistory(st: Station) {
   // Na primeira vez traz tudo; depois só relê os últimos 3 anos, que ainda são revisados.
-  const [{ n }] = await query<{ n: string }>(`SELECT count(*) AS n FROM daily_levels WHERE station_code = $1 AND source <> 'telemetria'`, [st.code]);
+  const [{ n }] = await query<{ n: string }>(`SELECT count(*) AS n FROM daily_levels WHERE station_code = $1 AND source NOT IN ('telemetria', 'sgb')`, [st.code]);
   const from = Number(n) > 0 ? isoDay(Math.floor(Date.now() / 86_400_000) - 1095) : "1900-01-01";
   const rows = await fetchHistory(st.code, from);
   if (!rows.length && Number(n) === 0) throw new Error("A ANA não devolveu nenhuma cota histórica");
@@ -116,6 +117,26 @@ async function syncGap(st: Station, paused: () => boolean) {
 }
 
 /**
+ * Boletim semanal do SGB, para as estações que pararam de chegar pela ANA.
+ * Relê os três últimos quando sai um novo; na primeira vez, traz os últimos 40.
+ */
+async function syncSgb() {
+  const list = await listBulletins();
+  const key = "sgb:amazonas", newest = list[list.length - 1];
+  const [job] = await query<{ c: string | null }>(`SELECT cursor_day::text AS c FROM sync_jobs WHERE key = $1`, [key]);
+  if (job?.c && job.c >= newest.day) return 0;
+  const parts: BulletinRow[][] = [];
+  for (const b of list.slice(job?.c ? -3 : -40)) {
+    try { parts.push(await fetchBulletin(b.url)); }
+    catch (e) { if (b === newest) throw e; console.error(`sgb ${b.day}: ${e}`); }
+  }
+  let written = 0;
+  for (const st of STATIONS) if (st.sgb) written += await saveDaily(st.code, readingsFrom(parts, st.sgb));
+  await query(`UPDATE sync_jobs SET cursor_day = $2 WHERE key = $1`, [key, newest.day]);
+  return written;
+}
+
+/**
  * Atualiza o que estiver vencido: leituras a cada 20 min, série histórica e lacunas a cada 7 dias.
  * Uma estação por vez, na ordem de importância, parando antes do limite da função ou se a ANA pedir pausa.
  */
@@ -130,6 +151,7 @@ export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   for (const st of STATIONS) await step(`history:${st.code}`, 7 * 1440, 60, () => syncHistory(st));
   await step(`porto:${NEGRO.code}`, 60, 10, async () => saveDaily(NEGRO.code, await fetchPorto()));
   for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
+  await step("sgb:amazonas", 360, 60, syncSgb);
   for (const st of STATIONS) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
   return out;
 }

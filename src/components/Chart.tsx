@@ -84,11 +84,13 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
   const Y = (y: number) => T + (1 - (y - dom.lo) / (dom.hi - dom.lo)) * (H - T - B);
 
   const linePath = (pts: Line["pts"]) => {
-    let d = "", pen = false;
+    // Liga medições a até 16 dias uma da outra (os boletins são semanais e às vezes falta um); vazios maiores ficam abertos.
+    const gap = Math.max(16, (1.5 * (x1 - x0)) / (xs.length - 1));
+    let d = "", last = -Infinity;
     for (const [x, y] of pts) {
-      if (y === null) { pen = false; continue; }
-      d += `${pen ? "L" : "M"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
-      pen = true;
+      if (y === null) continue;
+      d += `${x - last <= gap ? "L" : "M"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+      last = x;
     }
     return d;
   };

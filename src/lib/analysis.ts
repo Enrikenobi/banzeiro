@@ -89,7 +89,7 @@ export function today(s: Series): Today | null {
     if (x !== null) same.push(x);
   }
   const change = (n: number) => {
-    const x = near(s, day - n, n > 1 ? 1 : 0);
+    const x = near(s, day - n, n > 7 ? 3 : n > 1 ? 1 : 0);
     return x === null ? null : cm - x;
   };
   const sorted = [...same].sort((a, b) => a - b);
@@ -108,7 +108,7 @@ export function today(s: Series): Today | null {
 
 type Feat = [level: number, d7: number, d30: number];
 const feat = (s: Series, day: number): Feat | null => {
-  const a = at(s, day), b = near(s, day - 7, 1), c = near(s, day - 30, 1);
+  const a = at(s, day), b = near(s, day - 7, 1), c = near(s, day - 30, 3);
   return a === null || b === null || c === null ? null : [a, a - b, a - c];
 };
 

@@ -81,7 +81,7 @@ export const zh: Dict = {
   about: {
     mapT: "地图", map: "河流轮廓来自欧盟委员会联合研究中心汇编的 37 年 Landsat 卫星影像，地形来自 Terrain Tiles。缩小查看时，为便于辨认，河流画得比实际更宽。颜色按 Harald Sioli 的黑水、白水、清水分类，远离主要河流处为近似值。",
     title: "数据与方法",
-    sourceT: "数据来源", source: "水位数据来自巴西国家水文气象网，由巴西国家水务与基础卫生局（ANA）发布。我们使用两项服务：每日历史序列和遥测站的自动读数。马瑙斯的每日读数以马瑙斯港水尺为准（发布后采用）。",
+    sourceT: "数据来源", source: "水位数据来自巴西国家水文气象网，由巴西国家水务与基础卫生局（ANA）发布。我们使用两项服务：每日历史序列和遥测站的自动读数。当 ANA 数据延迟时，São Gabriel da Cachoeira、Santa Isabel 和 Coari 也采用巴西地质调查局（SGB）的每周公报。马瑙斯的每日读数以马瑙斯港水尺为准（发布后采用）。",
     dailyT: "每天一个水位", daily: "同一天有多个版本时，采用最可靠的：首先是ANA审核过的数据，其次是原始数据，最后是当天自动读数的中位数。在马瑙斯，港口读数优先于原始数据；当天读数发布之前，自动传感器数据按港口水尺校正。明显的传感器故障读数会被剔除。",
     freshT: "更新频率", fresh: "有人访问时，网站每20分钟检查一次新读数，且每天至少检查一次。没有遥测的站点依赖历史序列的发布，可能需要数月。",
     cotaT: "什么是水位", cota: "水位是在测站水尺上读取的水面高度，既不是河流深度，也不是海拔：每个水尺都有自己的零点。",
@@ -90,6 +90,6 @@ export const zh: Dict = {
     nameT: "名称由来", name: "在亚马孙，banzeiro 指船只和风在河面掀起的波浪。标题字体致敬当地的“abridores de letras”，即手绘船名的画师。",
     statusT: "采集状态", lastDay: "最后日期", firstDay: "最早日期", days: "实测天数",
   },
-  footer: "数据：ANA 与马瑙斯港。地图：EC JRC/Google、Terrain Tiles 和 Natural Earth。本站为独立网站，与政府机构无关。",
+  footer: "数据：ANA、SGB 与马瑙斯港。地图：EC JRC/Google、Terrain Tiles 和 Natural Earth。本站为独立网站，与政府机构无关。",
   notFound: "此页面不存在。", backHome: "回到首页",
 };

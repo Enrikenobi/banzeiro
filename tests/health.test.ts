@@ -6,6 +6,7 @@ const now = Date.parse("2026-12-25T15:00:00Z");
 const ago = (h: number) => new Date(now - h * 3_600_000);
 const jobs = (over: Record<string, Date | null> = {}): Job[] => [
   { key: "porto:14990000", last_success: ago(1) },
+  { key: "sgb:amazonas", last_success: ago(5) },
   ...STATIONS.flatMap((s) => [{ key: `live:${s.code}`, last_success: ago(1) }, { key: `history:${s.code}`, last_success: ago(100) }]),
 ].map((j) => (j.key in over ? { ...j, last_success: over[j.key] } : j));
 const days = (manaus: string) => STATIONS.map((s) => ({ code: s.code, day: s.slug === "manaus" ? manaus : "2026-12-24" }));
@@ -28,6 +29,6 @@ describe("Situação da coleta", () => {
     expect(health(jobs(), days("2026-12-22"), now).problems).toEqual(["Manaus: última cota é de 2026-12-22, há 3 dias"]);
   });
   it("trata banco vazio como problema", () => {
-    expect(health([], [], now).problems).toHaveLength(5);
+    expect(health([], [], now).problems).toHaveLength(6);
   });
 });

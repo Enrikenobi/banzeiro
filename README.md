@@ -68,6 +68,7 @@ O botão **Ver o pulso do rio** passa o último ano dia a dia. Cada marcador é 
 ```mermaid
 flowchart LR
   ANA[ANA<br>série histórica e telemetria] --> R["/api/refresh"]
+  SGB[SGB<br>boletim semanal] --> R
   PORTO[Porto de Manaus<br>régua diária] --> R
   R --> DB[(Neon Postgres)]
   DB --> A[Contas<br>analysis.ts]
@@ -76,7 +77,7 @@ flowchart LR
 
 | Parte | Onde | O que faz |
 | --- | --- | --- |
-| Coleta | `src/lib/ana.ts`, `porto.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pelo GitHub Actions, uma vez por dia pelo cron da Vercel e por quem abre o site, no máximo a cada 20 minutos por estação. |
+| Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pelo GitHub Actions, uma vez por dia pelo cron da Vercel e por quem abre o site, no máximo a cada 20 minutos por estação. |
 | Aviso de falha | `src/lib/health.ts`, `.github/workflows/coleta.yml` | `/api/status` diz se a coleta está em dia. Se não estiver, o GitHub abre uma issue e fecha quando normalizar. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes, previsão e estimativa do pico ou da mínima da estação. |
 | Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
@@ -114,7 +115,7 @@ Em produção basta `DATABASE_URL`, a string de conexão do Neon. O esquema est�
 
 ## Dados e créditos
 
-- **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br).
+- **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br). São Gabriel da Cachoeira, Santa Isabel e Coari usam também o [boletim semanal do SGB](https://sace.sgb.gov.br), quando a ANA atrasa.
 - **Cotas de inundação:** boletins da ANA e do Serviço Geológico do Brasil (SGB).
 - **Contorno dos rios:** fonte EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021).
 - **Relevo:** Terrain Tiles, na AWS. **Fronteiras:** Natural Earth, domínio público.

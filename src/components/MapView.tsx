@@ -36,11 +36,13 @@ const FULL: [[number, number], [number, number]] = [[-4.5, -70], [0, -55.4]];
 const MEETING: [[number, number], [number, number]] = [[-3.4, -60.7], [-2.85, -59.6]];
 
 const stateAt = (s: MapStation, i: number): State => {
-  const x = s.track[i];
+  const x = reading(s, i);
   if (x === null || !s.now || s.now.state === "none" || !Number.isFinite(s.p10[i])) return "none";
   return x < s.p10[i] ? "low" : x > s.p90[i] ? "high" : "normal";
 };
-const frac = (s: MapStation, i: number) => { const x = s.track[i]; return x === null ? null : (x - s.lo) / Math.max(1, s.hi - s.lo); };
+/** Última leitura até esse dia, com no máximo uma semana: algumas estações só têm boletim semanal. */
+const reading = (s: MapStation, i: number) => { for (let k = i; k >= 0 && k > i - 8; k--) if (s.track[k] !== null) return s.track[k]; return null; };
+const frac = (s: MapStation, i: number) => { const x = reading(s, i); return x === null ? null : (x - s.lo) / Math.max(1, s.hi - s.lo); };
 
 export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: MapStation[]; end: number; tall?: boolean }) {
   const t = dicts[lang];
@@ -105,7 +107,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
   const view = (s: MapStation) => {
     if (old(s)) return { cm: s.now!.cm, state: "none" as State, h: (s.now!.cm - s.lo) / Math.max(1, s.hi - s.lo) };
     if (i === null) return { cm: s.now?.cm ?? null, state: s.now?.state ?? ("none" as State), h: s.now ? (s.now.cm - s.lo) / Math.max(1, s.hi - s.lo) : null };
-    return { cm: s.track[i], state: stateAt(s, i), h: frac(s, i) };
+    return { cm: reading(s, i), state: stateAt(s, i), h: frac(s, i) };
   };
 
   useEffect(() => {
@@ -202,8 +204,8 @@ function Spark({ s, i, label }: { s: MapStation; i: number | null; label: string
   const seen = [...s.track.filter((x): x is number => x !== null), ...s.p10.filter(Number.isFinite), ...s.p90.filter(Number.isFinite)];
   const lo = Math.min(...seen), hi = Math.max(...seen);
   const X = (k: number) => (k / (DAYS - 1)) * (W - 8) + 4, Y = (y: number) => 5 + (1 - (y - lo) / Math.max(1, hi - lo)) * (H - 10);
-  let d = "", pen = false;
-  s.track.forEach((y, k) => { if (y === null) { pen = false; return; } d += `${pen ? "L" : "M"}${X(k).toFixed(1)} ${Y(y).toFixed(1)}`; pen = true; });
+  let d = "", prev = -99;
+  s.track.forEach((y, k) => { if (y === null) return; d += `${k - prev <= 16 ? "L" : "M"}${X(k).toFixed(1)} ${Y(y).toFixed(1)}`; prev = k; });
   const ok = s.p10.every(Number.isFinite);
   const band = ok ? `M${s.p90.map((y, k) => `${X(k).toFixed(1)} ${Y(y).toFixed(1)}`).join("L")}L${s.p10.map((y, k) => `${X(k).toFixed(1)} ${Y(y).toFixed(1)}`).reverse().join("L")}Z` : "";
   let k = i ?? DAYS - 1;
