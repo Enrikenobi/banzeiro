@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forecast, normals, outlook, quantile, today, yearly } from "../src/lib/analysis";
+import { normals, outlook, quantile, similarYears, today, yearly } from "../src/lib/analysis";
 import { at, buildSeries, despike, calendarIndex, dayOf, isoDay, lastDay, toDay, type Series } from "../src/lib/series";
 
 /** Rio sintético: onda anual mais um desvio próprio de cada ano. */
@@ -49,14 +49,10 @@ describe("análise", () => {
     expect(n.years).toBe(66);
     expect(n.p10[100]).toBeLessThanOrEqual(n.p90[100]);
   });
-  it("prevê melhor do que supor que nada muda, sem usar o futuro", () => {
-    const f = forecast(s)!;
-    expect(f.points).toHaveLength(30);
+  it("acha anos parecidos sem usar o futuro", () => {
+    const f = similarYears(s)!;
     expect(f.analogs.reduce((a, x) => a + x.weight, 0)).toBeCloseTo(1);
     for (const a of f.analogs) expect(a.day + 30).toBeLessThanOrEqual(f.day);
-    expect(f.points[29].mae).toBeLessThan(f.points[29].naive);
-    const real = river(1960, "2027-01-23").v.at(-1)!;
-    expect(Math.abs(f.points[29].cm - real)).toBeLessThan(80);
   });
   it("em dezembro aponta a cheia do ano seguinte e em agosto a vazante do mesmo ano", () => {
     const p = outlook(s)!;
@@ -66,7 +62,7 @@ describe("análise", () => {
     expect([l.kind, l.year]).toEqual(["low", 2026]);
   });
   it("não inventa previsão com pouco histórico", () => {
-    expect(forecast(river(2022, "2026-12-24"))).toBeNull();
+    expect(similarYears(river(2022, "2026-12-24"))).toBeNull();
     expect(today({ start: 0, v: [] })).toBeNull();
   });
 });

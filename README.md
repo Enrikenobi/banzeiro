@@ -57,10 +57,23 @@ O botão **Ver o pulso do rio** passa o último ano dia a dia. Cada marcador é 
 
 ## Como a previsão é feita
 
-1. O estado de hoje é descrito por três números: a cota e quanto ela mudou em 7 e em 30 dias.
-2. O programa procura, em cada ano do histórico, o dia mais parecido na mesma época.
-3. A previsão é a cota de hoje mais a média do que o rio fez depois desses dias, com peso maior para os mais parecidos.
-4. A conta é repetida em datas passadas, sem usar o próprio ano testado. O erro medido ali define a faixa provável, que contém 80% dos casos.
+A água que passa rio acima chega dias ou semanas depois. Por isso a conta usa três números da própria estação e de cada estação rio acima: a cota e quanto ela mudou em 7 e em 20 dias. Para cada prazo $h$, de 1 a 30 dias:
+
+$$\hat{c}_{t+h} = c_t + \alpha_h + \sum_{i} \sum_{j=1}^{3} \beta_{hij}\,\frac{x_{ij} - \mu_{ij}}{\sigma_{ij}}$$
+
+Os pesos vêm de uma regressão ridge treinada só com datas da mesma época do ano:
+
+$$\min_{\alpha,\,\beta}\ \sum_{k=1}^{N} \left( c_{k+h} - \hat{c}_{k+h} \right)^2 + \lambda N \sum_{i,\,j} \beta_{hij}^{\,2}, \qquad \lambda = 0{,}03$$
+
+A conta é repetida em datas passadas, sem usar o próprio ano testado e com o mesmo atraso de leitura de hoje. O erro medido ali define a faixa provável, que contém 80% dos casos.
+
+Em testes de 1990 a 2025, em todas as épocas do ano, usar as estações rio acima reduziu o erro médio em Manaus:
+
+| Prazo | Só o histórico de Manaus (anos parecidos) | Com as estações rio acima |
+|---|---|---|
+| 7 dias | 11 cm | 7 cm |
+| 15 dias | 28 cm | 19 cm |
+| 30 dias | 54 cm | 45 cm |
 
 É uma estimativa estatística, sem previsão de chuva. **Não substitui os alertas da Defesa Civil e do Serviço Geológico do Brasil.**
 
@@ -80,7 +93,8 @@ flowchart LR
 | --- | --- | --- |
 | Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pelo GitHub Actions, uma vez por dia pelo cron da Vercel e por quem abre o site, no máximo a cada 20 minutos por estação. |
 | Aviso de falha | `src/lib/health.ts`, `.github/workflows/coleta.yml` | `/api/status` diz se a coleta está em dia. Se não estiver, o GitHub abre uma issue e fecha quando normalizar. |
-| Contas | `src/lib/analysis.ts` | Faixa normal, recordes, previsão e estimativa do pico ou da mínima da estação. |
+| Previsão | `src/lib/forecast.ts` | Regressão com as estações rio acima e teste do erro no histórico. |
+| Contas | `src/lib/analysis.ts` | Faixa normal, recordes, anos parecidos e estimativa do pico ou da mínima da estação. |
 | Alertas | `src/lib/alerts.ts`, `push.ts` | Depois de cada coleta, compara a cota com a de inundação e com as subidas do histórico, e envia notificações (Web Push) a quem se inscreveu. |
 | Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
 | Desenhos | `src/components` | Cena, logo, gráficos e mapa, em SVG, CSS, canvas e Leaflet. |

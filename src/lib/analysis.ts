@@ -9,7 +9,7 @@ export const quantile = (sorted: number[], q: number) => {
   const i = Math.floor(p);
   return sorted[i] + (sorted[Math.min(i + 1, sorted.length - 1)] - sorted[i]) * (p - i);
 };
-const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+export const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const sd = (a: number[]) => {
   const m = mean(a);
   return Math.sqrt(mean(a.map((x) => (x - m) ** 2)));
@@ -104,7 +104,7 @@ export function today(s: Series): Today | null {
   };
 }
 
-/* ---------- Previsão por anos análogos ---------- */
+/* ---------- Anos parecidos ---------- */
 
 type Feat = [level: number, d7: number, d30: number];
 const feat = (s: Series, day: number): Feat | null => {
@@ -168,55 +168,14 @@ function analogs(s: Series, origin: number, years: number[], cache: Map<number, 
   return { list, scale };
 }
 
-const combine = (list: Analog[]) =>
-  Array.from({ length: HORIZON }, (_, h) => list.reduce((a, x) => a + x.weight * x.change[h], 0));
+export type Similar = { day: number; cm: number; features: Feat; scale: Feat; analogs: Analog[] };
 
-export type Forecast = {
-  day: number; cm: number; features: Feat; scale: Feat; analogs: Analog[];
-  points: { h: number; cm: number; lo: number; hi: number; lo50: number; hi50: number; mae: number; naive: number }[];
-  tests: number;
-};
-
-/**
- * 1. acha, em cada ano, o dia mais parecido com hoje (cota, variação em 7 e em 30 dias);
- * 2. fica com os 12 anos mais parecidos e faz a média ponderada do que o rio fez depois;
- * 3. repete a conta em datas passadas da mesma época para medir o erro, que vira a faixa.
- */
-export function forecast(s: Series): Forecast | null {
+/** Os 12 anos em que o rio, nesta época, mais se pareceu com hoje, e o que ele fez depois. */
+export function similarYears(s: Series): Similar | null {
   if (!s.v.length) return null;
-  const origin = lastDay(s);
-  const years = yearly(s).map((y) => y.year);
-  const cache = new Map<number, Feat | null>();
-  const now = analogs(s, origin, years, cache);
-  const features = feat(s, origin);
-  if (!now || !features) return null;
-  const cm = features[0];
-  const change = combine(now.list);
-
-  const errs: number[][] = Array.from({ length: HORIZON }, () => []);
-  const naive: number[][] = Array.from({ length: HORIZON }, () => []);
-  for (const y of years.slice(-31, -1)) {
-    for (let k = -42; k <= 42; k += 14) {
-      const o = sameDate(origin, y) + k;
-      if (o + HORIZON > origin) continue;
-      const real = future(s, o);
-      const a = real && analogs(s, o, years, cache);
-      if (!real || !a) continue;
-      const p = combine(a.list);
-      for (let h = 0; h < HORIZON; h++) { errs[h].push(real[h] - p[h]); naive[h].push(Math.abs(real[h])); }
-    }
-  }
-  const tests = errs[0].length;
-  if (tests < 30) return null;
-  const points = change.map((c, h) => {
-    const e = [...errs[h]].sort((a, b) => a - b);
-    return {
-      h: h + 1, cm: cm + c, lo: cm + c + Math.min(0, quantile(e, 0.1)), hi: cm + c + Math.max(0, quantile(e, 0.9)),
-      lo50: cm + c + Math.min(0, quantile(e, 0.25)), hi50: cm + c + Math.max(0, quantile(e, 0.75)),
-      mae: mean(e.map(Math.abs)), naive: mean(naive[h]),
-    };
-  });
-  return { day: origin, cm, features, scale: now.scale, analogs: now.list, points, tests };
+  const day = lastDay(s), features = feat(s, day);
+  const found = analogs(s, day, yearly(s).map((y) => y.year), new Map());
+  return found && features ? { day, cm: features[0], features, scale: found.scale, analogs: found.list } : null;
 }
 
 export type Outlook = {

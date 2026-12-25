@@ -48,7 +48,7 @@ export function AnalogChart({ lang, analogs }: { lang: Lang; analogs: { year: nu
   return (
     <>
       <ul className="legend"><li><i className="key" style={{ "--c": COLORS.band, opacity: 0.6 } as React.CSSProperties} />{t.forecast.analogs}</li><li><i className="key" style={{ "--c": COLORS.red } as React.CSSProperties} />{t.forecast.average}</li></ul>
-      <Chart title={t.forecast.s3} t={t.chart} lines={lines} zero xTicks={ticks} fx={(x) => (x ? (x === 1 ? t.forecast.in1 : t.forecast.in.replace("{n}", String(x))) : t.forecast.now)}
+      <Chart title={t.forecast.simT} t={t.chart} lines={lines} zero xTicks={ticks} fx={(x) => (x ? (x === 1 ? t.forecast.in1 : t.forecast.in.replace("{n}", String(x))) : t.forecast.now)}
         fy={f.signed} fyTick={(y) => `${y > 0 ? "+" : y < 0 ? "−" : ""}${f.n(Math.abs(y) / 100, y % 100 ? 1 : 0)}`} unit={t.chart.meters} height={330} />
     </>
   );

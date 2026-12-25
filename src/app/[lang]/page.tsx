@@ -5,8 +5,8 @@ import { HeatMap } from "@/components/HeatMap";
 import { ForecastChart } from "@/components/ForecastChart";
 import { YearChart } from "@/components/YearChart";
 import { fill } from "@/i18n/format";
-import { forecast, today } from "@/lib/analysis";
-import { getAll, getLatestReadings } from "@/lib/data";
+import { today } from "@/lib/analysis";
+import { getAll, getLatestReadings, getForecast } from "@/lib/data";
 import { meta, pageLang } from "@/lib/page";
 import { at, isoDay, lastDay, yearOf } from "@/lib/series";
 import { lastOfAll, mapStation, yearData } from "@/lib/view";
@@ -29,7 +29,7 @@ export default async function Home({ params }: P) {
     return { station, series, now, read: sameDay ? { day: Math.floor((Date.parse(r.at) - 4 * 3_600_000) / 86_400_000), time: f.time(r.at) } : undefined };
   });
   const withData = main.filter((m) => m.now);
-  const next = withData.map((m) => ({ ...m, fc: forecast(m.series) }));
+  const next = await Promise.all(withData.map(async (m) => ({ ...m, fc: await getForecast(m.station) })));
   const end = lastOfAll(all);
   return (
     <>

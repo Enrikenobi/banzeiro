@@ -1,9 +1,10 @@
 import { AnalogChart, ForecastChart } from "@/components/ForecastChart";
 import { OutlookPlot } from "@/components/OutlookPlot";
 import { StationHead } from "@/components/PageHead";
+import { Tex, texNum } from "@/components/Tex";
 import { fill } from "@/i18n/format";
-import { forecast, outlook } from "@/lib/analysis";
-import { getSeries } from "@/lib/data";
+import { outlook, similarYears } from "@/lib/analysis";
+import { getForecast, getSeries } from "@/lib/data";
 import { meta, pageStation } from "@/lib/page";
 import { at, lastDay, yearOf } from "@/lib/series";
 
@@ -18,14 +19,17 @@ export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);
   const c = t.forecast;
   const s = await getSeries(station.code);
-  const fc = forecast(s), ol = outlook(s);
+  const fc = await getForecast(station), ol = outlook(s), sim = similarYears(s);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
   if (!fc) return <>{head}<div className="wrap"><p className="note">{s.v.length ? t.notEnough : t.noData}</p></div></>;
   const old = Date.now() / 86_400_000 - fc.day > 10;
   const p = (h: number) => fc.points[h - 1];
   const past = Array.from({ length: 60 }, (_, i) => at(s, fc.day - 59 + i));
   const num = (x: number) => f.n(x, 2);
-  const sum = fc.analogs.reduce((a, x) => a + x.weight * x.change[6], 0);
+  const m = (cm: number) => texNum(num(cm / 100));
+  /** Parcela com sinal, em metros, para somar na fórmula. */
+  const term = (cm: number) => `${Math.round(cm) < 0 ? "-" : "+"}${texNum(num(Math.abs(cm) / 100))}`;
+  const short = [7, 15, 30];
   return (
     <>
     {head}
@@ -37,23 +41,45 @@ export default async function Page({ params }: P) {
         <section><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
           <p className="lead">{fill(ol.kind === "peak" ? c.peakText : c.lowText, { v: f.m(ol.cm), lo: f.m(ol.lo), hi: f.m(ol.hi) })} {ol.r2 < 0.3 && c.weak}</p>
           <OutlookPlot lang={lang} o={ol} now={fc.cm} />
-          <p className="note">{fill(c.outlookHow, { n: ol.n, a: f.m(ol.a), b: num(ol.b), r: f.pct(ol.r2) })}</p></section>
+          <Tex block>{`\\hat{y} = ${m(ol.a)} ${ol.b < 0 ? "-" : "+"} ${texNum(num(Math.abs(ol.b)))}\\,x \\qquad R^2 = ${texNum(num(ol.r2))}`}</Tex>
+          <p className="note">{fill(c.outlookHow, { n: ol.n, r: f.pct(ol.r2) })}</p></section>
       )}
       <section className="how"><h2>{c.howTitle}</h2>
         <ol>
-          <li><h3>{c.s1}</h3><p>{c.s1t}</p>
-            <div className="table-scroll"><table><thead><tr><td /><th scope="col">{c.level}</th><th scope="col">{c.c7}</th><th scope="col">{c.c30}</th></tr></thead><tbody>
-              <tr><th scope="row">{f.long(fc.day)}</th><td>{f.m(fc.features[0])}</td><td>{f.signed(fc.features[1])}</td><td>{f.signed(fc.features[2])}</td></tr>
-              <tr><th scope="row">{c.typical}</th>{fc.scale.map((x, i) => <td key={i}>{f.diff(x)}</td>)}</tr></tbody></table></div></li>
-          <li><h3>{c.s2}</h3><p>{c.s2t}</p>
-            <p className="formula">d = √( ((Δ{c.level})/σ₁)² + ((Δ{c.c7})/σ₂)² + ((Δ{c.c30})/σ₃)² )</p>
-            <div className="table-scroll"><table><thead><tr>{[c.analog, c.refDay, c.level, c.c7, c.c30, c.dist, c.weight, c.after7, c.after30].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
-              <tbody>{fc.analogs.map((a) => <tr key={a.year}><th scope="row">{a.year}</th><td>{f.dayMon(a.day)}{yearOf(a.day) !== a.year ? ` ${yearOf(a.day)}` : ""}</td><td>{f.m(a.features[0])}</td><td>{f.signed(a.features[1])}</td><td>{f.signed(a.features[2])}</td><td>{num(a.distance)}</td><td>{f.pct(a.weight)}</td><td>{f.signed(a.change[6])}</td><td>{f.signed(a.change[29])}</td></tr>)}</tbody></table></div></li>
-          <li><h3>{c.s3}</h3><p>{c.s3t}</p><AnalogChart lang={lang} analogs={fc.analogs.map(({ year, change, weight }) => ({ year, change, weight }))} /><p className="formula">{c.example}: {f.m(fc.cm)} {sum < 0 ? "−" : "+"} {f.diff(sum)} = {f.m(p(7).cm)}</p></li>
+          <li><h3>{c.s1}</h3><p>{fc.inputs.length > 1 ? c.s1t : c.s1o}</p>
+            <div className="table-scroll"><table><thead><tr>{[c.station, c.read, c.level, c.c7, c.c20].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
+              <tbody>{fc.inputs.map(({ station: u, day, values: [a, b, d] }) => <tr key={u.slug}><th scope="row">{u.name}</th><td>{f.dayMon(day)}</td><td>{f.m(a)}</td><td>{f.signed(b)}</td><td>{f.signed(d)}</td></tr>)}</tbody></table></div></li>
+          <li><h3>{c.s2}</h3><p>{fill(c.s2t, { n: fc.years, a: fc.from })}</p>
+            <Tex block>{String.raw`\hat{c}_{t+h} = c_t + \alpha_h + \sum_{i=1}^{${fc.inputs.length}} \sum_{j=1}^{3} \beta_{hij}\,\frac{x_{ij} - \mu_{ij}}{\sigma_{ij}}`}</Tex>
+            <dl className="symbols">{[String.raw`\hat{c}_{t+h}`, "c_t", String.raw`\alpha_h`, "x_{ij}", String.raw`\mu_{ij},\ \sigma_{ij}`, String.raw`\beta_{hij}`].map((x, i) => <div key={x}><dt><Tex>{x}</Tex></dt><dd>{c.symbols[i]}</dd></div>)}</dl>
+            <p>{c.fitT}</p>
+            <Tex block>{String.raw`\min_{\alpha,\,\beta}\ \sum_{k=1}^{N} \left( c_{k+h} - \hat{c}_{k+h} \right)^2 + \lambda N \sum_{i,\,j} \beta_{hij}^{\,2}`}</Tex></li>
+          <li><h3>{c.s3}</h3><p>{c.s3t}</p>
+            <div className="table-scroll"><table className="sum"><thead><tr><td />{short.map((h) => <th scope="col" key={h}>{fill(c.in, { n: h })}</th>)}</tr></thead>
+              <tbody>
+                <tr><th scope="row">{c.base}</th>{short.map((h) => <td key={h}>{f.signed(fc.base[h - 1])}</td>)}</tr>
+                {fc.inputs.map((u) => <tr key={u.station.slug}><th scope="row">{u.station.name}</th>{short.map((h) => <td key={h}>{f.signed(u.effect[h - 1])}</td>)}</tr>)}
+                <tr className="total"><th scope="row">{c.total}</th>{short.map((h) => <td key={h}>{f.signed(p(h).cm - fc.cm)}</td>)}</tr>
+              </tbody></table></div>
+            <p>{c.example}:</p>
+            <Tex block>{String.raw`\begin{aligned}\hat{c}_{t+7} &= ${m(fc.cm)} ${term(fc.base[6])} ${fc.inputs.map((u, i) => `${i && i % 3 === 0 ? "\\\\ &\\quad " : ""}${term(u.effect[6])}`).join(" ")} \\ &\approx ${m(p(7).cm)}\ \text{m}\end{aligned}`}</Tex></li>
           <li><h3>{c.s4}</h3><p>{fill(c.s4t, { n: fc.tests })} {fill(c.better, { a: f.diff(p(7).mae), b: f.diff(p(7).naive) })}</p>
+            <Tex block>{String.raw`\begin{gathered}e_k = c_{k+h} - \hat{c}_{k+h} \qquad \bar{e}_h = \frac{1}{N} \sum_{k=1}^{N} \left| e_k \right| \\[4pt] \left[\ \hat{c}_{t+h} + Q_{10\%}(e),\ \ \hat{c}_{t+h} + Q_{90\%}(e)\ \right]\end{gathered}`}</Tex>
             <div className="table-scroll"><table><thead><tr><th scope="col">{c.horizon}</th><th scope="col">{c.err}</th><th scope="col">{c.naive}</th><th scope="col">{t.chart.likely}</th></tr></thead>
               <tbody>{[1, 3, 7, 15, 30].map((h) => <tr key={h}><th scope="row">{h === 1 ? c.in1 : fill(c.in, { n: h })}</th><td>{f.diff(p(h).mae)}</td><td>{f.diff(p(h).naive)}</td><td>{f.m(p(h).lo)} – {f.m(p(h).hi)}</td></tr>)}</tbody></table></div></li>
         </ol></section>
+      {sim && (
+        <section><h2>{c.simT}</h2><p className="lead">{c.simText}</p>
+          <AnalogChart lang={lang} analogs={sim.analogs.map(({ year, change, weight }) => ({ year, change, weight }))} />
+          <Tex block>{String.raw`\begin{gathered}d_a = \sqrt{\sum_{j=1}^{3} \left( \frac{x_j - x_{aj}}{\sigma_j} \right)^{2}} \\[6pt] w_a = \frac{(d_a + ${texNum(num(0.25))})^{-1}}{\sum_{b} (d_b + ${texNum(num(0.25))})^{-1}}\end{gathered}`}</Tex>
+          <details className="more-numbers"><summary>{c.simSee}</summary>
+            <div className="table-scroll"><table><thead><tr>{[c.analog, c.refDay, c.level, c.c7, c.c30, c.dist, c.weight, c.after7, c.after30].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
+              <tbody>
+                <tr><th scope="row">{c.now}</th><td>{f.dayMon(sim.day)}</td><td>{f.m(sim.features[0])}</td><td>{f.signed(sim.features[1])}</td><td>{f.signed(sim.features[2])}</td><td /><td /><td /><td /></tr>
+                <tr><th scope="row">{c.typical}</th><td />{sim.scale.map((x, i) => <td key={i}>{f.diff(x)}</td>)}<td /><td /><td /><td /></tr>
+                {sim.analogs.map((a) => <tr key={a.year}><th scope="row">{a.year}</th><td>{f.dayMon(a.day)}{yearOf(a.day) !== a.year ? ` ${yearOf(a.day)}` : ""}</td><td>{f.m(a.features[0])}</td><td>{f.signed(a.features[1])}</td><td>{f.signed(a.features[2])}</td><td>{num(a.distance)}</td><td>{f.pct(a.weight)}</td><td>{f.signed(a.change[6])}</td><td>{f.signed(a.change[29])}</td></tr>)}
+              </tbody></table></div></details></section>
+      )}
     </div>
     </>
   );

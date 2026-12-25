@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { hasDb, query } from "./db";
+import { forecast } from "./forecast";
 import { buildSeries, despike, type Series } from "./series";
 import { STATIONS, type Station } from "./stations";
 
@@ -13,6 +14,13 @@ export const getSeries = cache(async (code: string): Promise<Series> => {
      WHERE station_code = $1 AND day >= $2::date`, [code, STATIONS.find((s) => s.code === code)?.since ?? "1900-01-01"]);
   if (!r?.txt) return EMPTY;
   return despike(buildSeries(r.txt.split(",").map((x) => { const [day, cm] = x.split(":"); return { day, cm: Number(cm) }; })));
+});
+
+/** Previsão da estação com as leituras das que ficam rio acima. */
+export const getForecast = cache(async (station: Station) => {
+  const up = STATIONS.filter((s) => station.upstream?.includes(s.slug)).sort((a, b) => station.upstream!.indexOf(a.slug) - station.upstream!.indexOf(b.slug));
+  const [own, ...rest] = await getAll([station, ...up]);
+  return forecast(station, own.series, rest);
 });
 
 export type Reading = { at: string; cm: number };

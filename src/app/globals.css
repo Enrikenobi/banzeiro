@@ -249,7 +249,10 @@ thead th { font-weight: 600; color: var(--tinta-2); font-size: .92rem; } tbody t
 .how > ol > li { counter-increment: n; position: relative; padding-left: 52px; min-width: 0; }
 .how > ol > li::before { content: counter(n); position: absolute; left: 0; top: -4px; width: 36px; height: 36px; border-radius: 50%; background: var(--mata); color: #fff; font-weight: 700; display: grid; place-items: center; }
 .how > ol > li > p { max-width: 70ch; margin-top: 4px; }
-.how .formula { font-weight: 600; background: #DFEBE3; border-radius: 8px; padding: 12px 16px; margin-top: 14px; width: fit-content; max-width: 100%; }
+.formula { background: #DFEBE3; border-radius: 8px; padding: 14px 18px; margin: 14px 0; width: fit-content; max-width: 100%; overflow-x: auto; overflow-y: hidden; } .formula .katex-display { margin: 0; text-align: left; } .formula .katex { font-size: 1.16em; }
+.how > ol > li > p:not(:first-of-type) { margin-top: 18px; } .symbols { display: grid; gap: 6px; margin: 4px 0 0; } .symbols div { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; } .symbols dd { margin: 0; }
+.sum .total > * { border-top: 2px solid var(--mata); font-weight: 700; } .more-numbers summary { cursor: pointer; font-weight: 650; color: var(--azul); padding: 10px 0; }
+@media (max-width: 640px) { .formula { padding: 12px 14px; } .formula .katex { font-size: 1.02em; } }
 @media (max-width: 640px) { .how > ol > li { padding-left: 0; } .how > ol > li::before { position: static; margin-bottom: 8px; } }
 
 /* Mapa */
