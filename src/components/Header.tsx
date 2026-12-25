@@ -6,6 +6,7 @@ import { dicts, LANGS, LOCALE, type Lang } from "@/i18n";
 import { GitHub, REPO } from "./GitHub";
 import { InstallRow, ShareRow } from "./AppActions";
 import { Lettering } from "./Lettering";
+import { paintBar, setTheme, useDark, useTheme, type Theme } from "./theme";
 
 type Key = "" | "historico" | "comparar" | "estatisticas" | "previsao" | "mapa" | "alertas" | "sobre";
 const ORDER: Key[] = ["", "historico", "previsao", "mapa", "comparar", "estatisticas", "alertas", "sobre"];
@@ -35,6 +36,8 @@ export function Header({ lang }: { lang: Lang }) {
   const path = usePathname();
   const sheet = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const theme = useTheme(), dark = useDark();
+  useEffect(() => { if (!document.querySelector(".encontro")) paintBar("--ceu"); }, []);
   const rest = path.replace(/^\/[a-z]{2}(?=\/|$)/, "");
   const parts = rest.split("/");
   const here = (parts[1] ?? "") as Key;
@@ -80,6 +83,9 @@ export function Header({ lang }: { lang: Lang }) {
           {(["", "historico", "comparar", "estatisticas", "previsao", "mapa", "alertas", "sobre"] as Key[]).map((k) => <Link key={k} href={href(k)} aria-current={here === k ? "page" : undefined}>{label[k]}</Link>)}
         </nav>
         {langs}
+        <button type="button" className="theme-btn" aria-pressed={dark} aria-label={t.app.darkMode} title={t.app.darkMode} onClick={() => setTheme(dark ? "light" : "dark")}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d={dark ? "M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M5 19l1.7-1.7M17.3 6.7L19 5" : "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
         <button type="button" className="lang-btn" onClick={show} aria-label={`${t.nav.language}: ${t.langName}`}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
           {lang === "zh" ? "中文" : lang.toUpperCase()}
@@ -105,6 +111,10 @@ export function Header({ lang }: { lang: Lang }) {
             <InstallRow t={t} />
             <li><a href={REPO}><GitHub />{t.app.code}</a></li>
           </ul>
+          <p className="sheet-t" id="theme-t">{t.app.look}</p>
+          <div className="seg seg-theme" role="group" aria-labelledby="theme-t">
+            {(["auto", "light", "dark"] as Theme[]).map((x) => <button key={x} type="button" aria-pressed={theme === x} onClick={() => setTheme(x)}>{t.app.looks[x]}</button>)}
+          </div>
           <p className="sheet-t">{t.nav.language}</p>
           <div className="lang-grid">
             {LANGS.map((l) => <Link key={l} href={`/${l}${rest}`} lang={LOCALE[l]} hrefLang={LOCALE[l]} aria-current={l === lang ? "true" : undefined} onClick={() => setLang(l)}>{dicts[l].langName}</Link>)}

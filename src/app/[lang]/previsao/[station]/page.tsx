@@ -36,25 +36,28 @@ export default async function Page({ params }: P) {
       {old && <p className="note" role="note">{fill(t.stale, { date: f.long(lastDay(s)) })}</p>}
       <dl className="facts facts-big facts-3">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd className="delta"><span className="wide">{fill(c.versus, { v: f.signed(p(h).cm - fc.cm) })}</span><span className="brief">{f.signed(p(h).cm - fc.cm)}</span></dd><dd className="sub">{fill(c.range, { lo: f.m(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
       <ForecastChart lang={lang} day={fc.day} past={past} points={fc.points} flood={station.flood} />
+      <p className="note only-small">{c.intro}</p>
       {ol && (
         <section><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
           <p className="lead">{fill(ol.kind === "peak" ? c.peakText : c.lowText, { v: f.m(ol.cm), lo: f.m(ol.lo), hi: f.m(ol.hi) })} {ol.r2 < 0.3 && c.weak}</p>
           <OutlookPlot lang={lang} o={{ kind: ol.kind, year: ol.year, cm: ol.cm, lo: ol.lo, hi: ol.hi, pairs: ol.pairs }} />
-          <p className="note">{fill(c.outlookHow, { n: ol.pairs.length, a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })} {(station.upstream?.length ?? 0) > 0 && (ol.inputs.some((u, i) => i && u.station) ? c.outlookUp : c.outlookOwn)} {ol.inputs.some((u) => !u.station) && c.outlookOni}</p>
+          <p className="note">{fill(c.outlookHow, { n: ol.pairs.length, a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })}</p>
+          <details className="calc"><summary>{c.seeMath}</summary>
+            <p>{(station.upstream?.length ?? 0) > 0 && (ol.inputs.some((u, i) => i && u.station) ? c.outlookUp : c.outlookOwn)} {ol.inputs.some((u) => !u.station) && c.outlookOni}</p>
           <Tex block>{String.raw`\begin{aligned}\hat{y} &= a + \sum_{i=1}^{${ol.inputs.length}} b_i\,x_i \\ &= ${m(ol.a)} ${ol.inputs.map((u, i) => `${i && i % 2 === 0 ? "\\\\ &\\quad " : ""}${u.b < 0 ? "-" : "+"} ${texNum(f.n(Math.abs(u.station ? u.b : u.b / 100), 3))} \\cdot ${u.station ? m(u.value) : u.value < 0 ? `(${texNum(num(u.value))})` : texNum(num(u.value))}`).join(" ")} \\ &\approx ${m(ol.a + ol.inputs.reduce((t, u) => t + u.b * u.value, 0))}\ \text{m}\end{aligned}`}</Tex>
-          <dl className="symbols">{ol.inputs.map((u, i) => <div key={i}><dt><Tex>{`x_{${i + 1}}`}</Tex></dt><dd>{u.station ? `${u.station.name}, ${f.m(u.value)} (${f.dayMon(u.day)})` : `${c.oni}, ${num(u.value)}\u00a0°C (${f.monYear(u.day)})`}</dd></div>)}</dl></section>
+          <dl className="symbols">{ol.inputs.map((u, i) => <div key={i}><dt><Tex>{`x_{${i + 1}}`}</Tex></dt><dd>{u.station ? `${u.station.name}, ${f.m(u.value)} (${f.dayMon(u.day)})` : `${c.oni}, ${num(u.value)}\u00a0°C (${f.monYear(u.day)})`}</dd></div>)}</dl></details></section>
       )}
-      <section className="how"><h2>{c.howTitle}</h2>
+      <section className="how"><h2>{c.howTitle}</h2><p className="lead">{c.howText}</p>
         <ol>
-          <li><h3>{c.s1}</h3><p>{fc.inputs.length > 1 ? c.s1t : c.s1o}</p>
+          <li><details><summary><h3>{c.s1}</h3></summary><p>{fc.inputs.length > 1 ? c.s1t : c.s1o}</p>
             <div className="table-scroll stack"><table><thead><tr>{[c.station, c.read, c.level, c.c7, c.c20].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
-              <tbody>{fc.inputs.map(({ station: u, day, values: [a, b, d] }) => <tr key={u.slug}><th scope="row">{u.name}</th><td data-l={c.read}>{f.dayMon(day)}</td><td data-l={c.level}>{f.m(a)}</td><td data-l={c.c7}>{f.signed(b)}</td><td data-l={c.c20}>{f.signed(d)}</td></tr>)}</tbody></table></div></li>
-          <li><h3>{c.s2}</h3><p>{fill(c.s2t, { n: fc.years, a: fc.from })}</p>
+              <tbody>{fc.inputs.map(({ station: u, day, values: [a, b, d] }) => <tr key={u.slug}><th scope="row">{u.name}</th><td data-l={c.read}>{f.dayMon(day)}</td><td data-l={c.level}>{f.m(a)}</td><td data-l={c.c7}>{f.signed(b)}</td><td data-l={c.c20}>{f.signed(d)}</td></tr>)}</tbody></table></div></details></li>
+          <li><details><summary><h3>{c.s2}</h3></summary><p>{fill(c.s2t, { n: fc.years, a: fc.from })}</p>
             <Tex block>{String.raw`\hat{c}_{t+h} = c_t + \alpha_h + \sum_{i=1}^{${fc.inputs.length}} \sum_{j=1}^{3} \beta_{hij}\,\frac{x_{ij} - \mu_{ij}}{\sigma_{ij}}`}</Tex>
             <dl className="symbols">{[String.raw`\hat{c}_{t+h}`, "c_t", String.raw`\alpha_h`, "x_{ij}", String.raw`\mu_{ij},\ \sigma_{ij}`, String.raw`\beta_{hij}`].map((x, i) => <div key={x}><dt><Tex>{x}</Tex></dt><dd>{c.symbols[i]}</dd></div>)}</dl>
             <p>{c.fitT}</p>
-            <Tex block>{String.raw`\min_{\alpha,\,\beta}\ \sum_{k=1}^{N} \left( c_{k+h} - \hat{c}_{k+h} \right)^2 + \lambda N \sum_{i,\,j} \beta_{hij}^{\,2}`}</Tex></li>
-          <li><h3>{c.s3}</h3><p>{c.s3t}</p>
+            <Tex block>{String.raw`\min_{\alpha,\,\beta}\ \sum_{k=1}^{N} \left( c_{k+h} - \hat{c}_{k+h} \right)^2 + \lambda N \sum_{i,\,j} \beta_{hij}^{\,2}`}</Tex></details></li>
+          <li><details><summary><h3>{c.s3}</h3></summary><p>{c.s3t}</p>
             <div className="table-scroll fit"><table className="sum"><thead><tr><td />{short.map((h) => <th scope="col" key={h}>{fill(c.in, { n: h })}</th>)}</tr></thead>
               <tbody>
                 <tr><th scope="row">{c.base}</th>{short.map((h) => <td key={h}>{f.signed(fc.base[h - 1])}</td>)}</tr>
@@ -62,17 +65,17 @@ export default async function Page({ params }: P) {
                 <tr className="total"><th scope="row">{c.total}</th>{short.map((h) => <td key={h}>{f.signed(p(h).cm - fc.cm)}</td>)}</tr>
               </tbody></table></div>
             <p>{c.example}:</p>
-            <Tex block>{String.raw`\begin{aligned}\hat{c}_{t+7} &= ${m(fc.cm)} ${term(fc.base[6])} ${fc.inputs.map((u, i) => `${i && i % 3 === 0 ? "\\\\ &\\quad " : ""}${term(u.effect[6])}`).join(" ")} \\ &\approx ${m(p(7).cm)}\ \text{m}\end{aligned}`}</Tex></li>
-          <li><h3>{c.s4}</h3><p>{fill(c.s4t, { n: fc.tests })} {fill(c.better, { a: f.diff(p(7).mae), b: f.diff(p(7).naive) })}</p>
+            <Tex block>{String.raw`\begin{aligned}\hat{c}_{t+7} &= ${m(fc.cm)} ${term(fc.base[6])} ${fc.inputs.map((u, i) => `${i && i % 3 === 0 ? "\\\\ &\\quad " : ""}${term(u.effect[6])}`).join(" ")} \\ &\approx ${m(p(7).cm)}\ \text{m}\end{aligned}`}</Tex></details></li>
+          <li><details><summary><h3>{c.s4}</h3></summary><p>{fill(c.s4t, { n: fc.tests })} {fill(c.better, { a: f.diff(p(7).mae), b: f.diff(p(7).naive) })}</p>
             <Tex block>{String.raw`\begin{gathered}e_k = c_{k+h} - \hat{c}_{k+h} \qquad \bar{e}_h = \frac{1}{N} \sum_{k=1}^{N} \left| e_k \right| \\[4pt] \left[\ \hat{c}_{t+h} + Q_{10\%}(e),\ \ \hat{c}_{t+h} + Q_{90\%}(e)\ \right]\end{gathered}`}</Tex>
             <div className="table-scroll fit"><table><thead><tr><th scope="col">{c.horizon}</th><th scope="col">{c.err}</th><th scope="col">{c.naive}</th><th scope="col">{t.chart.likely}</th></tr></thead>
-              <tbody>{[1, 3, 7, 15, 30].map((h) => <tr key={h}><th scope="row">{h === 1 ? c.in1 : fill(c.in, { n: h })}</th><td>{f.diff(p(h).mae)}</td><td>{f.diff(p(h).naive)}</td><td>{f.m(p(h).lo)} – {f.m(p(h).hi)}</td></tr>)}</tbody></table></div></li>
+              <tbody>{[1, 3, 7, 15, 30].map((h) => <tr key={h}><th scope="row">{h === 1 ? c.in1 : fill(c.in, { n: h })}</th><td>{f.diff(p(h).mae)}</td><td>{f.diff(p(h).naive)}</td><td>{f.m(p(h).lo)} – {f.m(p(h).hi)}</td></tr>)}</tbody></table></div></details></li>
         </ol></section>
       {sim && (
         <section><h2>{c.simT}</h2><p className="lead">{c.simText}</p>
           <AnalogChart lang={lang} analogs={sim.analogs.map(({ year, change, weight }) => ({ year, change, weight }))} />
-          <Tex block>{String.raw`\begin{gathered}d_a = \sqrt{\sum_{j=1}^{3} \left( \frac{x_j - x_{aj}}{\sigma_j} \right)^{2}} \\[6pt] w_a = \frac{(d_a + ${texNum(num(0.25))})^{-1}}{\sum_{b} (d_b + ${texNum(num(0.25))})^{-1}}\end{gathered}`}</Tex>
-          <details className="more-numbers"><summary>{c.simSee}</summary>
+          <details className="calc"><summary>{c.simSee}</summary>
+            <Tex block>{String.raw`\begin{gathered}d_a = \sqrt{\sum_{j=1}^{3} \left( \frac{x_j - x_{aj}}{\sigma_j} \right)^{2}} \\[6pt] w_a = \frac{(d_a + ${texNum(num(0.25))})^{-1}}{\sum_{b} (d_b + ${texNum(num(0.25))})^{-1}}\end{gathered}`}</Tex>
             <div className="table-scroll stack"><table><thead><tr>{[c.analog, c.refDay, c.level, c.c7, c.c30, c.dist, c.weight, c.after7, c.after30].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
               <tbody>
                 <tr><th scope="row">{c.now}</th><td data-l={c.refDay}>{f.dayMon(sim.day)}</td><td data-l={c.level}>{f.m(sim.features[0])}</td><td data-l={c.c7}>{f.signed(sim.features[1])}</td><td data-l={c.c30}>{f.signed(sim.features[2])}</td><td /><td /><td /><td /></tr>

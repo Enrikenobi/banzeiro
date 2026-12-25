@@ -1,20 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { paintBar } from "./theme";
 
 /** Mantém o céu na hora certa e para a cena quando ela sai da tela. */
 export function SceneClock() {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     // A barra de status do celular acompanha a cor do céu.
-    const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'), before = bar?.content;
-    const paint = (c?: string) => { if (bar && c) bar.content = c; };
-    const tick = () => { const h = (new Date().getUTCHours() + 20) % 24; document.documentElement.dataset.sky = h < 5 || h >= 19 ? "night" : h < 7 ? "dawn" : h < 17 ? "day" : "dusk"; paint(getComputedStyle(document.documentElement).getPropertyValue("--ceu-1").trim()); };
+    const tick = () => { const h = (new Date().getUTCHours() + 20) % 24; document.documentElement.dataset.sky = h < 5 || h >= 19 ? "night" : h < 7 ? "dawn" : h < 17 ? "day" : "dusk"; paintBar("--ceu-1"); };
     tick();
     const id = setInterval(tick, 60_000);
     const box = ref.current!.parentElement!;
     const io = new IntersectionObserver(([e]) => { box.dataset.still = String(!e.isIntersecting); });
     io.observe(box);
-    return () => { clearInterval(id); io.disconnect(); paint(before); };
+    return () => { clearInterval(id); io.disconnect(); paintBar("--ceu"); };
   }, []);
   return <span ref={ref} hidden />;
 }
@@ -57,7 +56,7 @@ export function useNear<T extends Element>() {
   const [near, set] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { set(true); io.disconnect(); } }, { rootMargin: "600px 0px" });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { set(true); io.disconnect(); } }, { rootMargin: "900px 0px" });
     io.observe(ref.current);
     return () => io.disconnect();
   }, []);

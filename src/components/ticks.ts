@@ -1,9 +1,10 @@
 import { dayOf, fromDay, yearOf } from "@/lib/series";
 import type { Fmt } from "@/i18n/format";
 
-export const COLORS = { main: "#1F5FA8", red: "#C2331D", green: "#0E8A66", ochre: "#B9780A", negro: "#8A3F1C", solimoes: "#C98A1E", band: "#3E7F6B" };
+/** Os valores ficam no CSS, um para o modo claro e outro para o escuro. */
+export const COLORS = { main: "var(--c-main)", red: "var(--c-red)", green: "var(--c-green)", ochre: "var(--c-ochre)", negro: "var(--c-negro)", solimoes: "var(--c-solimoes)", band: "var(--c-band)" };
 /** Cor de cada rio em gráficos e marcadores. */
-export const RIVER = { negro: "#7A3A1E", solimoes: "#BF7F1D", amazonas: "#A06A2C" };
+export const RIVER = { negro: "var(--r-negro)", solimoes: "var(--r-solimoes)", amazonas: "var(--r-amazonas)" };
 export const SLOTS = [COLORS.main, COLORS.red, COLORS.green, COLORS.ochre];
 
 /** Marcas do eixo para dias do calendário (0 a 364). */

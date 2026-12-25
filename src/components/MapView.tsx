@@ -152,7 +152,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
   const cv = view(cur);
 
   return (
-    <div className={`map ${tall ? "map-tall" : ""}`} data-ready={ready}>
+    <div className={`map ${tall ? "map-tall" : ""}`} data-ready={ready} data-near={near}>
       <div className="map-main">
         <div className="map-frame" ref={frame}>
           <div ref={el} className="map-canvas" />

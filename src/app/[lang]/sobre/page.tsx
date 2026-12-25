@@ -23,8 +23,8 @@ export default async function Page({ params }: P) {
         <div className="table-scroll"><table><thead><tr><th scope="col">{t.station}</th><th scope="col">{t.flood.flood}</th><th scope="col">{t.flood.severe}</th></tr></thead>
           <tbody>{flood.map(({ station: s }) => <tr key={s.slug}><th scope="row">{s.name}</th><td>{f.m(s.flood!)}</td><td>{f.m(s.severeFlood!)}</td></tr>)}</tbody></table></div></section>
       <section><h2>{a.statusT}</h2>
-        <div className="table-scroll"><table><thead><tr><th scope="col">{t.station}</th><th scope="col">ANA</th><th scope="col">{a.firstDay}</th><th scope="col">{a.lastDay}</th><th scope="col">{a.days}</th></tr></thead>
-          <tbody>{all.map(({ station: s, series }) => <tr key={s.slug}><th scope="row">{s.name}</th><td>{s.code}</td>{series.v.length ? <><td>{f.short(series.start)}</td><td>{f.short(lastDay(series))}</td><td>{f.n(series.v.filter((x) => x !== null).length)}</td></> : <td colSpan={3}>{t.map.nodata}</td>}</tr>)}</tbody></table></div></section>
+        <div className="table-scroll fit"><table><thead><tr><th scope="col">{t.station}</th><th scope="col" className="wide">ANA</th><th scope="col">{a.firstDay}</th><th scope="col">{a.lastDay}</th><th scope="col">{a.days}</th></tr></thead>
+          <tbody>{all.map(({ station: s, series }) => <tr key={s.slug}><th scope="row">{s.name}<span className="sub only-small">ANA {s.code}</span></th><td className="wide">{s.code}</td>{series.v.length ? <><td>{f.short(series.start)}</td><td>{f.short(lastDay(series))}</td><td>{f.n(series.v.filter((x) => x !== null).length)}</td></> : <td colSpan={3}>{t.map.nodata}</td>}</tr>)}</tbody></table></div></section>
       <section><h2>{a.nameT}</h2><p>{a.name}</p></section>
     </div>
     </>

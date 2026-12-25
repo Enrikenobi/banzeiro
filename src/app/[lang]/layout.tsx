@@ -4,7 +4,7 @@ import "../globals.css";
 import type { Metadata, Viewport } from "next";
 import { Offline } from "@/components/AppActions";
 import { Header } from "@/components/Header";
-import { SKY_JS } from "@/components/sky";
+import { SKY_JS, THEME_JS } from "@/components/sky";
 import { Refresher } from "@/components/Refresher";
 import { dicts, isLang, LOCALE } from "@/i18n";
 import { pageLang } from "@/lib/page";
@@ -33,7 +33,7 @@ export default async function Layout({ children, params }: P & { children: React
   const { lang, t } = await pageLang(params);
   return (
     <html lang={LOCALE[lang]} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: SKY_JS }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: `${SKY_JS};${THEME_JS}` }} /></head>
       <body>
         <Header lang={lang} />
         <main id="main">{children}</main>

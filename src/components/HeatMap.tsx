@@ -7,9 +7,12 @@ import { calendarIndex, dayOf, lastDay, yearOf, type Series } from "@/lib/series
 import { useWidth } from "./Chart";
 import { Loading } from "./Loading";
 import { useDraw, useNear } from "./Motion";
+import { useDark } from "./theme";
 import { useSeries } from "./useSeries";
 
 const DIFF = [[122, 24, 12], [194, 51, 29], [229, 142, 116], [236, 236, 230], [132, 170, 208], [31, 95, 168], [12, 45, 92]];
+/** No escuro, o normal fica escuro e os extremos acendem. */
+const DIFF_DARK = [[255, 196, 178], [236, 112, 86], [146, 52, 36], [36, 50, 45], [38, 82, 138], [92, 152, 222], [186, 218, 250]];
 const LEVEL = [[226, 236, 242], [150, 188, 217], [66, 126, 184], [23, 74, 134], [8, 32, 66]];
 const mix = (ramp: number[][], p: number) => {
   const x = Math.min(0.9999, Math.max(0, p)) * (ramp.length - 1), i = Math.floor(x), k = x - i;
@@ -35,6 +38,7 @@ function Heat({ lang, s }: { lang: Lang; s: Series }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"diff" | "level">("diff");
   const [pos, setPos] = useState<[row: number, col: number] | null>(null);
+  const diffRamp = useDark() ? DIFF_DARK : DIFF;
   const y0 = yearOf(s.start), last = lastDay(s), rows = yearOf(last) - y0 + 1;
   const L = 40, T = 22;
   const rh = Math.max(3, Math.min(12, Math.round((W < 520 ? 400 : 500) / rows)));
@@ -61,11 +65,11 @@ function Heat({ lang, s }: { lang: Lang; s: Series }) {
     for (let k = 0; k < rows * 365; k++) {
       const x = mode === "diff" ? grid.diff[k] : grid.cm[k];
       if (x === null) continue;
-      const [r, gg, b] = mode === "diff" ? mix(DIFF, 0.5 + x / grid.top / 2) : mix(LEVEL, (x - grid.lo) / Math.max(1, grid.hi - grid.lo));
+      const [r, gg, b] = mode === "diff" ? mix(diffRamp, 0.5 + x / grid.top / 2) : mix(LEVEL, (x - grid.lo) / Math.max(1, grid.hi - grid.lo));
       img.data.set([r, gg, b, 255], k * 4);
     }
     g.putImageData(img, 0, 0);
-  }, [grid, mode, rows]);
+  }, [grid, mode, rows, diffRamp]);
 
   const move = (e: React.PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -91,7 +95,7 @@ function Heat({ lang, s }: { lang: Lang; s: Series }) {
         </div>
         <div className="ramp">
           <span>{mode === "diff" ? `−${f.m(grid.top)} ${h.lower}` : f.m(grid.lo)}</span>
-          <i style={{ background: css(mode === "diff" ? DIFF : LEVEL) }} />
+          <i style={{ background: css(mode === "diff" ? diffRamp : LEVEL) }} />
           <span>{mode === "diff" ? `+${f.m(grid.top)} ${h.higher}` : f.m(grid.hi)}</span>
         </div>
       </div>
