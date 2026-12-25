@@ -7,8 +7,8 @@ import { GitHub, REPO } from "./GitHub";
 import { InstallRow, ShareRow } from "./AppActions";
 import { Lettering } from "./Lettering";
 
-type Key = "" | "historico" | "comparar" | "estatisticas" | "previsao" | "mapa" | "sobre";
-const ORDER: Key[] = ["", "historico", "previsao", "mapa", "comparar", "estatisticas", "sobre"];
+type Key = "" | "historico" | "comparar" | "estatisticas" | "previsao" | "mapa" | "alertas" | "sobre";
+const ORDER: Key[] = ["", "historico", "previsao", "mapa", "comparar", "estatisticas", "alertas", "sobre"];
 const TABS: Key[] = ["", "historico", "previsao", "mapa"];
 const ICON: Record<Key | "more", string> = {
   "": "M3 9q3-3 6 0t6 0 6 0M3 14.5q3-3 6 0t6 0 6 0M3 20q3-3 6 0t6 0 6 0M12 5V2.5",
@@ -17,6 +17,7 @@ const ICON: Record<Key | "more", string> = {
   mapa: "M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20",
   comparar: "M5 20v-9M10 20V5M15 20v-6M20 20V8",
   estatisticas: "M12 3a9 9 0 1 0 9 9h-9zM16 2.8A9 9 0 0 1 21.2 8H16z",
+  alertas: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5q2 1.5 4 0",
   sobre: "M12 11v6M12 7.5v.1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
   more: "M4 7h16M4 12h16M4 17h10",
 };
@@ -39,8 +40,8 @@ export function Header({ lang }: { lang: Lang }) {
   const here = (parts[1] ?? "") as Key;
   const home = !parts[1];
   const st = ["historico", "comparar", "estatisticas", "previsao"].includes(parts[1]) && parts[2] ? parts[2] : "manaus";
-  const label: Record<Key, string> = { "": t.nav.home, historico: t.nav.history, comparar: t.nav.compare, estatisticas: t.nav.stats, previsao: t.nav.forecast, mapa: t.nav.map, sobre: t.nav.about };
-  const href = (k: Key) => (k === "" ? `/${lang}` : k === "mapa" || k === "sobre" ? `/${lang}/${k}` : `/${lang}/${k}/${st}`);
+  const label: Record<Key, string> = { "": t.nav.home, historico: t.nav.history, comparar: t.nav.compare, estatisticas: t.nav.stats, previsao: t.nav.forecast, mapa: t.nav.map, alertas: t.alerts.nav, sobre: t.nav.about };
+  const href = (k: Key) => (k === "" ? `/${lang}` : k === "mapa" || k === "sobre" || k === "alertas" ? `/${lang}/${k}` : `/${lang}/${k}/${st}`);
 
   useEffect(() => { sheet.current?.close(); }, [path]);
   // A tela nova entra pelo lado para onde a aba fica.
@@ -76,7 +77,7 @@ export function Header({ lang }: { lang: Lang }) {
         <a className="skip" href="#main">{t.nav.skip}</a>
         {!home && <Link href={`/${lang}`} className="brand" aria-label={`Banzeiro, ${t.nav.home}`} onClick={() => aim("")}><Lettering id="lh" mini /></Link>}
         <nav className="top-nav" aria-label={t.nav.menu}>
-          {(["", "historico", "comparar", "estatisticas", "previsao", "mapa", "sobre"] as Key[]).map((k) => <Link key={k} href={href(k)} aria-current={here === k ? "page" : undefined}>{label[k]}</Link>)}
+          {(["", "historico", "comparar", "estatisticas", "previsao", "mapa", "alertas", "sobre"] as Key[]).map((k) => <Link key={k} href={href(k)} aria-current={here === k ? "page" : undefined}>{label[k]}</Link>)}
         </nav>
         {langs}
         <button type="button" className="lang-btn" onClick={show} aria-label={`${t.nav.language}: ${t.langName}`}>
@@ -99,7 +100,7 @@ export function Header({ lang }: { lang: Lang }) {
         <div className="sheet-in">
           <div className="grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i /></div>
           <ul className="rows">
-            {(["comparar", "estatisticas", "sobre"] as Key[]).map((k) => <li key={k}><Link href={href(k)} aria-current={here === k ? "page" : undefined} onClick={() => { aim(k); if (here === k) sheet.current?.close(); }}><Icon k={k} />{label[k]}</Link></li>)}
+            {(["alertas", "comparar", "estatisticas", "sobre"] as Key[]).map((k) => <li key={k}><Link href={href(k)} aria-current={here === k ? "page" : undefined} onClick={() => { aim(k); if (here === k) sheet.current?.close(); }}><Icon k={k} />{label[k]}</Link></li>)}
             <li><ShareRow t={t} /></li>
             <InstallRow t={t} />
             <li><a href={REPO}><GitHub />{t.app.code}</a></li>

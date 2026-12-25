@@ -1,0 +1,45 @@
+import { dicts, isLang } from "@/i18n";
+import { fill } from "@/i18n/format";
+import { query } from "@/lib/db";
+import { parseSub, publicKey, send } from "@/lib/push";
+import { stationBySlug } from "@/lib/stations";
+
+export const dynamic = "force-dynamic";
+const json = (x: unknown, status = 200) => Response.json(x, { status, headers: { "Cache-Control": "no-store" } });
+const read = async (req: Request) => { const t = await req.text(); if (t.length > 4000) return null; try { return JSON.parse(t); } catch { return null; } };
+
+/** Chave pública para o navegador criar a inscrição. */
+export async function GET() {
+  try { return json({ key: await publicKey() }); }
+  catch (e) { console.error(e); return json({ error: "Indisponível" }, 503); }
+}
+
+/** Liga ou muda os alertas de um aparelho. Inscrição nova só é guardada se a notificação de boas-vindas for aceita. */
+export async function POST(req: Request) {
+  const b = await read(req);
+  const sub = parseSub(b?.subscription);
+  const stations = [...new Set(Array.isArray(b?.stations) ? b.stations : [])].flatMap((s) => (typeof s === "string" ? stationBySlug(s) ?? [] : []));
+  if (!sub || !stations.length || !isLang(String(b?.lang))) return json({ error: "Pedido inválido" }, 400);
+  const lang = b.lang as keyof typeof dicts, slugs = stations.map((s) => s.slug);
+  try {
+    const old = await query(`UPDATE push_subs SET lang = $4, stations = $5::text[] WHERE endpoint = $1 AND p256dh = $2 AND auth = $3 RETURNING 1`, [sub.endpoint, sub.p256dh, sub.auth, lang, slugs]);
+    if (old.length) return json({ ok: true });
+    const t = dicts[lang].alerts.push;
+    const names = new Intl.ListFormat(lang, { type: "conjunction" }).format(stations.map((s) => s.name));
+    const r = await send(sub, { title: t.welcomeT, body: fill(t.welcome, { s: names }), url: `/${lang}/alertas`, tag: "alertas" });
+    if (r !== "ok") return json({ error: "O navegador recusou a notificação" }, 502);
+    await query(
+      `INSERT INTO push_subs (endpoint, p256dh, auth, lang, stations, last_alert) VALUES ($1, $2, $3, $4, $5::text[], (SELECT coalesce(max(id), 0) FROM alerts))
+       ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang, stations = EXCLUDED.stations`,
+      [sub.endpoint, sub.p256dh, sub.auth, lang, slugs]);
+    return json({ ok: true });
+  } catch (e) { console.error(e); return json({ error: "Falha ao guardar" }, 500); }
+}
+
+/** Desliga e apaga a inscrição. O endereço é secreto do aparelho, então basta ele. */
+export async function DELETE(req: Request) {
+  const endpoint = (await read(req))?.endpoint;
+  if (typeof endpoint !== "string") return json({ error: "Pedido inválido" }, 400);
+  try { await query(`DELETE FROM push_subs WHERE endpoint = $1`, [endpoint]); return json({ ok: true }); }
+  catch (e) { console.error(e); return json({ error: "Falha ao apagar" }, 500); }
+}

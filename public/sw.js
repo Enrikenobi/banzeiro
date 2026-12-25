@@ -67,3 +67,18 @@ self.addEventListener("message", (e) => {
     for (const a of ["/amazonia.geojson", "/mapa/geral.webp", "/api/series/manaus"]) await (a.startsWith("/api") ? fresh : file)(new Request(a)).catch(() => {});
   })());
 });
+self.addEventListener("push", (e) => {
+  let m = {};
+  try { m = e.data.json(); } catch { /* aviso sem conteúdo */ }
+  e.waitUntil(self.registration.showNotification(m.title || "Banzeiro", { body: m.body || "", tag: m.tag, renotify: Boolean(m.tag), icon: "/icons/192.png", badge: "/icons/badge.png", data: { url: m.url || "/" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data.url, location.origin).href;
+  e.waitUntil((async () => {
+    for (const w of await self.clients.matchAll({ type: "window" })) {
+      try { await w.focus(); await w.navigate(url); return; } catch { /* tenta a próxima janela */ }
+    }
+    await self.clients.openWindow(url);
+  })());
+});

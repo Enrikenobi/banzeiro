@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Dict } from "@/i18n";
+import { keepSub } from "./alertsClient";
 
 type Prompt = Event & { prompt: () => Promise<unknown> };
 // O navegador avisa uma vez só, às vezes antes de a tela montar.
@@ -56,6 +57,7 @@ export function Offline({ lang, text }: { lang: string; text: string }) {
     addEventListener("online", look); addEventListener("offline", look);
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).then((r) => {
+        keepSub(lang).catch(() => { /* tenta na próxima visita */ });
         // Guarda as abas principais uma vez por visita, quando o aparelho estiver folgado.
         if (sessionStorage.getItem("warm") === lang || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
         setTimeout(() => {

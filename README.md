@@ -29,6 +29,7 @@ O site funciona como um app:
 
 - barra fixa embaixo com Hoje, Histórico, Previsão, Mapa e Mais;
 - pode ser instalado na tela inicial, em **Mais → Instalar o app**;
+- avisa quando o rio chega perto da inundação ou sobe rápido demais, em **Mais → Alertas**;
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
 - respeita quem desativa animações no aparelho.
 
@@ -80,6 +81,7 @@ flowchart LR
 | Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pelo GitHub Actions, uma vez por dia pelo cron da Vercel e por quem abre o site, no máximo a cada 20 minutos por estação. |
 | Aviso de falha | `src/lib/health.ts`, `.github/workflows/coleta.yml` | `/api/status` diz se a coleta está em dia. Se não estiver, o GitHub abre uma issue e fecha quando normalizar. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes, previsão e estimativa do pico ou da mínima da estação. |
+| Alertas | `src/lib/alerts.ts`, `push.ts` | Depois de cada coleta, compara a cota com a de inundação e com as subidas do histórico, e envia notificações (Web Push) a quem se inscreveu. |
 | Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
 | Desenhos | `src/components` | Cena, logo, gráficos e mapa, em SVG, CSS, canvas e Leaflet. |
 | Textos | `src/i18n` | Um arquivo por idioma. |

@@ -32,3 +32,15 @@ INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
  ('16350002','parintins','Parintins','amazonas',-2.6306,-56.7517,11),
  ('17050001','obidos','Óbidos','amazonas',-1.9192,-55.5131,12)
 ON CONFLICT (code) DO NOTHING;
+-- Alertas no celular. "app_keys" guarda o par de chaves das notificações, criado pelo próprio site.
+CREATE TABLE IF NOT EXISTS app_keys (name text PRIMARY KEY, value text NOT NULL);
+CREATE TABLE IF NOT EXISTS alerts (
+  id serial PRIMARY KEY, station_code text NOT NULL REFERENCES stations(code), kind text NOT NULL,
+  day date NOT NULL, level_cm real NOT NULL, change_cm real, created_at timestamptz NOT NULL DEFAULT now()
+);
+-- Avisos já dados e ainda valendo; a linha sai quando o rio baixa.
+CREATE TABLE IF NOT EXISTS alert_state (station_code text NOT NULL REFERENCES stations(code), kind text NOT NULL, PRIMARY KEY (station_code, kind));
+CREATE TABLE IF NOT EXISTS push_subs (
+  endpoint text PRIMARY KEY, p256dh text NOT NULL, auth text NOT NULL, lang text NOT NULL, stations text[] NOT NULL,
+  last_alert int NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now()
+);

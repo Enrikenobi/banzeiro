@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { AlertsForm } from "@/components/AlertsForm";
+import { PageHead } from "@/components/PageHead";
+import { fill } from "@/i18n/format";
+import { riseLimit } from "@/lib/alerts";
+import { getAll } from "@/lib/data";
+import { hasDb } from "@/lib/db";
+import { meta, pageLang } from "@/lib/page";
+import { message, recent } from "@/lib/push";
+import { STATIONS } from "@/lib/stations";
+
+export const revalidate = 900;
+type P = { params: Promise<{ lang: string }> };
+export async function generateMetadata({ params }: P) {
+  const { lang, t } = await pageLang(params);
+  return meta(`/${lang}/alertas`, t.alerts.title, t.alerts.intro);
+}
+export default async function Page({ params }: P) {
+  const { lang, t, f } = await pageLang(params);
+  const a = t.alerts;
+  const [all, past] = await Promise.all([getAll(), hasDb() ? recent() : []]);
+  const rows = all.map(({ station: s, series }) => {
+    const limit = riseLimit(series);
+    return { slug: s.slug, name: s.name, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
+  });
+  return (
+    <>
+      <PageHead title={a.title} text={a.intro} />
+      <div className="wrap wrap-alerts">
+        <AlertsForm lang={lang} rows={rows} />
+        <div className="prose">
+          <section><h2>{a.whenT}</h2><ul className="plain">{a.when.map((x) => <li key={x}>{x}</li>)}</ul></section>
+          <section><h2>{a.recentT}</h2>
+            {past.length ? <ul className="past">{past.map((x) => {
+              const m = message(lang, STATIONS.find((s) => s.slug === x.slug)!, x);
+              return <li key={`${x.slug}${x.kind}${x.day}`}><Link href={m.url}>{m.title}</Link><span>{m.body}</span></li>;
+            })}</ul> : <p>{a.recentNone}</p>}
+          </section>
+          <section><h2>{a.officialT}</h2><p>{a.official}</p></section>
+          <section><h2>{a.privacyT}</h2><p>{a.privacy}</p></section>
+        </div>
+      </div>
+    </>
+  );
+}

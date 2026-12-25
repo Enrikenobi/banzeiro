@@ -59,6 +59,10 @@ export default async function Home({ params }: P) {
             </div>
           </section>
         )}
+        <section className="cta-alerts">
+          <div><h2>{t.alerts.homeT}</h2><p>{t.alerts.intro}</p></div>
+          <Link className="btn" href={`/${lang}/alertas`}>{t.alerts.homeCta}</Link>
+        </section>
         <section>
           <h2>{t.home.basinTitle}</h2>
           <p className="lead">{t.home.basinText}</p>

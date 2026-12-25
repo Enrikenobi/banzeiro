@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { evaluate, riseLimit, type Kind } from "../src/lib/alerts";
+import type { Series } from "../src/lib/series";
+import { stationBySlug } from "../src/lib/stations";
+
+const manaus = stationBySlug("manaus")!;
+/** 12 anos de ciclo anual calmo, terminando com as cotas dadas. */
+const serie = (end: (number | null)[]): Series => ({ start: 0, v: [...Array.from({ length: 4380 }, (_, i) => Math.round(2100 + 500 * Math.sin(i / 58))), ...end] });
+const run = (end: (number | null)[], active: Kind[] = [], late = 0) => { const s = serie(end); return evaluate(manaus, s, new Set(active), s.v.length - 1 + late); };
+const ramp = (a: number, b: number, n = 12) => Array.from({ length: n }, (_, i) => Math.round(a + ((b - a) * i) / (n - 1)));
+
+describe("Regras dos alertas", () => {
+  it("avisa a 50 cm da inundação, na inundação e na severa, uma vez cada", () => {
+    expect(run(ramp(2690, 2701)).fire).toMatchObject([{ kind: "near", cm: 2701 }]);
+    expect(run(ramp(2740, 2751), ["near"]).fire).toMatchObject([{ kind: "flood" }]);
+    expect(run(ramp(2895, 2901), ["near", "flood"]).fire).toMatchObject([{ kind: "severe" }]);
+    expect(run(ramp(2740, 2751), ["near", "flood"]).fire).toEqual([]);
+  });
+  it("já acima de duas referências, manda só o aviso mais grave", () => {
+    const r = run(ramp(2750, 2760));
+    expect(r.fire.map((a) => a.kind)).toEqual(["flood"]);
+    expect(r.on).toEqual(["near", "flood"]);
+  });
+  it("só rearma depois de baixar 30 cm", () => {
+    expect(run(ramp(2735, 2725), ["near", "flood"]).off).toEqual([]);
+    expect(run(ramp(2735, 2719), ["near", "flood"]).off).toEqual(["flood"]);
+  });
+  it("avisa subida rápida quando dura mais de um dia", () => {
+    const limit = riseLimit(serie([]))!;
+    expect(limit).toBeGreaterThan(40);
+    expect(run(ramp(1800, 1800 + limit * 2, 12)).fire).toMatchObject([{ kind: "rise" }]);
+    expect(run([...ramp(1800, 1800, 11), 1800 + 70]).fire).toEqual([]);
+    expect(run(ramp(1800, 1802), ["rise"]).off).toEqual(["rise"]);
+  });
+  it("ignora salto do sensor e leitura velha", () => {
+    expect(run([...ramp(2600, 2600, 11), 2760]).fire).toEqual([]);
+    expect(run([...ramp(2700, 2700, 11), 2760], ["near"]).fire).toEqual([]);
+    expect(run(ramp(2740, 2751), [], 6).fire).toEqual([]);
+  });
+});

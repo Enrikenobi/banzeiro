@@ -15,7 +15,7 @@ await db.exec(`
        generate_series((CASE WHEN s.sort = 1 THEN '1903-01-01' ELSE '1975-01-01' END)::timestamp, now()::date - 1, '1 day') d;
   INSERT INTO sync_jobs (key, last_started, last_success) SELECT k||':'||code, now() + interval '1 day', now() + interval '1 day' FROM stations, unnest(ARRAY['live','history','gap']) k;
   INSERT INTO readings SELECT '14990000', date_trunc('day', now()) - interval '10 hours', 1600;`);
-const raw = Object.fromEntries([16, 20, 21, 23, 25, 700, 701, 1082, 1184, 1700].map((o) => [o, (x) => x]));
+const raw = Object.fromEntries([16, 20, 21, 23, 25, 700, 701, 1082, 1184, 1700, 1009].map((o) => [o, (x) => x]));
 createServer(async (req, res) => {
   let body = "";
   for await (const c of req) body += c;
