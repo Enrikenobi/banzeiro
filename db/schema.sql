@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS readings (
 -- Trava e registro de cada sincronização.
 CREATE TABLE IF NOT EXISTS sync_jobs (
   key text PRIMARY KEY, last_started timestamptz, last_success timestamptz, last_error text,
-  rows_written int NOT NULL DEFAULT 0
+  rows_written int NOT NULL DEFAULT 0, cursor_day date
 );
 INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
  ('14990000','manaus','Manaus','negro',-3.1383,-60.0272,1),

@@ -71,41 +71,60 @@ async function syncHistory(st: Station) {
   return saveDaily(st.code, rows);
 }
 
+async function rangeOf(code: string) {
+  const [r] = await query<{ min: number | null; max: number | null; n: string; last: string | null }>(
+    `SELECT min(level_cm) AS min, max(level_cm) AS max, count(*) AS n, max(day)::text AS last
+     FROM daily_levels WHERE station_code = $1 AND source <> 'telemetria'`, [code]);
+  return { last: r.last, range: Number(r.n) > 365 ? { min: Number(r.min), max: Number(r.max) } : null };
+}
+
+/** Hoje no horário de Brasília, em dias desde 1970. */
+const todayBr = () => Math.floor((Date.now() - 3 * 3_600_000) / 86_400_000);
+
 async function syncLive(st: Station) {
-  const [info] = await query<{ last: string | null; min: number | null; max: number | null; n: string }>(
-    `SELECT max(day)::text AS last, min(level_cm) FILTER (WHERE source <> 'telemetria') AS min,
-            max(level_cm) FILTER (WHERE source <> 'telemetria') AS max, count(*) AS n
-     FROM daily_levels WHERE station_code = $1`, [st.code]);
-  const now = Math.floor((Date.now() - 3 * 3_600_000) / 86_400_000);
-  // Cobre o intervalo entre o fim da série histórica e hoje, em janelas de 30 dias.
-  let from = info.last ? Math.max(toDay(info.last) - 2, now - 540) : now - 540;
-  const range = Number(info.n) > 365 && info.min !== null ? { min: Number(info.min), max: Number(info.max) } : null;
-  const windows: [number, number][] = [];
-  for (; from <= now; from += 31) windows.push([from, Math.min(from + 30, now)]);
+  const now = todayBr();
+  const { range } = await rangeOf(st.code);
+  const clean = cleanReadings(await fetchTelemetry(st.code, isoDay(now - 14), isoDay(now)), range);
+  await saveReadings(st.code, clean);
+  return saveDaily(st.code, dailyFromReadings(clean));
+}
+
+/**
+ * Preenche com telemetria o vazio entre o fim da série histórica e as leituras recentes.
+ * Anda mês a mês e guarda onde parou, para continuar na próxima rodada.
+ */
+async function syncGap(st: Station, paused: () => boolean) {
+  const key = `gap:${st.code}`;
+  const end = todayBr() - 14;
+  const { last, range } = await rangeOf(st.code);
+  const [job] = await query<{ c: string | null }>(`SELECT cursor_day::text AS c FROM sync_jobs WHERE key = $1`, [key]);
+  let from = Math.max(job?.c ? toDay(job.c) : 0, last ? toDay(last) + 1 : end - 730);
   let written = 0;
-  // Da mais antiga para a mais nova: se a ANA interromper, a próxima rodada continua do ponto certo.
-  for (const [a, b] of windows) {
-    const clean = cleanReadings(await fetchTelemetry(st.code, isoDay(a), isoDay(b)), range);
+  while (from < end && !paused()) {
+    const to = Math.min(from + 30, end);
+    const clean = cleanReadings(await fetchTelemetry(st.code, isoDay(from), isoDay(to)), range);
     written += await saveDaily(st.code, dailyFromReadings(clean));
-    await saveReadings(st.code, clean.filter((r) => toDay(r.at) >= now - 14));
+    from = to + 1;
+    await query(`UPDATE sync_jobs SET cursor_day = $2 WHERE key = $1`, [key, isoDay(from)]);
   }
+  if (from < end) throw new Error("continua na próxima rodada");
   return written;
 }
 
 /**
- * Atualiza o que estiver vencido: leituras a cada 20 min, série histórica a cada 7 dias.
+ * Atualiza o que estiver vencido: leituras a cada 20 min, série histórica e lacunas a cada 7 dias.
  * Uma estação por vez, na ordem de importância, parando antes do limite da função ou se a ANA pedir pausa.
  */
 export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   const started = Date.now();
   const out: SyncResult[] = [];
   const paused = () => Date.now() - started > budgetMs || out.some((r) => r.limited);
-  for (const st of STATIONS) {
-    // O histórico vem antes: ele define a faixa usada para filtrar o sensor.
-    if (paused()) break;
-    if (await claim(`history:${st.code}`, 7 * 1440, 60)) out.push(await run(`history:${st.code}`, () => syncHistory(st)));
-    if (paused()) break;
-    if (await claim(`live:${st.code}`, 20, 10)) out.push(await run(`live:${st.code}`, () => syncLive(st)));
-  }
+  const step = async (key: string, every: number, retry: number, work: () => Promise<number>) => {
+    if (!paused() && (await claim(key, every, retry))) out.push(await run(key, work));
+  };
+  // O histórico vem antes: ele define a faixa usada para filtrar o sensor.
+  for (const st of STATIONS) await step(`history:${st.code}`, 7 * 1440, 60, () => syncHistory(st));
+  for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
+  for (const st of STATIONS) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
   return out;
 }
