@@ -1,6 +1,7 @@
 import { mean, quantile, yearly } from "./analysis";
 import { MAX_LAG, solve } from "./forecast";
-import { at, calendarIndex, dayOf, lastDay, near, sameDate, yearOf, type Series } from "./series";
+import type { Oni } from "./oni";
+import { at, calendarIndex, dayOf, fromDay, lastDay, near, sameDate, toDay, yearOf, type Series } from "./series";
 
 /** Regularização do ajuste com as estações rio acima: são poucas dezenas de anos para vários pesos. */
 const LAMBDA = 0.5;
@@ -9,8 +10,8 @@ const GAIN = 0.95;
 
 export type Outlook<T> = {
   kind: "peak" | "low"; year: number; cm: number; lo: number; hi: number;
-  /** resultado = a + soma de b × cota, em cm. */
-  a: number; inputs: { station: T; day: number; cm: number; b: number }[];
+  /** resultado = a + soma de b × valor, em cm. Sem estação, o valor é o índice do El Niño, em °C. */
+  a: number; inputs: { station: T | null; day: number; value: number; b: number }[];
   /** Cada ano do histórico: o que a conta diria sem usar aquele ano, e o que aconteceu. */
   pairs: { year: number; est: number; real: number }[];
   mae: number; /** Erro de repetir sempre a média do passado. */ naive: number; r2: number;
@@ -26,14 +27,16 @@ function fit(X: number[][], y: number[], lambda: number): { a: number; b: number
   return { a: my - b.reduce((t, v, i) => t + v * mu[i], 0), b };
 }
 
-type Row = { year: number; x: number[]; real: number };
+type Row = { year: number; own: number; up: number[] | null; oni: number | null; real: number };
+/** Uma conta possível: em que anos dá para usar e com quais variáveis. */
+type Model = { rows: Row[]; x: (r: Row) => number[]; lambda: number; up: boolean; oni: boolean };
 
 /**
  * Pico da próxima cheia (ou a mínima da próxima vazante) a partir das cotas desta data.
- * Compara contas em cada ano do passado, sem usar o próprio ano: só com a estação, e também com as
- * de rio acima. Estas só entram quando a conta com elas erra menos.
+ * Compara contas em cada ano do passado, sem usar o próprio ano: só com a estação, com o El Niño e com as
+ * estações rio acima. Cada acréscimo só entra quando a conta com ele erra menos.
  */
-export function outlook<T>(station: T, s: Series, upstream: { station: T; series: Series }[] = []): Outlook<T> | null {
+export function outlook<T>(station: T, s: Series, upstream: { station: T; series: Series }[] = [], oni: Oni = new Map()): Outlook<T> | null {
   if (!s.v.length) return null;
   const day = lastDay(s), now = at(s, day)!, c = calendarIndex(day);
   const kind = c >= 305 || c < 166 ? "peak" : "low"; // 1/nov a 14/jun: próxima cheia
@@ -58,34 +61,44 @@ export function outlook<T>(station: T, s: Series, upstream: { station: T; series
     const cm = lag <= MAX_LAG ? at(u.series, day - lag) : null;
     return cm === null ? [] : [{ ...u, lag, cm }];
   });
-  const own: Row[] = [], both: Row[] = [];
+  // O índice sai com meses de atraso. O passado é testado com o mesmo atraso.
+  const month = yearOf(day) * 12 + fromDay(day).getUTCMonth();
+  const oniLag = [1, 2, 3, 4].find((k) => oni.has(month - k));
+  const rows: Row[] = [];
   for (const { year } of yearly(s)) {
-    const d = sameDate(day, year), x = near(s, d, 2), real = target(year);
-    if (x === null || real === null) continue;
-    own.push({ year, x: [x], real });
+    const d = sameDate(day, year), own = near(s, d, 2), real = target(year);
+    if (own === null || real === null) continue;
     const rest = up.map((u) => near(u.series, d - u.lag, 2));
-    if (rest.length && rest.every((v) => v !== null)) both.push({ year, x: [x, ...(rest as number[])], real });
+    rows.push({ year, own, real, up: rest.length && rest.every((v) => v !== null) ? (rest as number[]) : null, oni: oniLag ? oni.get(month - oniLag - (yearOf(day) - year) * 12) ?? null : null });
   }
-  if (own.length < 15) return null;
+  if (rows.length < 15) return null;
 
   /** Estimativa de cada ano pela conta ajustada aos outros. */
-  const test = (rows: Row[], lambda: number) => rows.map((r) => {
-    const others = rows.filter((o) => o !== r), m = fit(others.map((o) => o.x), others.map((o) => o.real), lambda);
-    return { year: r.year, est: clamp(m.a + r.x.reduce((t, v, i) => t + v * m.b[i], 0), r.x[0]), real: r.real };
+  const test = ({ rows: set, x, lambda }: Model) => set.map((r) => {
+    const others = set.filter((o) => o !== r), m = fit(others.map(x), others.map((o) => o.real), lambda);
+    return { year: r.year, est: clamp(m.a + x(r).reduce((t, v, i) => t + v * m.b[i], 0), r.own), real: r.real };
   });
   const miss = (p: { est: number; real: number }[]) => mean(p.map((q) => Math.abs(q.real - q.est)));
-  let rows = own, lambda = 0, pairs = test(own, 0);
-  if (both.length >= 25) {
-    const years = new Set(both.map((r) => r.year)), same = own.filter((r) => years.has(r.year));
-    // Os anos antigos, sem medição rio acima, podem atrapalhar: o rio mudou. Ficam só se ajudarem.
-    const recent = test(same, 0), withUp = test(both, LAMBDA);
-    let best = miss(pairs.filter((p) => years.has(p.year)));
-    if (miss(recent) < GAIN * best) { rows = same; pairs = recent; best = miss(recent); }
-    if (miss(withUp) < GAIN * best) { rows = both; lambda = LAMBDA; pairs = withUp; }
+  const withUp = rows.filter((r) => r.up), withOni = rows.filter((r) => r.oni !== null), full = withUp.filter((r) => r.oni !== null);
+  let model: Model = { rows, x: (r) => [r.own], lambda: 0, up: false, oni: false }, pairs = test(model);
+  // Da mais simples à mais completa. A primeira é a mesma conta sem os anos antigos: o rio mudou, e eles podem atrapalhar.
+  for (const next of [
+    { rows: withUp, x: (r) => [r.own], lambda: 0, up: false, oni: false },
+    { rows: withOni, x: (r) => [r.own, r.oni!], lambda: 0, up: false, oni: true },
+    { rows: withUp, x: (r) => [r.own, ...r.up!], lambda: LAMBDA, up: true, oni: false },
+    { rows: full, x: (r) => [r.own, ...r.up!, r.oni!], lambda: LAMBDA, up: true, oni: true },
+  ] satisfies Model[]) {
+    if (next.rows.length < 25) continue;
+    const p = test(next), years = new Set(p.map((q) => q.year)), common = pairs.filter((q) => years.has(q.year)), same = new Set(common.map((q) => q.year));
+    if (common.length >= 25 && miss(p.filter((q) => same.has(q.year))) < GAIN * miss(common)) { model = next; pairs = p; }
   }
-  const m = fit(rows.map((r) => r.x), rows.map((r) => r.real), lambda);
-  const inputs = [{ station, day, cm: now }, ...(rows === both ? up.map((u) => ({ station: u.station, day: day - u.lag, cm: u.cm })) : [])].map((u, i) => ({ ...u, b: m.b[i] }));
-  const raw = inputs.reduce((t, u) => t + u.b * u.cm, m.a);
+  const m = fit(model.rows.map(model.x), model.rows.map((r) => r.real), model.lambda);
+  const inputs: Outlook<T>["inputs"] = [
+    { station, day, value: now },
+    ...(model.up ? up.map((u) => ({ station: u.station, day: day - u.lag, value: u.cm })) : []),
+    ...(model.oni ? [{ station: null, day: toDay(`${Math.floor((month - oniLag!) / 12)}-${String(((month - oniLag!) % 12) + 1).padStart(2, "0")}-15`), value: oni.get(month - oniLag!)! }] : []),
+  ].map((u, i) => ({ ...u, b: m.b[i] }));
+  const raw = inputs.reduce((t, u) => t + u.b * u.value, m.a);
   const err = pairs.map((p) => p.real - p.est).sort((x, y) => x - y);
   const my = mean(pairs.map((p) => p.real)), k = pairs.length;
   const sst = pairs.reduce((t, p) => t + (p.real - my) ** 2, 0);

@@ -75,6 +75,8 @@ Em testes de 1990 a 2025, em todas as épocas do ano, usar as estações rio aci
 | 15 dias | 28 cm | 19 cm |
 | 30 dias | 54 cm | 45 cm |
 
+O pico da próxima cheia (ou a mínima da vazante) sai de outra regressão, com as cotas de hoje, as estações rio acima e o índice do El Niño ([ONI, da NOAA](https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt)). Cada variável só entra se diminuir o erro nos anos passados, naquela época do ano.
+
 É uma estimativa estatística, sem previsão de chuva. **Não substitui os alertas da Defesa Civil e do Serviço Geológico do Brasil.**
 
 ## Como funciona

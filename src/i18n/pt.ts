@@ -87,7 +87,8 @@ export const pt = {
     peakText: "Com as cotas de hoje, o histórico aponta um pico perto de {v}, com faixa provável de {lo} a {hi}.",
     lowText: "Com as cotas de hoje, o histórico aponta uma mínima perto de {v}, com faixa provável de {lo} a {hi}.",
     outlookHow: "Cada ponto é um ano: o que esta conta teria estimado nesta data, sem usar aquele ano, e o que aconteceu. Na linha, a estimativa acertaria em cheio. São {n} anos, de {a} em diante. A conta erra {e} em média; repetir sempre a média do passado erraria {b}.",
-    outlookUp: "As estações rio acima entram na soma porque diminuíram o erro nesta época do ano.", outlookOwn: "Nesta época do ano, somar as estações rio acima não diminuiu o erro, então a conta usa só a cota daqui.",
+    outlookUp: "As estações rio acima entram na soma porque diminuíram o erro nesta época do ano.", outlookOwn: "Nesta época do ano, somar as estações rio acima não diminuiu o erro, então elas ficam de fora.",
+    outlookOni: "O índice do El Niño entra porque também diminuiu o erro: ele mede quanto o Pacífico está mais quente (acima de +0,5 °C, El Niño) ou mais frio (abaixo de −0,5 °C, La Niña) que o normal.", oni: "Índice do El Niño (ONI)",
     weak: "Nesta época a relação é fraca, então leia a faixa, não o número central.",
     xToday: "Estimado nesta data", yPeak: "Pico seguinte", yLow: "Mínima seguinte", now: "Hoje",
   },
@@ -95,7 +96,7 @@ export const pt = {
   about: {
     mapT: "O mapa", map: "O contorno dos rios vem de 37 anos de imagens de satélite Landsat, reunidas pelo Joint Research Centre da Comissão Europeia, e o relevo, do Terrain Tiles. Nas vistas afastadas, os rios aparecem mais largos do que são, para que se possa vê-los. As cores seguem a classificação de Harald Sioli em águas pretas, brancas e claras, e são aproximadas longe dos rios principais.",
     title: "Dados e método",
-    sourceT: "De onde vêm os números", source: "As cotas são da rede hidrometeorológica nacional, publicadas pela Agência Nacional de Águas e Saneamento Básico (ANA). Usamos dois serviços: a série histórica diária e as leituras automáticas das estações com telemetria. São Gabriel da Cachoeira, Santa Isabel e Coari usam também o boletim semanal do Serviço Geológico do Brasil (SGB), quando a ANA atrasa. Em Manaus, a leitura diária é a da régua do Porto de Manaus, quando já publicada.",
+    sourceT: "De onde vêm os números", source: "As cotas são da rede hidrometeorológica nacional, publicadas pela Agência Nacional de Águas e Saneamento Básico (ANA). Usamos dois serviços: a série histórica diária e as leituras automáticas das estações com telemetria. São Gabriel da Cachoeira, Santa Isabel e Coari usam também o boletim semanal do Serviço Geológico do Brasil (SGB), quando a ANA atrasa. Em Manaus, a leitura diária é a da régua do Porto de Manaus, quando já publicada. O índice do El Niño (ONI) é da NOAA, a agência do clima dos Estados Unidos.",
     dailyT: "Uma cota por dia", daily: "Quando há mais de uma versão do mesmo dia, vale a mais confiável: primeiro o dado revisado pela ANA, depois o dado bruto, depois a mediana das leituras automáticas do dia. Em Manaus, a leitura do Porto vale mais que o dado bruto, e o sensor automático é ajustado à régua do Porto até sair a leitura do dia. Leituras com defeito evidente do sensor são descartadas.",
     freshT: "Quão atual é", fresh: "O site procura leituras novas a cada 20 minutos quando alguém o visita, e ao menos uma vez por dia. Estações sem telemetria dependem da publicação da série histórica, que pode demorar meses.",
     cotaT: "O que é cota", cota: "É a altura da água lida na régua da estação. Não é a profundidade do rio nem a altitude: o zero de cada régua é próprio.",

@@ -44,3 +44,5 @@ CREATE TABLE IF NOT EXISTS push_subs (
   endpoint text PRIMARY KEY, p256dh text NOT NULL, auth text NOT NULL, lang text NOT NULL, stations text[] NOT NULL,
   last_alert int NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Índice do El Niño (ONI, NOAA). "month" é o mês central do trimestre: ano × 12 + mês (0 a 11).
+CREATE TABLE IF NOT EXISTS oni (month int PRIMARY KEY, value real NOT NULL);

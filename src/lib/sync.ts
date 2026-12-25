@@ -2,6 +2,7 @@ import { RateLimited, cleanReadings, dailyFromReadings, fetchHistory, fetchTelem
 import { query } from "./db";
 import { alignToPorto, fetchPorto } from "./porto";
 import { fetchBulletin, listBulletins, readingsFrom, type BulletinRow } from "./sgb";
+import { fetchOni } from "./oni";
 import { isoDay, toDay } from "./series";
 import { NEGRO, STATIONS, type Station } from "./stations";
 
@@ -136,6 +137,16 @@ async function syncSgb() {
   return written;
 }
 
+/** El Niño: a NOAA publica um valor por mês e às vezes revisa os últimos. */
+async function syncOni() {
+  const rows = await fetchOni();
+  const changed = await query(
+    `INSERT INTO oni (month, value) SELECT * FROM unnest($1::int[], $2::real[])
+     ON CONFLICT (month) DO UPDATE SET value = EXCLUDED.value WHERE oni.value <> EXCLUDED.value RETURNING 1`,
+    [rows.map((r) => r.month), rows.map((r) => r.value)]);
+  return changed.length;
+}
+
 /**
  * Atualiza o que estiver vencido: leituras a cada 20 min, série histórica e lacunas a cada 7 dias.
  * Uma estação por vez, na ordem de importância, parando antes do limite da função ou se a ANA pedir pausa.
@@ -152,6 +163,7 @@ export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   await step(`porto:${NEGRO.code}`, 60, 10, async () => saveDaily(NEGRO.code, await fetchPorto()));
   // Antes das leituras da ANA, para não ficar sem vez quando ela está lenta.
   await step("sgb:amazonas", 360, 60, syncSgb);
+  await step("oni:noaa", 1440, 60, syncOni);
   for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
   for (const st of STATIONS) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
   return out;

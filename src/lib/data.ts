@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { hasDb, query } from "./db";
 import { forecast } from "./forecast";
+import type { Oni } from "./oni";
 import { outlook } from "./outlook";
 import { buildSeries, despike, type Series } from "./series";
 import { STATIONS, type Station } from "./stations";
@@ -24,7 +25,15 @@ const withUpstream = async (station: Station) => {
   return [station, own.series, rest] as const;
 };
 export const getForecast = cache(async (station: Station) => forecast(...(await withUpstream(station))));
-export const getOutlook = cache(async (station: Station) => outlook(...(await withUpstream(station))));
+const getOni = cache(async (): Promise<Oni> => {
+  if (!hasDb()) return new Map();
+  const rows = await query<{ month: number; value: number }>(`SELECT month, value FROM oni`);
+  return new Map(rows.map((r) => [Number(r.month), Number(r.value)]));
+});
+export const getOutlook = cache(async (station: Station) => {
+  const [args, oni] = await Promise.all([withUpstream(station), getOni()]);
+  return outlook(...args, oni);
+});
 
 export type Reading = { at: string; cm: number };
 

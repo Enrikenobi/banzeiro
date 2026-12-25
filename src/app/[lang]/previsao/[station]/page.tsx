@@ -40,9 +40,9 @@ export default async function Page({ params }: P) {
         <section><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
           <p className="lead">{fill(ol.kind === "peak" ? c.peakText : c.lowText, { v: f.m(ol.cm), lo: f.m(ol.lo), hi: f.m(ol.hi) })} {ol.r2 < 0.3 && c.weak}</p>
           <OutlookPlot lang={lang} o={{ kind: ol.kind, year: ol.year, cm: ol.cm, lo: ol.lo, hi: ol.hi, pairs: ol.pairs }} />
-          <p className="note">{fill(c.outlookHow, { n: ol.pairs.length, a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })} {ol.inputs.length > 1 ? c.outlookUp : c.outlookOwn}</p>
-          <Tex block>{String.raw`\begin{aligned}\hat{y} &= a + \sum_{i=1}^{${ol.inputs.length}} b_i\,x_i \\ &= ${m(ol.a)} ${ol.inputs.map((u, i) => `${i && i % 2 === 0 ? "\\\\ &\\quad " : ""}${u.b < 0 ? "-" : "+"} ${texNum(f.n(Math.abs(u.b), 3))} \\cdot ${m(u.cm)}`).join(" ")} \\ &\approx ${m(ol.a + ol.inputs.reduce((t, u) => t + u.b * u.cm, 0))}\ \text{m}\end{aligned}`}</Tex>
-          <dl className="symbols">{ol.inputs.map((u, i) => <div key={u.station.slug}><dt><Tex>{`x_{${i + 1}}`}</Tex></dt><dd>{u.station.name}, {f.m(u.cm)} ({f.dayMon(u.day)})</dd></div>)}</dl></section>
+          <p className="note">{fill(c.outlookHow, { n: ol.pairs.length, a: ol.pairs[0].year, e: f.diff(ol.mae), b: f.diff(ol.naive) })} {(station.upstream?.length ?? 0) > 0 && (ol.inputs.some((u, i) => i && u.station) ? c.outlookUp : c.outlookOwn)} {ol.inputs.some((u) => !u.station) && c.outlookOni}</p>
+          <Tex block>{String.raw`\begin{aligned}\hat{y} &= a + \sum_{i=1}^{${ol.inputs.length}} b_i\,x_i \\ &= ${m(ol.a)} ${ol.inputs.map((u, i) => `${i && i % 2 === 0 ? "\\\\ &\\quad " : ""}${u.b < 0 ? "-" : "+"} ${texNum(f.n(Math.abs(u.station ? u.b : u.b / 100), 3))} \\cdot ${u.station ? m(u.value) : u.value < 0 ? `(${texNum(num(u.value))})` : texNum(num(u.value))}`).join(" ")} \\ &\approx ${m(ol.a + ol.inputs.reduce((t, u) => t + u.b * u.value, 0))}\ \text{m}\end{aligned}`}</Tex>
+          <dl className="symbols">{ol.inputs.map((u, i) => <div key={i}><dt><Tex>{`x_{${i + 1}}`}</Tex></dt><dd>{u.station ? `${u.station.name}, ${f.m(u.value)} (${f.dayMon(u.day)})` : `${c.oni}, ${num(u.value)}\u00a0°C (${f.monYear(u.day)})`}</dd></div>)}</dl></section>
       )}
       <section className="how"><h2>{c.howTitle}</h2>
         <ol>

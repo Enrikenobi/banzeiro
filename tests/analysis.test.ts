@@ -73,6 +73,17 @@ describe("análise", () => {
     expect(noise.inputs.map((u) => u.station)).toEqual(["baixo"]);
     expect(useful.mae).toBeLessThan(noise.mae);
   });
+  it("usa o El Niño, com o atraso de hoje, quando ele diminui o erro", () => {
+    const start = dayOf(1960, 0, 1), dev = (y: number) => Math.sin(y * 12.9898) * 150;
+    const down: Series = { start, v: s.v.map((_, i) => { const d = start + i, y = new Date(d * 86_400_000).getUTCFullYear(), x = (d - dayOf(y, 0, 1)) / 365.25; return Math.round(2200 + 500 * Math.sin(2 * Math.PI * (x - 0.2)) + dev(y) * Math.sin(Math.PI * x) ** 2); }) };
+    // Até outubro de 2026: o último valor já diz o desvio da cheia seguinte.
+    const oni = new Map(Array.from({ length: 2026 * 12 + 10 - 1960 * 12 }, (_, i) => { const m = 1960 * 12 + i; return [m, m % 12 >= 8 ? dev(Math.floor(m / 12) + 1) / 100 : 0] as const; }));
+    const o = outlook("x", down, [], oni)!, alone = outlook("x", down)!;
+    expect(o.inputs.map((u) => u.station)).toEqual(["x", null]);
+    expect(isoDay(o.inputs[1].day)).toBe("2026-10-15");
+    expect(o.mae).toBeLessThan(alone.mae * 0.5);
+    expect(outlook("x", down, [], new Map([...oni].filter(([m]) => m < 2026 * 12)))!.inputs).toHaveLength(1);
+  });
   it("não inventa previsão com pouco histórico", () => {
     expect(similarYears(river(2022, "2026-12-24"))).toBeNull();
     expect(today({ start: 0, v: [] })).toBeNull();
