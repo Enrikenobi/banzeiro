@@ -10,7 +10,7 @@ export const revalidate = 900;
 type P = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: P) {
   const { lang, t } = await pageLang(params);
-  return meta(`/${lang}/mapa`, t.nav.map, t.description);
+  return meta(`/${lang}/mapa`, t.seo.mapa.title, t.seo.mapa.text);
 }
 export default async function Page({ params }: P) {
   const { lang, t, f } = await pageLang(params);

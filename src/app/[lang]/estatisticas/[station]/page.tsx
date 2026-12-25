@@ -4,14 +4,13 @@ import { RIVER } from "@/components/ticks";
 import { fill } from "@/i18n/format";
 import { monthly, timing, yearly, type YearStat } from "@/lib/analysis";
 import { getSeries } from "@/lib/data";
-import { meta, pageStation } from "@/lib/page";
+import { pageStation, stationMeta } from "@/lib/page";
 
 export const revalidate = 900;
 export const generateStaticParams = () => [];
 type P = { params: Promise<{ lang: string; station: string }> };
 export async function generateMetadata({ params }: P) {
-  const { lang, t, station } = await pageStation(params);
-  return meta(`/${lang}/estatisticas/${station.slug}`, `${t.nav.stats}, ${station.name}`, t.description);
+  return stationMeta("estatisticas", await pageStation(params));
 }
 export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);

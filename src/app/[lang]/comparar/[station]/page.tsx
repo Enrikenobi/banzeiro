@@ -1,7 +1,7 @@
 import { CompareRivers, CompareYears } from "@/components/CompareView";
 import { StationHead } from "@/components/PageHead";
 import { getSeries } from "@/lib/data";
-import { meta, pageStation } from "@/lib/page";
+import { pageStation, stationMeta } from "@/lib/page";
 import { lastDay } from "@/lib/series";
 import { NEGRO, SOLIMOES } from "@/lib/stations";
 import { anomaly } from "@/lib/view";
@@ -10,8 +10,7 @@ export const revalidate = 900;
 export const generateStaticParams = () => [];
 type P = { params: Promise<{ lang: string; station: string }> };
 export async function generateMetadata({ params }: P) {
-  const { lang, t, station } = await pageStation(params);
-  return meta(`/${lang}/comparar/${station.slug}`, `${t.nav.compare}, ${station.name}`, t.description);
+  return stationMeta("comparar", await pageStation(params));
 }
 export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);

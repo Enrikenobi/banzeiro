@@ -4,6 +4,7 @@ import { MapView } from "@/components/MapView";
 import { HeatMap } from "@/components/HeatMap";
 import { ForecastChart } from "@/components/ForecastChart";
 import { YearChart } from "@/components/YearChart";
+import { JsonLd, website } from "@/components/JsonLd";
 import { fill } from "@/i18n/format";
 import { today } from "@/lib/analysis";
 import { getAll, getLatestReadings, getForecast } from "@/lib/data";
@@ -15,7 +16,8 @@ export const revalidate = 900;
 type P = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: P) {
   const { lang, t } = await pageLang(params);
-  return { ...meta(`/${lang}`, "", t.description), title: { absolute: `${t.title}: ${t.tagline}` } };
+  const m = meta(`/${lang}`, t.seo.home.title, t.seo.home.text);
+  return { ...m, title: { absolute: `${t.seo.home.title} | ${t.title}` } };
 }
 
 export default async function Home({ params }: P) {
@@ -33,6 +35,7 @@ export default async function Home({ params }: P) {
   const end = lastOfAll(all);
   return (
     <>
+      <JsonLd data={website(lang)} />
       <Encontro t={t} f={f} sides={[main[0], main[1]]} />
       <div className="wrap wrap-home">
         {withData.length > 0 && (

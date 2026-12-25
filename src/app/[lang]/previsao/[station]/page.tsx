@@ -5,15 +5,14 @@ import { Tex, texNum } from "@/components/Tex";
 import { fill } from "@/i18n/format";
 import { outlook, similarYears } from "@/lib/analysis";
 import { getForecast, getSeries } from "@/lib/data";
-import { meta, pageStation } from "@/lib/page";
+import { pageStation, stationMeta } from "@/lib/page";
 import { at, lastDay, yearOf } from "@/lib/series";
 
 export const revalidate = 900;
 export const generateStaticParams = () => [];
 type P = { params: Promise<{ lang: string; station: string }> };
 export async function generateMetadata({ params }: P) {
-  const { lang, t, station } = await pageStation(params);
-  return meta(`/${lang}/previsao/${station.slug}`, `${t.nav.forecast}, ${station.name}`, t.description);
+  return stationMeta("previsao", await pageStation(params));
 }
 export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);

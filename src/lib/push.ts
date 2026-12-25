@@ -5,10 +5,10 @@ import { evaluate, type Alert, type Kind } from "./alerts";
 import { getSeries } from "./data";
 import { query } from "./db";
 import { toDay } from "./series";
+import { SITE } from "./site";
 import { STATIONS, type Station } from "./stations";
 
 export type Sub = { endpoint: string; p256dh: string; auth: string };
-const SITE = "https://banzeiro-am.vercel.app";
 
 /** Só os serviços de notificação dos navegadores: o servidor nunca chama um endereço qualquer. */
 const HOSTS = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;

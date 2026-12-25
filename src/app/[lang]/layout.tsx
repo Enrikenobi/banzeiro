@@ -8,24 +8,22 @@ import { SKY_JS } from "@/components/sky";
 import { Refresher } from "@/components/Refresher";
 import { dicts, isLang, LOCALE } from "@/i18n";
 import { pageLang } from "@/lib/page";
+import { SITE } from "@/lib/site";
 
 type P = { params: Promise<{ lang: string }> };
 
 export const viewport: Viewport = { themeColor: "#CBE2DC", width: "device-width", initialScale: 1, viewportFit: "cover" };
-// Endereço oficial.
-const host = process.env.VERCEL && "banzeiro-am.vercel.app";
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params;
   const t = dicts[isLang(lang) ? lang : "pt"];
   return {
-    metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
-    title: { default: `${t.title}: ${t.tagline}`, template: `%s, ${t.title}` },
+    metadataBase: new URL(SITE),
+    title: { default: t.seo.home.title, template: `%s | ${t.title}` },
     description: t.description,
     manifest: "/manifest.webmanifest",
     icons: { apple: "/icons/apple.png" },
     appleWebApp: { capable: true, title: "Banzeiro", statusBarStyle: "default" },
-    openGraph: { title: `${t.title}: ${t.tagline}`, description: t.description, siteName: t.title, type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image" },
   };
 }
