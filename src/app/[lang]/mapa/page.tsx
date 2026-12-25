@@ -17,12 +17,12 @@ export default async function Page({ params }: P) {
   const all = await getAll();
   const end = lastOfAll(all);
   return (
-    <>
+    <div className="page-map">
     <PageHead title={t.map.title} text={t.map.text} />
     <div className="wrap wrap-wide">
       <MapView tall lang={lang} end={end} stations={all.map((x) => mapStation(x.station, x.series, end))} />
       <StationTable lang={lang} t={t} f={f} rows={all.map((x) => ({ station: x.station, now: today(x.series) }))} />
     </div>
-    </>
+    </div>
   );
 }

@@ -4,6 +4,7 @@ export const pt = {
   tagline: "O nível dos rios Negro e Solimões",
   description: "Acompanhe a cota dos rios Negro e Solimões: nível de hoje, histórico, comparação entre anos, estatísticas, previsão e mapa.",
   nav: { home: "Hoje", history: "Histórico", compare: "Comparar", stats: "Estatísticas", forecast: "Previsão", map: "Mapa", about: "Dados e método", menu: "Menu", language: "Idioma", skip: "Ir para o conteúdo" },
+  app: { more: "Mais", install: "Instalar o app", installText: "Fica na tela inicial e abre até sem internet.", installIos: "Toque em Compartilhar e depois em “Adicionar à Tela de Início”.", share: "Compartilhar", copied: "Link copiado", offline: "Sem internet. Estas são as últimas leituras salvas.", close: "Fechar" },
   river: { negro: "Rio Negro", solimoes: "Rio Solimões", amazonas: "Rio Amazonas" },
   station: "Estação",
   state: { low: "Abaixo do normal", normal: "Dentro do normal", high: "Acima do normal", none: "Histórico curto" },

@@ -27,3 +27,7 @@ Os campos `flood`, `severeFlood` e `since` em `src/lib/stations.ts` guardam as r
 Cotas: Agência Nacional de Águas e Saneamento Básico (ANA) e Porto de Manaus. Cotas de inundação: boletins da ANA e do SGB. Contorno dos rios: EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021). Relevo: Terrain Tiles na AWS. Fronteiras: Natural Earth (domínio público).
 
 As imagens em `public/mapa` já vêm prontas. Para refazê-las: `cd scripts/mapa`, baixe `ne_10m_rivers_lake_centerlines.json` (Natural Earth) em `ne/` e rode `python3 get.py && python3 out.py` (precisa de numpy e Pillow). `fix.json` corrige à mão onde passa cada tipo de água perto de Manaus.
+
+O logo usa contornos da fonte Rye (licença OFL), guardados em `src/components/letters.ts` e gerados por `scripts/logo.py`.
+
+O site pode ser instalado como app: `public/manifest.webmanifest` traz nome e ícones, e `public/sw.js` guarda as páginas principais para abrir sem internet. Ao mudar o `sw.js`, suba o número dos nomes de cache.

@@ -5,6 +5,7 @@ export const es: Dict = {
   tagline: "El nivel de los ríos Negro y Solimões",
   description: "Siga los ríos Negro y Solimões en la Amazonia: nivel de hoy, historial, comparación entre años, estadísticas, pronóstico y mapa.",
   nav: { home: "Hoy", history: "Historial", compare: "Comparar", stats: "Estadísticas", forecast: "Pronóstico", map: "Mapa", about: "Datos y método", menu: "Menú", language: "Idioma", skip: "Ir al contenido" },
+  app: { more: "Más", install: "Instalar la app", installText: "Queda en la pantalla de inicio y abre incluso sin internet.", installIos: "Toca Compartir y luego “Añadir a pantalla de inicio”.", share: "Compartir", copied: "Enlace copiado", offline: "Sin internet. Estas son las últimas lecturas guardadas.", close: "Cerrar" },
   river: { negro: "Río Negro", solimoes: "Río Solimões", amazonas: "Río Amazonas" },
   station: "Estación",
   state: { low: "Por debajo de lo normal", normal: "Dentro de lo normal", high: "Por encima de lo normal", none: "Historial corto" },

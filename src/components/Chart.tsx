@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Dict } from "@/i18n";
+import { useDraw } from "./Motion";
 
 export type Line = { id: string; label: string; color: string; pts: [number, number | null][]; dash?: boolean; thin?: boolean;
   /** Preenche a área abaixo da linha. */ area?: boolean;
@@ -39,6 +40,7 @@ export function useWidth<T extends HTMLElement>(initial = 720) {
 
 export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, fyTick, height = 340, unit, zero, dotLast = [], onZoom, mark, noTable }: Props) {
   const [box, W] = useWidth<HTMLDivElement>();
+  const phase = useDraw(box);
   const [hover, setHover] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const tableId = useId();
@@ -154,7 +156,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
           ))}
         </ul>
       )}
-      <div ref={box} className="chart-box">
+      <div ref={box} className="chart-box" data-phase={phase}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={title} tabIndex={0}
           className={onZoom ? "can-zoom" : undefined}
           onPointerMove={move} onPointerDown={down} onPointerUp={up} onPointerCancel={() => setDrag(null)} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)} onKeyDown={key} onBlur={() => setHover(null)}>
@@ -168,6 +170,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
           {ticksX.map((k, i) => i % every === 0 && (
             <text key={k.x} x={X(k.x)} y={H - 8} textAnchor={X(k.x) > W - R - 24 ? "end" : X(k.x) < L + 16 ? "start" : "middle"} className="tick">{k.label}</text>
           ))}
+          <g className="plot">
           {bands.map((b) => <path key={b.id} d={bandPath(b.pts)} fill={b.color} opacity={b.strong ? 0.3 : 0.17} />)}
           {refs.filter((r) => r.y > dom.lo && r.y < dom.hi).slice(0, 1).map((r) => <rect key="zone" x={L} width={W - L - R} y={T} height={Math.max(0, Y(r.y) - T)} className="flood-zone" />)}
           {lines.filter((l) => l.area).map((l) => {
@@ -177,6 +180,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
           })}
           {mark && <g><line x1={X(mark.x)} x2={X(mark.x)} y1={T - 6} y2={H - B} className="mark-line" /><text x={X(mark.x)} y={T - 11} textAnchor="middle" className="ref-label">{mark.label}</text></g>}
           {lines.map((l) => <path key={l.id} d={linePath(l.pts)} fill="none" stroke={l.color} strokeWidth={l.quiet ? 1.2 : l.thin ? 1.5 : 2.5} opacity={l.quiet ? 0.45 : 1} strokeDasharray={l.dash ? "6 4" : undefined} strokeLinejoin="round" strokeLinecap="round" />)}
+          </g>
           {refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => {
             const text = `${r.label} ${fy(r.y)}`, side = refSide(r.y, text.length);
             return <g key={r.label}><line x1={L} x2={W - R} y1={Y(r.y)} y2={Y(r.y)} className="ref" /><text x={side === "end" ? W - R - 4 : L + 4} y={Y(r.y) - 6} textAnchor={side} className="ref-label">{text}</text></g>;
@@ -185,7 +189,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
           {drag && <rect x={X(Math.min(...drag))} width={Math.abs(X(drag[1]) - X(drag[0]))} y={T} height={H - T - B} className="zoom-box" />}
           {lines.filter((l) => dotLast.includes(l.id)).map((l) => {
             const p = [...l.pts].reverse().find((q) => q[1] !== null);
-            return p && <circle key={l.id} cx={X(p[0])} cy={Y(p[1]!)} r={5} fill={l.color} className="ring" />;
+            return p && <circle key={l.id} data-last="" cx={X(p[0])} cy={Y(p[1]!)} r={5} fill={l.color} className="ring" />;
           })}
           {hx !== null && (
             <g>

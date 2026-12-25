@@ -6,6 +6,7 @@ import { normals } from "@/lib/analysis";
 import { calendarIndex, dayOf, lastDay, yearOf, type Series } from "@/lib/series";
 import { useWidth } from "./Chart";
 import { Loading } from "./Loading";
+import { useDraw } from "./Motion";
 import { useSeries } from "./useSeries";
 
 const DIFF = [[122, 24, 12], [194, 51, 29], [229, 142, 116], [236, 236, 230], [132, 170, 208], [31, 95, 168], [12, 45, 92]];
@@ -29,6 +30,7 @@ function Heat({ lang, s }: { lang: Lang; s: Series }) {
   const t = dicts[lang], h = t.heat;
   const f = useMemo(() => formatter(lang), [lang]);
   const [box, W] = useWidth<HTMLDivElement>();
+  const phase = useDraw(box);
   const cv = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"diff" | "level">("diff");
   const [pos, setPos] = useState<[row: number, col: number] | null>(null);
@@ -93,7 +95,7 @@ function Heat({ lang, s }: { lang: Lang; s: Series }) {
         </div>
       </div>
       <p className="lead">{mode === "diff" ? h.diffText : h.levelText}</p>
-      <div ref={box} className="heat-box" style={{ height: H + T + 6 }}>
+      <div ref={box} className="heat-box" data-phase={phase} style={{ height: H + T + 6 }}>
         {months.map((m) => <span key={m} className="heat-m" style={{ left: L + ((dayOf(2001, m, 1) - dayOf(2001, 0, 1)) / 365) * PW }}>{f.month(m)}</span>)}
         {years.map((y) => <span key={y} className="heat-y" style={{ top: T + (y - y0 + 0.5) * rh }}>{y}</span>)}
         <div className="heat-plot" style={{ left: L, top: T, height: H }} tabIndex={0} role="img" aria-label={fill(h.title, { n: rows })}

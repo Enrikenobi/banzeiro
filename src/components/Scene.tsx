@@ -65,25 +65,49 @@ export function Forest() {
   return (
     <svg className="forest" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden>
       <defs><linearGradient id="under" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1C5746" /><stop offset=".3" stopColor="#164737" /><stop offset="1" stopColor="#0A2A20" /></linearGradient></defs>
-      <path d={FAR.fill + FAR.base} fill="#8DB9A4" />
-      <path d={MID.fill + MID.base} fill="#4C8A70" /><path d={MID.light} fill="#5D9A7E" />
-      {TREES.map((t, i) => <g key={i}><path d={t.trunk} fill="#B9B493" /><path d={t.crown} fill="#2B6B53" /><path d={t.light} fill="#3E8264" /></g>)}
+      <path className="f-far" d={FAR.fill + FAR.base} fill="#8DB9A4" />
+      <g className="f-mid"><path d={MID.fill + MID.base} fill="#4C8A70" /><path d={MID.light} fill="#5D9A7E" /></g>
+      {TREES.map((t, i) => <g key={i}><path d={t.trunk} fill="#B9B493" /><g className="sway"><path d={t.crown} fill="#2B6B53" /><path d={t.light} fill="#3E8264" /></g></g>)}
       <path d={FRONT.base} fill="#1C5746" /><rect y="158" width={W} height={H - 158} fill="url(#under)" />
       <path d={FRONT.light} fill="#276650" />
       <path d={TRUNKS.thin} stroke="#5E8068" strokeWidth="2.5" fill="none" opacity=".5" /><path d={TRUNKS.wide} stroke="#A9A98A" strokeWidth="6" fill="none" opacity=".42" />
-      {PALMS.map((p, i) => <g key={i}><path d={p.stem} stroke="#A9A98A" strokeWidth="4" fill="none" opacity=".8" /><path d={p.leaves} fill="#3F8F5F" /></g>)}
+      {PALMS.map((p, i) => <g key={i}><path d={p.stem} stroke="#A9A98A" strokeWidth="4" fill="none" opacity=".8" /><path className="palm" d={p.leaves} fill="#3F8F5F" /></g>)}
     </svg>
   );
 }
 
-export function Sun() {
+export const Sun = () => <svg className="sun" viewBox="0 0 124 124" aria-hidden><circle className="sun-halo" cx="62" cy="62" r="60" fill="#F5B82E" opacity=".25" /><circle cx="62" cy="62" r="46" fill="#F5B82E" /></svg>;
+
+export function Moon() {
+  const r = rng(19);
+  const stars = Array.from({ length: 46 }, () => [n(r() * 1000), n(r() ** 1.3 * 300), n(0.8 + r() * 1.7), n(r() * 4)]);
   return (
-    <svg className="sun" viewBox="0 0 400 200" aria-hidden>
-      <circle cx="120" cy="120" r="62" fill="#F5B82E" opacity=".85" />
-      <path d="M250 60q9-10 16 0q8-10 17 0M292 86q7-8 12 0q6-8 13 0M228 96q6-7 11 0q6-7 12 0" fill="none" stroke="#0E3529" strokeWidth="2.6" strokeLinecap="round" />
+    <svg className="night" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMin slice" aria-hidden>
+      {stars.map(([x, y, s, d], i) => <circle key={i} className={i % 3 === 0 ? "star" : undefined} style={i % 3 === 0 ? { animationDelay: `-${d}s` } : undefined} cx={x} cy={y} r={s} fill="#FFF6DC" opacity=".85" />)}
     </svg>
   );
 }
+
+/** Garças atravessando o céu; cada asa bate no seu ritmo. */
+export const Birds = () => (
+  <div className="birds" aria-hidden>
+    {[[0, 0, 1], [34, 20, 0.8], [62, 4, 0.7]].map(([x, y, s], i) => (
+      <svg key={i} viewBox="0 0 34 14" style={{ left: x, top: y, width: 32 * s, animationDelay: `-${i * 0.23}s` }}><path d="M1 8q9-10 16 0q8-10 16 0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+    ))}
+  </div>
+);
+
+/** Boto-cor-de-rosa que salta de vez em quando. */
+export const Boto = () => (
+  <div className="boto" aria-hidden>
+    <svg viewBox="0 0 120 60">
+      <path d="M6 40C16 22 40 10 66 14C78 16 86 20 92 26L117 31Q119 34 115 35L92 36C80 46 52 46 34 42C26 41 20 44 12 52Q10 46 13 42Q6 44 0 40Q3 38 6 40Z" fill="#E79A9B" />
+      <path d="M52 14Q58 6 66 6Q65 11 70 15Z" fill="#D27F83" /><path d="M66 40Q62 52 52 55Q55 46 56 41Z" fill="#D27F83" />
+      <path d="M36 42C54 45 80 45 92 36L115 35Q100 32 88 33C74 40 54 41 36 42Z" fill="#F6C9C4" /><circle cx="86" cy="27" r="2.2" fill="#3A1D13" />
+    </svg>
+    <i /><i /><i />
+  </div>
+);
 
 /** Barco de recreio: dois conveses, redes armadas e faixa pintada no casco. */
 export function Boat() {
@@ -91,14 +115,14 @@ export function Boat() {
   return (
     <svg className="boat" viewBox="0 0 230 112" aria-hidden>
       <path d="M36 16H190q8 0 10 7H30q1-7 6-7Z" fill="#174A86" /><path d="M31 23H199v4H31Z" fill="#fff" />
-      <path d="M38 27H192V52H38Z" fill="#163F34" /><path d="M30 78H204V54H30Z" fill="#163F34" />
+      <path className="deck" d="M38 27H192V52H38ZM30 78H204V54H30Z" fill="#163F34" />
       <path d="M26 50H204v6H26Z" fill="#fff" /><path d="M26 56H204v2H26Z" fill="#D8371F" />
       {posts.map((x) => <path key={x} d={`M${x} 27V50M${x} 56V80`} stroke="#fff" strokeWidth="3" />)}
       <path d="M48 32q11 13 22 0ZM74 32q11 13 22 0Z" fill="#F5B82E" /><path d="M100 32q11 13 22 0ZM48 61q11 13 22 0Z" fill="#D8371F" /><path d="M126 32q11 13 22 0ZM100 61q11 13 22 0Z" fill="#6FA8DC" /><path d="M74 61q11 13 22 0ZM126 61q11 13 22 0Z" fill="#F5B82E" />
       <path d="M152 27H188l6 23H152Z" fill="#fff" /><path d="M172 32h14l3 10H172Z" fill="#6FA8DC" /><path d="M157 32h10v10h-10Z" fill="#6FA8DC" />
       <path d="M38 45H150M30 74H178" stroke="#fff" strokeWidth="2" />
       <path d="M10 78H214q8-1 14-9q-4 26-24 43H26Q12 100 10 78Z" fill="#fff" /><path d="M13 88H217l-4 8H16Z" fill="#174A86" /><path d="M17 98H211l-4 5H20Z" fill="#D8371F" />
-      <path d="M112 16V3" stroke="#0E3529" strokeWidth="2.5" /><path d="M113 3h17l-5 4 5 4h-17Z" fill="#0E8A66" />
+      <path d="M112 16V3" stroke="#0E3529" strokeWidth="2.5" /><path className="flag" d="M113 3h17l-5 4 5 4h-17Z" fill="#0E8A66" />
     </svg>
   );
 }
@@ -109,7 +133,7 @@ export function House() {
     <svg className="house" viewBox="0 0 170 104" aria-hidden>
       <path d="M22 40 48 12h76l26 28Z" fill="#B7BDB4" /><path d="M22 40 48 12h8L34 40ZM62 12h8l-6 28h-9ZM88 12h8l5 28h-9ZM112 12h8l18 28h-9Z" fill="#97A097" />
       <path d="M32 40H140V86H32Z" fill="#2F8C8C" /><path d="M32 48H140M32 56H140M32 64H140M32 72H140M32 80H140" stroke="#26787A" strokeWidth="1.5" />
-      <path d="M44 52h18v18H44Z" fill="#F9FCF9" /><path d="M47 55h12v12H47Z" fill="#163F34" /><path d="M76 50h19v36H76Z" fill="#F5B82E" /><path d="M108 52h20v18h-20Z" fill="#F9FCF9" /><path d="M111 55h14v12h-14Z" fill="#163F34" />
+      <path d="M44 52h18v18H44Z" fill="#F9FCF9" /><path className="lamp" d="M47 55h12v12H47Z" fill="#163F34" /><path d="M76 50h19v36H76Z" fill="#F5B82E" /><path d="M108 52h20v18h-20Z" fill="#F9FCF9" /><path className="lamp" d="M111 55h14v12h-14Z" fill="#163F34" />
       <path d="M10 86H160v6H10Z" fill="#8A5A2B" /><path d="M12 70v16M158 70v16M12 72h20M140 72h18" stroke="#8A5A2B" strokeWidth="3" />
       <path d="M4 98a7 7 0 0 1 7-7h148a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z" fill="#5A3518" />
     </svg>

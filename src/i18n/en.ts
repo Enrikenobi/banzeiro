@@ -5,6 +5,7 @@ export const en: Dict = {
   tagline: "Water levels of the Negro and Solimões rivers",
   description: "Follow the Negro and Solimões rivers in the Amazon: today's level, full history, year comparisons, statistics, forecast and map.",
   nav: { home: "Today", history: "History", compare: "Compare", stats: "Statistics", forecast: "Forecast", map: "Map", about: "Data and method", menu: "Menu", language: "Language", skip: "Skip to content" },
+  app: { more: "More", install: "Install the app", installText: "It sits on your home screen and opens even offline.", installIos: "Tap Share, then “Add to Home Screen”.", share: "Share", copied: "Link copied", offline: "You're offline. These are the last saved readings.", close: "Close" },
   river: { negro: "Negro River", solimoes: "Solimões River", amazonas: "Amazon River" },
   station: "Station",
   state: { low: "Below normal", normal: "Within normal", high: "Above normal", none: "Short record" },

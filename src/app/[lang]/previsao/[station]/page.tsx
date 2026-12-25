@@ -31,7 +31,7 @@ export default async function Page({ params }: P) {
     {head}
     <div className="wrap">
       {old && <p className="note" role="note">{fill(t.stale, { date: f.long(lastDay(s)) })}</p>}
-      <dl className="facts facts-big">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd className="delta">{fill(c.versus, { v: f.signed(p(h).cm - fc.cm) })}</dd><dd className="sub">{fill(c.range, { lo: f.m(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
+      <dl className="facts facts-big facts-3">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd className="delta"><span className="wide">{fill(c.versus, { v: f.signed(p(h).cm - fc.cm) })}</span><span className="brief">{f.signed(p(h).cm - fc.cm)}</span></dd><dd className="sub">{fill(c.range, { lo: f.m(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
       <ForecastChart lang={lang} day={fc.day} past={past} points={fc.points} flood={station.flood} />
       {ol && (
         <section><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>

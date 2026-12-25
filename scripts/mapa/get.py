@@ -4,7 +4,7 @@ def y(a,z):return int((1-math.asinh(math.tan(math.radians(a)))/math.pi)/2*2**z)
 J="https://storage.googleapis.com/global-surface-water/tiles2021/occurrence/%d/%d/%d.png"
 T="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/%d/%d/%d.png"
 jobs=[]
-for n,u,z,w,s,e,no in (("w",J,9,-74,-9.5,-51,5.5),("h",T,8,-74,-9.5,-51,5.5),("w",J,11,-61.2,-3.75,-59.3,-2.75),("h",T,10,-61.2,-3.75,-59.3,-2.75)):
+for n,u,z,w,s,e,no in (("w",J,9,-74,-18.5,-51,10.8),("h",T,8,-74,-18.5,-51,10.8),("w",J,11,-61.2,-3.75,-59.3,-2.75),("h",T,10,-61.2,-3.75,-59.3,-2.75)):
   m=4 if z in(9,) else 2
   a0,a1,b0,b1=x(w,z),x(e,z),y(no,z),y(s,z)
   a0-=a0%m;b0-=b0%m;a1+=m-1-a1%m;b1+=m-1-b1%m

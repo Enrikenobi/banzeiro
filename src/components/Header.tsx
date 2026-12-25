@@ -1,41 +1,114 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dicts, LANGS, LOCALE, type Lang } from "@/i18n";
+import { InstallRow, ShareRow } from "./AppActions";
 import { Lettering } from "./Lettering";
+
+type Key = "" | "historico" | "comparar" | "estatisticas" | "previsao" | "mapa" | "sobre";
+const ORDER: Key[] = ["", "historico", "previsao", "mapa", "comparar", "estatisticas", "sobre"];
+const TABS: Key[] = ["", "historico", "previsao", "mapa"];
+const ICON: Record<Key | "more", string> = {
+  "": "M3 9q3-3 6 0t6 0 6 0M3 14.5q3-3 6 0t6 0 6 0M3 20q3-3 6 0t6 0 6 0M12 5V2.5",
+  historico: "M3 4v16h18M6.5 15l4-6 4 3.5L20 6",
+  previsao: "M3 17q5 1 8-5M11 12q3-5 5.5-5.5M14 15.5l4.5-1M19 8l1.5-3-3.3.2M3 21h18",
+  mapa: "M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20",
+  comparar: "M5 20v-9M10 20V5M15 20v-6M20 20V8",
+  estatisticas: "M12 3a9 9 0 1 0 9 9h-9zM16 2.8A9 9 0 0 1 21.2 8H16z",
+  sobre: "M12 11v6M12 7.5v.1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+  more: "M4 7h16M4 12h16M4 17h10",
+};
+const Icon = ({ k }: { k: Key | "more" }) => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden><path d={ICON[k]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const setLang = (l: Lang) => { document.cookie = `lang=${l};path=/;max-age=31536000;samesite=lax`; };
+
+/** Mostra na própria aba que a tela está chegando. */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return <i className={`tab-load ${pending ? "on" : ""}`} aria-hidden />;
+}
 
 export function Header({ lang }: { lang: Lang }) {
   const t = dicts[lang];
   const path = usePathname();
+  const sheet = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]);
   const rest = path.replace(/^\/[a-z]{2}(?=\/|$)/, "");
   const parts = rest.split("/");
-  const st = ["historico", "comparar", "estatisticas", "previsao"].includes(parts[1]) && parts[2] ? parts[2] : "manaus";
-  const items = [
-    ["", t.nav.home, `/${lang}`], ["historico", t.nav.history, `/${lang}/historico/${st}`], ["comparar", t.nav.compare, `/${lang}/comparar/${st}`],
-    ["estatisticas", t.nav.stats, `/${lang}/estatisticas/${st}`], ["previsao", t.nav.forecast, `/${lang}/previsao/${st}`],
-    ["mapa", t.nav.map, `/${lang}/mapa`], ["sobre", t.nav.about, `/${lang}/sobre`],
-  ] as const;
+  const here = (parts[1] ?? "") as Key;
   const home = !parts[1];
+  const st = ["historico", "comparar", "estatisticas", "previsao"].includes(parts[1]) && parts[2] ? parts[2] : "manaus";
+  const label: Record<Key, string> = { "": t.nav.home, historico: t.nav.history, comparar: t.nav.compare, estatisticas: t.nav.stats, previsao: t.nav.forecast, mapa: t.nav.map, sobre: t.nav.about };
+  const href = (k: Key) => (k === "" ? `/${lang}` : k === "mapa" || k === "sobre" ? `/${lang}/${k}` : `/${lang}/${k}/${st}`);
+
+  useEffect(() => { sheet.current?.close(); }, [path]);
+  // A tela nova entra pelo lado para onde a aba fica.
+  const aim = (k: Key) => { document.documentElement.dataset.dir = ORDER.indexOf(k) < ORDER.indexOf(here) ? "back" : "next"; };
+  const show = () => { sheet.current?.showModal(); setOpen(true); };
+
+  // Arrastar o menu para baixo fecha.
+  const drag = useRef<{ y: number; d: number } | null>(null);
+  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, d: 0 }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const onMove = (e: React.PointerEvent) => {
+    if (!drag.current || !sheet.current) return;
+    drag.current.d = Math.max(0, e.clientY - drag.current.y);
+    sheet.current.style.translate = `0 ${drag.current.d}px`;
+  };
+  const onUp = () => {
+    if (!drag.current || !sheet.current) return;
+    if (drag.current.d > 90) sheet.current.close();
+    sheet.current.style.translate = "";
+    drag.current = null;
+  };
+
+  const langs = (
+    <div className="langs" role="group" aria-label={t.nav.language}>
+      {LANGS.map((l) => (
+        <Link key={l} href={`/${l}${rest}`} hrefLang={LOCALE[l]} lang={LOCALE[l]} title={dicts[l].langName} aria-label={dicts[l].langName} aria-current={l === lang ? "true" : undefined}
+          onClick={() => setLang(l)}>{l === "zh" ? "中文" : l.toUpperCase()}</Link>
+      ))}
+    </div>
+  );
   return (
-    <header className={`top ${home ? "top-home" : ""}`} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
-      <a className="skip" href="#main">{t.nav.skip}</a>
-      {!home && <Link href={`/${lang}`} className="brand" aria-label={`Banzeiro, ${t.nav.home}`}><Lettering id="lh" /></Link>}
-      <button type="button" className="burger" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d={open ? "M5 5l14 14M19 5L5 19" : "M3 7q4.5-3 9 0t9 0M3 13q4.5-3 9 0t9 0M3 19q4.5-3 9 0t9 0"} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-        {t.nav.menu}
-      </button>
-      <nav id="nav" className={open ? "open" : ""} aria-label={t.nav.menu}>
-        {items.map(([k, label, href]) => <Link key={k} href={href} aria-current={(parts[1] ?? "") === k ? "page" : undefined}>{label}</Link>)}
-      </nav>
-      <div className="langs" role="group" aria-label={t.nav.language}>
-        {LANGS.map((l) => (
-          <Link key={l} href={`/${l}${rest}`} hrefLang={LOCALE[l]} lang={LOCALE[l]} title={dicts[l].langName} aria-label={dicts[l].langName} aria-current={l === lang ? "true" : undefined}
-            onClick={() => { document.cookie = `lang=${l};path=/;max-age=31536000;samesite=lax`; }}>{l === "zh" ? "中文" : l.toUpperCase()}</Link>
+    <>
+      <header className={`top ${home ? "top-home" : ""}`}>
+        <a className="skip" href="#main">{t.nav.skip}</a>
+        {!home && <Link href={`/${lang}`} className="brand" aria-label={`Banzeiro, ${t.nav.home}`} onClick={() => aim("")}><Lettering id="lh" mini /></Link>}
+        <nav className="top-nav" aria-label={t.nav.menu}>
+          {(["", "historico", "comparar", "estatisticas", "previsao", "mapa", "sobre"] as Key[]).map((k) => <Link key={k} href={href(k)} aria-current={here === k ? "page" : undefined}>{label[k]}</Link>)}
+        </nav>
+        {langs}
+        <button type="button" className="lang-btn" onClick={show} aria-label={`${t.nav.language}: ${t.langName}`}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+          {lang === "zh" ? "中文" : lang.toUpperCase()}
+        </button>
+      </header>
+
+      <nav className="tabs" aria-label={t.nav.menu}>
+        {TABS.map((k) => (
+          <Link key={k} href={href(k)} aria-current={here === k ? "page" : undefined}
+            onClick={(e) => { if (here === k && !(k !== "" && href(k) !== path)) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); } else aim(k); }}>
+            <span className="tab-pill"><Icon k={k} /></span>{label[k]}<Pending />
+          </Link>
         ))}
-      </div>
-    </header>
+        <button type="button" onClick={show} aria-haspopup="dialog" aria-expanded={open} data-on={!TABS.includes(here) || undefined}><span className="tab-pill"><Icon k="more" /></span>{t.app.more}</button>
+      </nav>
+
+      <dialog ref={sheet} className="sheet" aria-label={t.app.more} onClose={() => setOpen(false)} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
+        <div className="sheet-in">
+          <div className="grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i /></div>
+          <ul className="rows">
+            {(["comparar", "estatisticas", "sobre"] as Key[]).map((k) => <li key={k}><Link href={href(k)} aria-current={here === k ? "page" : undefined} onClick={() => { aim(k); if (here === k) sheet.current?.close(); }}><Icon k={k} />{label[k]}</Link></li>)}
+            <li><ShareRow t={t} /></li>
+            <InstallRow t={t} />
+          </ul>
+          <p className="sheet-t">{t.nav.language}</p>
+          <div className="lang-grid">
+            {LANGS.map((l) => <Link key={l} href={`/${l}${rest}`} lang={LOCALE[l]} hrefLang={LOCALE[l]} aria-current={l === lang ? "true" : undefined} onClick={() => setLang(l)}>{dicts[l].langName}</Link>)}
+          </div>
+          <button type="button" className="sheet-x" onClick={() => sheet.current?.close()}>{t.app.close}</button>
+        </div>
+      </dialog>
+    </>
   );
 }

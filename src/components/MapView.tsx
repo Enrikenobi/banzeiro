@@ -61,13 +61,19 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
     (async () => {
       const [{ default: L }, geo] = await Promise.all([import("leaflet"), fetch("/amazonia.geojson").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
       if (dead || !el.current || map.current) return;
-      const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false, minZoom: 5, maxZoom: 12, zoomSnap: 0.25, maxBounds: [[-10.5, -75], [5.5, -50.7]], maxBoundsViscosity: 1 });
+      // Tela em pé mostra mais ao norte e ao sul: só ela baixa essas duas faixas.
+      const tallBox = el.current.clientHeight > 380;
+      const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false, dragging: !!tall || !matchMedia("(pointer: coarse)").matches, minZoom: 5, maxZoom: 12, zoomSnap: 0.25, maxBounds: tallBox ? [[-19.2, -75], [11, -50.7]] : [[-10.8, -75], [5.5, -50.7]], maxBoundsViscosity: 1 });
       map.current = m;
       L.control.zoom({ position: "topright", zoomInTitle: t.map.zoomIn, zoomOutTitle: t.map.zoomOut }).addTo(m);
       L.control.scale({ imperial: false, position: "bottomleft" }).addTo(m);
       m.attributionControl.setPrefix(false).addAttribution("EC JRC/Google, Terrain Tiles, Natural Earth");
       // De longe, uma imagem só; de perto, blocos de satélite; em volta de Manaus, o detalhe máximo.
       L.imageOverlay("/mapa/geral.webp", [[-11.178401873711781, -75.9375], [5.615985819155334, -50.625]], { pane: "tilePane", zIndex: 1 }).addTo(m);
+      if (tallBox) {
+        L.imageOverlay("/mapa/norte.webp", [[5.615985819155334, -75.9375], [11.178401873711781, -50.625]], { pane: "tilePane", zIndex: 1 }).addTo(m);
+        L.imageOverlay("/mapa/sul.webp", [[-19.31114335506464, -75.9375], [-11.178401873711781, -50.625]], { pane: "tilePane", zIndex: 1 }).addTo(m);
+      }
       const near = { bounds: [[-5.9, -71], [1.3, -54.1]] as [[number, number], [number, number]], minZoom: 7, maxZoom: 12, minNativeZoom: 8, maxNativeZoom: 9, zIndex: 2 };
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", near).addTo(m);
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", { bounds: [[-3.864, -61.523], [-2.4602, -59.063]], minZoom: 10, maxZoom: 12, maxNativeZoom: 11, zIndex: 3 }).addTo(m);
@@ -92,7 +98,7 @@ export function MapView({ lang, stations, end, tall }: { lang: Lang; stations: M
     })();
     const all = markers.current;
     return () => { dead = true; map.current?.remove(); map.current = null; all.clear(); setReady(false); };
-  }, [stations, t]);
+  }, [stations, t, tall]);
 
   // Leitura com mais de 10 dias: o marcador fica apagado e a lista mostra a data.
   const old = (s: MapStation) => i === null && !!s.now && end - s.now.day > 10;

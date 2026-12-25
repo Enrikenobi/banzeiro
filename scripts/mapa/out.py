@@ -21,6 +21,11 @@ L7,c7,o7=shrink(L8,2),shrink(c8,2),shrink(thick(o8,3),2)
 ov=comp(L7,c7,np.maximum(o7,thick(o7,3)*.55)); ov.save(f"{O}/geral.webp",quality=72,method=6); print("geral",ov.size,os.path.getsize(f"{O}/geral.webp"))
 def lat(yy,z):return math.degrees(math.atan(math.sinh(math.pi*(1-2*yy/2**z))))
 print("bounds",lat(Y1+1,9),X0/512*360-180,lat(Y0,9),(X1+1)/512*360-180)
+# faixas ao norte e ao sul, para telas em pé
+for nome,a,b in (("norte",Y0-8,Y0-1),("sul",Y1+1,Y1+12)):
+  l,k,w=render(9,8,X0,a,X1-X0+1,b-a+1)
+  for _ in range(2): w=thick(w,3); l,k,w=shrink(l,2),shrink(k,2),shrink(w,2)
+  comp(l,k,np.maximum(w,thick(w,3)*.55)).save(f"{O}/{nome}.webp",quality=66,method=6); print(nome,lat(b+1,9),lat(a,9),os.path.getsize(f"{O}/{nome}.webp"))
 x0,x1,y0,y1=x(-61.2,11),x(-59.3,11),y(-2.75,11),y(-3.75,11); x0-=x0%2;x1+=1-x1%2;y0-=y0%2;y1+=1-y1%2
 L,c,o=render(11,10,x0,y0,x1-x0+1,y1-y0+1,16)
 D=comp(L,c,o);tiles(D,11,x0,y0);D.resize((D.width//2,D.height//2),Image.LANCZOS)

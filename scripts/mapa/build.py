@@ -5,9 +5,9 @@ def x(l,z):return int((l+180)/360*2**z)
 def y(a,z):return int((1-math.asinh(math.tan(math.radians(a)))/math.pi)/2*2**z)
 def fx(l,z):return (l+180)/360*2**z
 def fy(a,z):return (1-np.arcsinh(np.tan(np.radians(a)))/math.pi)/2*2**z
-W={"Ucayali","Marañón","Caquetá","Japurá","Branco","Purús","Amazonas","Juruá","Madeira","Putumayo","Napo","Javari","Meta","Orinoco","Jiparaná"}
+W={"Ucayali","Marañón","Caquetá","Japurá","Branco","Purús","Amazonas","Juruá","Madeira","Putumayo","Napo","Javari","Meta","Orinoco","Jiparaná","Guaporé","Mamoré","Beni","Madre de Dios"}
 K={"Negro","Guainía","Uaupés","Unini","Jutaí","Coari","Casiquiare"}
-C={"Xingu","Tapajós","Trombetas","Jari","Jamanxim","Iriri","Nhamundá","Maicuru","Aripuanã","Essequibo","Courantyne","Corantijn","Kabalebo","Litani","Maroni","Suriname","Amapari","Ventuari","Caroní"}
+C={"Xingu","Tapajós","Trombetas","Jari","Jamanxim","Iriri","Nhamundá","Maicuru","Aripuanã","Essequibo","Courantyne","Corantijn","Kabalebo","Litani","Maroni","Suriname","Amapari","Ventuari","Caroní","Araguaia","Tocantins","Teles Pires","Juruena","Culuene","Rio das Mortes"}
 pts=[[],[],[]]
 def add(k,l):
   for a,b in zip(l,l[1:]):
@@ -21,7 +21,7 @@ for f in json.load(open('ne/ne_10m_rivers_lake_centerlines.json'))['features']:
   for l in ([g['coordinates']] if g['type']=='LineString' else g['coordinates']):
     for a,b in zip(l,l[1:]):
       if near(a) or near(b): continue
-      if -75<a[0]<-50 and -10<a[1]<6: add(k,[a,b])
+      if -75<a[0]<-50 and -21<a[1]<13: add(k,[a,b])
 for l in json.load(open('fix.json'))['negro']: add(0,l)
 for l in json.load(open('fix.json'))['branca']: add(1,l)
 P=[np.array(p) for p in pts]
