@@ -113,17 +113,17 @@ A faixa mais escura do gráfico usa os percentis 25 e 75, que contêm metade dos
 
 ### Exemplo: Manaus, tarde de 25 de dezembro de 2026
 
-Cotas e variações em metros. A última coluna é o que cada estação soma à previsão de 7 dias, ou seja, a soma dos três pesos × <i>z</i> dela.
+Cotas e variações em metros. As leituras são de 25/12, menos as de Coari e São Gabriel, de 22/12. A última coluna é o que cada estação soma à previsão de 7 dias, ou seja, a soma dos três pesos × <i>z</i> dela.
 
-| Estação | Leitura | Cota | Em 7 dias | Em 20 dias | Soma |
-|---|---|---:|---:|---:|---:|
-| Manaus | 25/12 | 18,51 | +1,40 | +2,65 | +0,36 |
-| Manacapuru | 25/12 | 9,88 | +1,32 | +3,16 | +0,19 |
-| Coari | 22/12 | 8,61 | +1,78 | +3,41 | +0,08 |
-| Fonte Boa | 25/12 | 17,82 | +0,88 | +5,27 | +0,15 |
-| Tabatinga | 25/12 | 9,53 | +0,58 | +5,33 | −0,09 |
-| Barcelos | 25/12 | 3,39 | −0,05 | +0,84 | −0,04 |
-| São Gabriel | 22/12 | 6,90 | −0,88 | +0,43 | −0,05 |
+| Estação | Cota | Em 7 dias | Em 20 dias | Soma |
+|---|---:|---:|---:|---:|
+| Manaus | 18,51 | +1,40 | +2,65 | +0,36 |
+| Manacapuru | 9,88 | +1,32 | +3,16 | +0,19 |
+| Coari | 8,61 | +1,78 | +3,41 | +0,08 |
+| Fonte Boa | 17,82 | +0,88 | +5,27 | +0,15 |
+| Tabatinga | 9,53 | +0,58 | +5,33 | −0,09 |
+| Barcelos | 3,39 | −0,05 | +0,84 | −0,04 |
+| São Gabriel | 6,90 | −0,88 | +0,43 | −0,05 |
 
 O esperado nesta época é uma subida de <i>α</i><sub>7</sub> = 0,42 m. Então:
 
@@ -216,15 +216,7 @@ São estimativas estatísticas, sem previsão de chuva. **Não substituem os ale
 
 ## Como funciona
 
-```mermaid
-flowchart LR
-  ANA[ANA<br>série histórica e telemetria] --> R["/api/refresh"]
-  SGB[SGB<br>boletim semanal] --> R
-  PORTO[Porto de Manaus<br>régua diária] --> R
-  R --> DB[(Neon Postgres)]
-  DB --> A[Contas<br>analysis.ts]
-  A --> S[Páginas em 4 idiomas<br>Next.js na Vercel]
-```
+<p align="center"><img src="docs/fluxo.png" width="360" alt="ANA, SGB e Porto de Manaus alimentam a coleta, que grava no banco de dados no Neon. Dali saem as contas e, delas, as páginas em 4 idiomas na Vercel."></p>
 
 | Parte | Onde | O que faz |
 | --- | --- | --- |

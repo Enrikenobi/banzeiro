@@ -1,4 +1,5 @@
-// Desenha as fórmulas do README em docs/formulas. O app do GitHub não mostra LaTeX.
+// Desenha as fórmulas do README em docs/formulas e o diagrama em docs/fluxo.png.
+// O app do GitHub não mostra LaTeX.
 // O fundo claro faz parte da imagem para ela funcionar no tema claro e no escuro.
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -25,5 +26,7 @@ for (const id of Object.keys(formulas)) {
   if (wide > 344) console.warn(`${id}: ${wide}px, não cabe em 344px`);
   await box.screenshot({ path: `${root}docs/formulas/${id}.png`, omitBackground: true });
 }
+await page.goto("file://" + root + "scripts/fluxo.html");
+await page.locator("#fluxo").screenshot({ path: root + "docs/fluxo.png", omitBackground: true });
 await browser.close();
 rmSync(html);
