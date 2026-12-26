@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/analytics": "^2.0.1",
     "fast-xml-parser": "^5.12.2",
     "katex": "^0.19.2",
     "leaflet": "^1.9.4",

@@ -225,6 +225,7 @@ São estimativas estatísticas, sem previsão de chuva. **Não substituem os ale
 | Previsão | `src/lib/forecast.ts`, `outlook.ts` | Regressões com as estações rio acima (30 dias, e pico ou mínima da estação) e teste do erro no histórico. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes e anos parecidos. |
 | Alertas | `src/lib/alerts.ts`, `push.ts` | Depois de cada coleta, compara a cota com a de inundação e com as subidas do histórico, e envia notificações (Web Push) a quem se inscreveu. |
+| Privacidade | `src/app/[lang]/privacidade`, `src/components/Consent.tsx` | Política de privacidade e contagem de visitas (Vercel Web Analytics), carregada só depois que o visitante aceita. |
 | Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
 | Desenhos | `src/components` | Cena, logo, gráficos e mapa, em SVG, CSS, canvas e Leaflet. |
 | Textos | `src/i18n` | Um arquivo por idioma. |

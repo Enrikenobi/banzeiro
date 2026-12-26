@@ -119,6 +119,21 @@ export const es: Dict = {
     privacyT: "Privacidad", privacy: "No pedimos nombre, teléfono ni correo. Guardamos solo la dirección de notificación creada por el navegador, el idioma y las estaciones elegidas. Al desactivar, se borra todo.",
     push: { near: "{s}: faltan {v} para la inundación", flood: "{s}: el río llegó al nivel de inundación", severe: "{s}: el río llegó a la inundación severa", rise: "{s}: el río subió {v} en 7 días", body: "Nivel de {cm} el {date}. La referencia es {ref}.", bodyRise: "Nivel de {cm} el {date}. Una subida así es rara en esta estación.", welcomeT: "Alertas activadas", welcome: "Recibirás avisos de {s}." },
   },
+  privacy: {
+    title: "Política de privacidad", intro: "Qué guarda este sitio, para qué sirve y cómo borrarlo.",
+    ask: "Para saber qué páginas se usan más, el sitio cuenta las visitas, sin cookies y sin identificarte. ¿Puede contar la tuya?",
+    yes: "Aceptar", no: "Rechazar", choice: "Contar mis visitas en este dispositivo:",
+    visitsT: "Conteo de visitas",
+    visits: ["Solo ocurre si aceptas. El sitio funciona igual si lo rechazas.", "Usamos Web Analytics de Vercel. Registra la página visitada, la hora, el sitio del que vienes, el país y la ciudad aproximados, el tipo de dispositivo, el sistema y el navegador. No usa cookies. Las visitas de un mismo día se vinculan con un código temporal, descartado en 24 horas. Solo vemos los totales."],
+    parts: [
+      ["Alertas en el celular", "Si activas las alertas, guardamos la dirección de notificación creada por tu navegador, con sus claves, el idioma, las estaciones elegidas y la fecha en que las activaste. Sirve solo para enviar los avisos, que pasan por el servicio de notificaciones del navegador, como el de Google o el de Apple.", "Al desactivar las alertas, todo se borra de la base de datos."],
+      ["En tu dispositivo", "Quedan en el propio dispositivo tu respuesta sobre el conteo, la apariencia clara u oscura, las estaciones de las alertas y copias de las páginas para abrir sin internet. Una cookie guarda solo el idioma elegido, por un año.", "Para borrarlo, limpia los datos del sitio en el navegador."],
+      ["Quién más trata los datos", "Vercel aloja el sitio y recibe la dirección IP y la solicitud de cada página, como cualquier servidor. La base de datos está en Neon, en São Paulo. Estas empresas pueden tratar datos fuera de Brasil.", "No vendemos datos, no mostramos anuncios y no pedimos nombre, teléfono, correo ni tu ubicación exacta."],
+      ["Tus derechos", "Según la ley brasileña de protección de datos (LGPD), puedes pedir acceso, corrección o eliminación de tus datos y retirar el permiso cuando quieras. También puedes reclamar ante la autoridad brasileña de protección de datos (ANPD)."],
+    ],
+    contactT: "Contacto", contact: "Banzeiro es un proyecto independiente, a cargo de la persona dueña del código en GitHub. Para dudas o solicitudes, abre un mensaje allí. Es público, así que no escribas datos personales.", contactLink: "Escribir en GitHub",
+    updated: "Actualizada el 26 de diciembre de 2026.",
+  },
   footer: "Datos: ANA, SGB y Puerto de Manaos. Mapa: EC JRC/Google, Terrain Tiles y Natural Earth. Sitio independiente, sin vínculo con organismos públicos.",
   notFound: "Esta página no existe.", backHome: "Ir al inicio",
 };

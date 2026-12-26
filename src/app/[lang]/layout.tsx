@@ -2,7 +2,9 @@ import { GitHub, REPO } from "@/components/GitHub";
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Offline } from "@/components/AppActions";
+import { Consent } from "@/components/Consent";
 import { Header } from "@/components/Header";
 import { SKY_JS, THEME_JS } from "@/components/sky";
 import { Refresher } from "@/components/Refresher";
@@ -39,7 +41,8 @@ export default async function Layout({ children, params }: P & { children: React
         <main id="main">{children}</main>
         <Offline lang={lang} text={t.app.offline} />
         <Refresher label={t.checking} />
-        <footer className="foot"><p>{t.footer}</p><p className="foot-code"><a href={REPO}><GitHub />{t.app.code}</a> {t.app.license}</p></footer>
+        <Consent lang={lang} />
+        <footer className="foot"><p>{t.footer}</p><p className="foot-code"><a href={REPO}><GitHub />{t.app.code}</a> {t.app.license}</p><p className="foot-code"><Link href={`/${lang}/privacidade`}>{t.privacy.title}</Link></p></footer>
       </body>
     </html>
   );

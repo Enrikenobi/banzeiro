@@ -37,7 +37,7 @@ export default async function Page({ params }: P) {
             })}</ul> : <p>{a.recentNone}</p>}
           </section>
           <section><h2>{a.officialT}</h2><p>{a.official}</p></section>
-          <section><h2>{a.privacyT}</h2><p>{a.privacy}</p></section>
+          <section><h2>{a.privacyT}</h2><p>{a.privacy} <Link href={`/${lang}/privacidade`}>{t.privacy.title}</Link></p></section>
         </div>
       </div>
     </>

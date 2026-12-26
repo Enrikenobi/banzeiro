@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const last = new Map(rows.map((r) => [r.code, r.day]));
   const newest = rows.map((r) => r.day).sort().at(-1);
   const pages: { path: string; day?: string }[] = [
-    { path: "", day: newest }, { path: "/mapa", day: newest }, { path: "/alertas" }, { path: "/sobre" },
+    { path: "", day: newest }, { path: "/mapa", day: newest }, { path: "/alertas" }, { path: "/sobre" }, { path: "/privacidade" },
     ...STATIONS.flatMap((s) => SECTIONS.map((x) => ({ path: `/${x}/${s.slug}`, day: last.get(s.code) }))),
   ];
   return pages.flatMap(({ path, day }) => LANGS.map((l) => ({

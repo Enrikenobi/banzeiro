@@ -119,6 +119,21 @@ export const en: Dict = {
     privacyT: "Privacy", privacy: "We don't ask for your name, phone or email. We store only the notification address created by your browser, your language and the stations you chose. Turning alerts off deletes all of it.",
     push: { near: "{s}: {v} below flood level", flood: "{s}: the river reached flood level", severe: "{s}: the river reached severe flood level", rise: "{s}: the river rose {v} in 7 days", body: "Level of {cm} on {date}. The reference is {ref}.", bodyRise: "Level of {cm} on {date}. A rise this fast is rare here.", welcomeT: "Alerts are on", welcome: "You will get alerts for {s}." },
   },
+  privacy: {
+    title: "Privacy policy", intro: "What this site keeps, what it is for and how to delete it.",
+    ask: "To learn which pages are used most, the site counts visits, without cookies and without identifying you. May it count yours?",
+    yes: "Accept", no: "Decline", choice: "Count my visits on this device:",
+    visitsT: "Counting visits",
+    visits: ["This only happens if you accept. The site works the same if you decline.", "We use Vercel Web Analytics. It records the page visited, the time, the site you came from, your approximate country and city, and your type of device, system and browser. It uses no cookies. Visits on the same day are linked by a temporary code, discarded within 24 hours. We only see totals."],
+    parts: [
+      ["Phone alerts", "If you turn alerts on, we store the notification address created by your browser, with its keys, your language, the stations you chose and the date you turned them on. It is used only to send the alerts, which go through your browser's notification service, such as Google's or Apple's.", "When you turn alerts off, all of it is deleted from the database."],
+      ["On your device", "Your answer about counting visits, the light or dark appearance, your alert stations and copies of pages for offline use stay on your device. One cookie keeps only the language you chose, for one year.", "To delete them, clear the site's data in your browser."],
+      ["Who else handles data", "Vercel hosts the site and receives the IP address and request for each page, as any server does. The database is hosted by Neon, in São Paulo. These companies may process data outside Brazil.", "We don't sell data, show ads, or ask for your name, phone, email or exact location."],
+      ["Your rights", "Under Brazil's data protection law (LGPD), you can ask to access, correct or delete your data and withdraw permission at any time. You can also complain to Brazil's data protection authority (ANPD)."],
+    ],
+    contactT: "Contact", contact: "Banzeiro is an independent project, run by the person who owns the code on GitHub. For questions or requests, open a message there. It is public, so don't include personal data.", contactLink: "Write on GitHub",
+    updated: "Updated on December 26, 2026.",
+  },
   footer: "Data: ANA, SGB and Port of Manaus. Map: EC JRC/Google, Terrain Tiles and Natural Earth. Independent site, not affiliated with any government agency.",
   notFound: "This page does not exist.", backHome: "Go to the start",
 };

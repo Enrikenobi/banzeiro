@@ -118,6 +118,21 @@ export const pt = {
     privacyT: "Privacidade", privacy: "Não pedimos nome, telefone nem e-mail. Guardamos só o endereço de notificação criado pelo navegador, o idioma e as estações escolhidas. Ao desligar, tudo é apagado.",
     push: { near: "{s}: faltam {v} para a inundação", flood: "{s}: o rio chegou à cota de inundação", severe: "{s}: o rio chegou à inundação severa", rise: "{s}: o rio subiu {v} em 7 dias", body: "Cota de {cm} em {date}. A referência é {ref}.", bodyRise: "Cota de {cm} em {date}. É uma subida rara nesta estação.", welcomeT: "Alertas ligados", welcome: "Você vai receber avisos de {s}." },
   },
+  privacy: {
+    title: "Política de privacidade", intro: "O que este site guarda, para que serve e como apagar.",
+    ask: "Para saber quais páginas são mais usadas, o site conta as visitas, sem cookies e sem identificar você. Pode contar a sua?",
+    yes: "Aceitar", no: "Recusar", choice: "Contar as minhas visitas neste aparelho:",
+    visitsT: "Contagem de visitas",
+    visits: ["Só acontece se você aceitar. O site funciona igual se você recusar.", "Usamos o Web Analytics da Vercel. Ele registra a página visitada, o horário, o site de onde você veio, o país e a cidade aproximados, o tipo de aparelho, o sistema e o navegador. Não usa cookies. As visitas de um mesmo dia são ligadas por um código temporário, descartado em 24 horas. Vemos só os totais."],
+    parts: [
+      ["Alertas no celular", "Se você ligar os alertas, guardamos o endereço de notificação criado pelo seu navegador, com as chaves dele, o idioma, as estações escolhidas e a data em que ligou. Serve só para enviar os avisos, que passam pelo serviço de notificações do navegador, como o do Google ou o da Apple.", "Ao desligar os alertas, tudo é apagado do banco de dados."],
+      ["No seu aparelho", "Ficam no próprio aparelho a sua resposta sobre a contagem, a aparência clara ou escura, as estações dos alertas e cópias das páginas para abrir sem internet. Um cookie guarda só o idioma escolhido, por um ano.", "Para apagar, limpe os dados do site no navegador."],
+      ["Quem mais trata os dados", "A Vercel hospeda o site e recebe o endereço IP e o pedido de cada página, como qualquer servidor. O banco de dados fica na Neon, em São Paulo. Essas empresas podem tratar dados fora do Brasil.", "Não vendemos dados, não mostramos anúncios e não pedimos nome, telefone, e-mail nem a sua localização exata."],
+      ["Seus direitos", "Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir acesso, correção ou exclusão dos seus dados e retirar a permissão quando quiser. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD)."],
+    ] as string[][],
+    contactT: "Contato", contact: "O Banzeiro é um projeto independente. Quem cuida dele é a pessoa dona do código no GitHub. Para dúvidas ou pedidos, abra uma mensagem lá. Ela é pública, então não escreva dados pessoais.", contactLink: "Escrever no GitHub",
+    updated: "Atualizada em 26 de dezembro de 2026.",
+  },
   footer: "Dados: ANA, SGB e Porto de Manaus. Mapa: EC JRC/Google, Terrain Tiles e Natural Earth. Site independente, sem vínculo com órgãos públicos.",
   notFound: "Esta página não existe.", backHome: "Ir para o início",
 };
