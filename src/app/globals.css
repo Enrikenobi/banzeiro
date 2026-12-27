@@ -525,6 +525,35 @@ html[data-sky="night"]:not([data-past]) .top-home .lang-btn { background: #fffff
 .btn-plain { min-height: 44px; border: 0; background: none; color: var(--azul); font-weight: 650; text-decoration: underline; cursor: pointer; }
 .alerts-on { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 8px 14px; border-radius: var(--r-g); background: var(--tom-2); color: var(--mata-escura); font-weight: 650; }
 .alerts-no { margin-top: 18px; padding: 14px 16px; border-radius: var(--r-g); background: #FBE7B5; color: #24130A; } .alerts-msg { flex: 1 0 100%; font-weight: 600; } .alerts-msg:empty { display: none; }
+.custom-alerts { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--linha); }
+.custom-alerts .sub { margin-bottom: 12px; }
+.custom-add { display: grid; grid-template-columns: minmax(140px, 1.4fr) minmax(110px, 1fr) minmax(88px, .7fr) auto; gap: 8px; align-items: stretch; }
+.custom-add input { background: var(--folha); border: 1.5px solid var(--borda); border-radius: var(--r); padding: 9px 11px; min-height: 44px; min-width: 0; font-variant-numeric: tabular-nums; }
+.custom-err { margin-top: 8px; color: var(--urucum); font-weight: 600; font-size: .92rem; }
+.custom-list { margin-top: 12px !important; display: grid; gap: 8px; }
+.custom-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; background: var(--folha); border: 1px solid var(--linha); border-left: 3px solid var(--azul); border-radius: var(--r); font-variant-numeric: tabular-nums; }
+.custom-list button { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--tom); color: var(--tinta); font-size: 1.25rem; line-height: 1; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .custom-list button:hover { background: var(--urucum); color: #fff; } }
+@media (max-width: 640px) { .custom-add { grid-template-columns: 1fr 1fr; } .custom-add button { grid-column: 1 / -1; } }
+
+/* Boletim para WhatsApp / Rádio e Simulador de cenários */
+.bulletin { padding: 20px 22px; background: var(--folha); border: 1px solid var(--linha); border-radius: var(--r-g); }
+.bulletin-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px 20px; margin-bottom: 14px; }
+.bulletin-head h2 { margin-bottom: 4px; }
+.bulletin-box { margin: 0; padding: 14px 16px; background: var(--nevoa); border: 1px solid var(--linha); border-radius: var(--r); font: 400 .95rem/1.55 var(--f); white-space: pre-wrap; word-break: break-word; font-variant-numeric: tabular-nums; }
+.bulletin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.scenarios .lead { margin-bottom: 16px; }
+.scenario-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-bottom: 14px; }
+.scenario-input { display: grid; gap: 5px; font-weight: 600; font-size: .92rem; }
+.scenario-input input { width: 136px; background: var(--folha); border: 1.5px solid var(--borda); border-radius: var(--r); padding: 9px 12px; min-height: 44px; font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.scenario-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn { min-height: 42px; padding: 6px 14px; border-radius: 99px; border: 1.5px solid var(--linha); background: var(--folha); color: var(--tinta); font-weight: 600; font-size: .92rem; cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.chip-btn.on { background: var(--mata); border-color: transparent; color: #fff; }
+@media (hover: hover) and (pointer: fine) { .chip-btn:hover:not(.on) { background: var(--tom); border-color: var(--azul); color: var(--azul); } }
+.scenario-hit { margin-bottom: 10px; padding: 8px 14px; width: fit-content; border-radius: var(--r); background: #FBE7B5; color: #24130A; font-weight: 650; font-size: .94rem; }
+.scenario-risk { color: var(--turn-s); font-weight: 650; }
+.api-list { margin-top: 10px; } .api-list code { padding: 2px 7px; border-radius: 5px; background: var(--tom); font-size: .92rem; }
+@media (max-width: 640px) { .bulletin { padding: 16px; } .bulletin-actions .btn { flex: 1 1 auto; } }
 .plain { padding-left: 1.1em; } .plain li + li { margin-top: 6px; } .past { list-style: none; } .past li { padding: 10px 0; border-bottom: 1px solid var(--linha); } .past a { font-weight: 650; } .past span { display: block; color: var(--tinta-2); font-size: .95rem; }
 @media (max-width: 960px) { .wrap-alerts { grid-template-columns: minmax(0, 1fr); } .alerts-go { bottom: calc(66px + env(safe-area-inset-bottom)); } .alerts-go .btn { flex: 1 1 auto; } }
 

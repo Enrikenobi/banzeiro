@@ -9,7 +9,8 @@ vi.mock("server-only", () => ({}));
 import { LANGS } from "../src/i18n";
 import { authorizedCron } from "../src/lib/cron";
 import { query } from "../src/lib/db";
-import { deliver, message, parseSub } from "../src/lib/push";
+import { todayBr } from "../src/lib/late";
+import { deliver, deliverCustom, message, parseSub, replaceCustomRules } from "../src/lib/push";
 import { getRecord, logForecasts, scoreForecasts } from "../src/lib/record";
 import { buildSeries, despike, isoDay, toDay } from "../src/lib/series";
 import { NEGRO, STATIONS } from "../src/lib/stations";
@@ -246,5 +247,42 @@ describe("trava de tentativas no dono, record com despike e syncAll", () => {
       [keys],
     );
     expect(await syncAll()).toEqual([]);
+  });
+
+  it("alertas por cota personalizada disparam uma vez, desarmam e rearmam após histerese de 30 cm", async () => {
+    const ep = "https://fcm.googleapis.com/custom-user";
+    await query(`INSERT INTO push_subs (endpoint, p256dh, auth, lang, stations) VALUES ($1, 'p', 'a', 'pt', ARRAY[]::text[])`, [ep]);
+    await replaceCustomRules(ep, [{ slug: "manaus", dir: "above", cm: 2000 }]);
+
+    const today = todayBr();
+    // Série subindo suavemente até 2010 cm.
+    await saveDaily("14990000", Array.from({ length: 10 }, (_, i) => ({
+      day: isoDay(today - 9 + i),
+      cm: 1965 + i * 5,
+      source: "bruta" as const,
+    })));
+
+    const sentMsgs: string[] = [];
+    const fakePush = async (_sub: unknown, msg: { title: string }) => { sentMsgs.push(msg.title); return "ok" as const; };
+    expect(await deliverCustom(10_000, fakePush)).toBe(1);
+    expect(sentMsgs).toHaveLength(1);
+    expect(sentMsgs[0]).toContain("Manaus");
+    expect(sentMsgs[0]).toContain("20,00\u00a0m");
+
+    // Rodada seguinte não duplica (regra desarmada).
+    expect(await deliverCustom(10_000, fakePush)).toBe(0);
+
+    // Salvar novamente a mesma regra preserva armed = false.
+    await replaceCustomRules(ep, [{ slug: "manaus", dir: "above", cm: 2000 }]);
+    expect(await deliverCustom(10_000, fakePush)).toBe(0);
+
+    // Rio recua mais de 30 cm (para 1960 cm) → rearma sem disparar.
+    await saveDaily("14990000", [
+      { day: isoDay(today - 1), cm: 1975, source: "porto" },
+      { day: isoDay(today), cm: 1960, source: "porto" },
+    ]);
+    expect(await deliverCustom(10_000, fakePush)).toBe(0);
+    const [row] = await query<{ armed: boolean }>(`SELECT armed FROM custom_alerts WHERE endpoint = $1`, [ep]);
+    expect(Boolean(row.armed)).toBe(true);
   });
 });

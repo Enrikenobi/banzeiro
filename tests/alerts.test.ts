@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { droughtLimit, evaluate, riseLimit, type Kind } from "../src/lib/alerts";
+import { droughtLimit, evaluate, evaluateCustom, parseRules, riseLimit, type Kind } from "../src/lib/alerts";
 import type { Series } from "../src/lib/series";
 import { stationBySlug } from "../src/lib/stations";
 
@@ -57,5 +57,40 @@ describe("Regras dos alertas", () => {
     expect(run([...ramp(2600, 2600, 11), 2760]).fire).toEqual([]);
     expect(run([...ramp(2700, 2700, 11), 2760], ["near"]).fire).toEqual([]);
     expect(run(ramp(2740, 2751), [], 6).fire).toEqual([]);
+  });
+
+  it("valida, deduplica e limita regras personalizadas em parseRules", () => {
+    const out = parseRules([
+      { slug: "manaus", dir: "above", cm: 2750.4 },
+      { slug: "manaus", dir: "above", cm: 2750 }, // duplicada
+      { slug: "invalida", dir: "above", cm: 1000 },
+      { slug: "itacoatiara", dir: "sideways", cm: 300 },
+      { slug: "itacoatiara", dir: "below", cm: 99999 },
+      { slug: "itacoatiara", dir: "below", cm: 300 },
+    ]);
+    expect(out).toEqual([
+      { slug: "manaus", dir: "above", cm: 2750 },
+      { slug: "itacoatiara", dir: "below", cm: 300 },
+    ]);
+    // Limite máximo de 10 regras.
+    const many = Array.from({ length: 15 }, (_, i) => ({ slug: "manaus", dir: "above", cm: 1000 + i * 50 }));
+    expect(parseRules(many)).toHaveLength(10);
+  });
+
+  it("avalia alertas personalizados (subida, descida, confirmação e histerese de 30 cm)", () => {
+    const sUp = serie(ramp(1710, 1755));
+    expect(evaluateCustom(sUp, { dir: "above", targetCm: 1750, armed: true }, sUp.v.length - 1).action).toBe("fire");
+    expect(evaluateCustom(sUp, { dir: "above", targetCm: 1750, armed: false }, sUp.v.length - 1).action).toBe("keep");
+    // Ainda não recuou 30 cm: permanece desarmado.
+    const sStay = serie(ramp(1740, 1725));
+    expect(evaluateCustom(sStay, { dir: "above", targetCm: 1750, armed: false }, sStay.v.length - 1).action).toBe("keep");
+    // Recuou mais de 30 cm: rearma.
+    const sRearm = serie(ramp(1730, 1715));
+    expect(evaluateCustom(sRearm, { dir: "above", targetCm: 1750, armed: false }, sRearm.v.length - 1).action).toBe("rearm");
+    // Regra "below": dispara ao baixar e rearma ao subir > 30 cm.
+    const sDown = serie(ramp(520, 490));
+    expect(evaluateCustom(sDown, { dir: "below", targetCm: 500, armed: true }, sDown.v.length - 1).action).toBe("fire");
+    const sDownRearm = serie(ramp(510, 535));
+    expect(evaluateCustom(sDownRearm, { dir: "below", targetCm: 500, armed: false }, sDownRearm.v.length - 1).action).toBe("rearm");
   });
 });

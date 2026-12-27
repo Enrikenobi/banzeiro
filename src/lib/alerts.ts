@@ -1,11 +1,14 @@
 import { quantile, yearly } from "./analysis";
 import { at, lastDay, near, type Series } from "./series";
-import type { Station } from "./stations";
+import { stationBySlug, type Station } from "./stations";
 
 /** near: faltam 50 cm para a inundação. rise: subida rápida em 7 dias. drought: entre as 10% piores secas. */
 export type Kind = "near" | "flood" | "severe" | "rise" | "drought";
 export type Alert = { kind: Kind; day: number; cm: number; change: number | null };
+export type CustomDir = "above" | "below";
+export type CustomRule = { slug: string; dir: CustomDir; cm: number };
 
+export const MAX_CUSTOM_RULES = 10;
 export const NEAR = 50;
 /** Depois de avisar, só volta a avisar se o rio baixar isto da referência. */
 const REARM = 30;
@@ -69,4 +72,42 @@ export function evaluate(st: Station, s: Series, active: Set<Kind>, today: numbe
     } else if (cm > drought + REARM && active.has("drought")) off.push("drought");
   }
   return { fire, on, off };
+}
+
+/** Valida e deduplica limiares personalizados enviados pelo navegador (até 10 por aparelho). */
+export function parseRules(raw: unknown): CustomRule[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>(), out: CustomRule[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== "object") continue;
+    const { slug, dir, cm } = x as { slug?: unknown; dir?: unknown; cm?: unknown };
+    if (typeof slug !== "string" || !stationBySlug(slug)) continue;
+    if (dir !== "above" && dir !== "below") continue;
+    if (typeof cm !== "number" || !Number.isFinite(cm) || cm < -500 || cm > 4000) continue;
+    const rounded = Math.round(cm);
+    const key = `${slug}:${dir}:${rounded}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ slug, dir, cm: rounded });
+    if (out.length >= MAX_CUSTOM_RULES) break;
+  }
+  return out;
+}
+
+/** Avalia uma regra personalizada com confirmação na leitura anterior e histerese de 30 cm. */
+export function evaluateCustom(s: Series, rule: { dir: CustomDir; targetCm: number; armed: boolean }, today: number): { action: "fire" | "rearm" | "keep"; day: number; cm: number } {
+  const day = lastDay(s), cm = at(s, day);
+  if (cm === null || today - day > FRESH_DAYS) return { action: "keep", day, cm: cm ?? 0 };
+  let gap = 1;
+  while (gap <= 8 && at(s, day - gap) === null) gap++;
+  const prev = at(s, day - gap);
+  if (prev === null || Math.abs(cm - prev) > 75 * gap) return { action: "keep", day, cm };
+  if (rule.dir === "above") {
+    if (rule.armed && cm >= rule.targetCm && prev >= rule.targetCm - 40 * gap) return { action: "fire", day, cm };
+    if (!rule.armed && cm < rule.targetCm - REARM) return { action: "rearm", day, cm };
+  } else {
+    if (rule.armed && cm <= rule.targetCm && prev <= rule.targetCm + 40 * gap) return { action: "fire", day, cm };
+    if (!rule.armed && cm > rule.targetCm + REARM) return { action: "rearm", day, cm };
+  }
+  return { action: "keep", day, cm };
 }

@@ -1,14 +1,19 @@
 import { AnalogChart, ForecastChart } from "@/components/ForecastChart";
+import { BulletinShare } from "@/components/BulletinShare";
 import { OutlookPlot } from "@/components/OutlookPlot";
 import { StationHead } from "@/components/PageHead";
+import { ScenarioTool } from "@/components/ScenarioTool";
 import { Tex, texNum } from "@/components/Tex";
 import { fill } from "@/i18n/format";
-import { similarYears } from "@/lib/analysis";
+import { droughtLimit } from "@/lib/alerts";
+import { similarYears, today } from "@/lib/analysis";
 import { getForecast, getOutlook, getSeries } from "@/lib/data";
 import { daysSince } from "@/lib/late";
 import { getRecord } from "@/lib/record";
 import { pageStation, stationMeta } from "@/lib/page";
+import { historicalTrajectories } from "@/lib/scenarios";
 import { at, lastDay, yearOf } from "@/lib/series";
+import { SITE } from "@/lib/site";
 
 export const revalidate = 900;
 export const generateStaticParams = () => [];
@@ -22,8 +27,11 @@ export default async function Page({ params }: P) {
   const sPromise = getSeries(station.code);
   const [s, fc, ol, rec] = await Promise.all([sPromise, getForecast(station), getOutlook(station), getRecord(station.code, sPromise)]);
   const sim = similarYears(s);
+  const now = today(s);
+  const drought = droughtLimit(s);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
   if (!fc) return <>{head}<div className="wrap"><p className="note">{s.v.length ? t.notEnough : t.noData}</p></div></>;
+  const curves = historicalTrajectories(s, fc.day);
   const old = daysSince(fc.day) > 10;
   const p = (h: number) => fc.points[h - 1];
   const past = Array.from({ length: 60 }, (_, i) => at(s, fc.day - 59 + i));
@@ -48,6 +56,34 @@ export default async function Page({ params }: P) {
       <p className="sub">{c.bandsNote}</p>
       </div></div>
       <p className="note only-small">{c.intro}</p>
+      <ScenarioTool
+        lang={lang}
+        day={fc.day}
+        baseCm={fc.cm}
+        points={fc.points.map(({ h, cm, lo, hi }) => ({ h, cm, lo, hi }))}
+        curves={curves}
+        flood={station.flood}
+        severeFlood={station.severeFlood}
+        drought={drought}
+      />
+      <BulletinShare
+        input={{
+          lang,
+          slug: station.slug,
+          name: station.name,
+          river: station.river,
+          day: fc.day,
+          cm: fc.cm,
+          d7: now?.d7 ?? null,
+          vsMean: now ? now.cm - now.dateMean : null,
+          flood: station.flood,
+          drought,
+          fc7: p(7).cm,
+          fc15: p(15).cm,
+          fc30: { cm: p(30).cm, lo: p(30).lo, hi: p(30).hi },
+          url: `${SITE}/${lang}/previsao/${station.slug}`,
+        }}
+      />
       {ol && (
         <section className="big"><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
           <p className="lead">{fill(ol.kind === "peak" ? c.peakText : c.lowText, { v: f.m(ol.cm), lo: f.m(ol.lo), hi: f.m(ol.hi) })} {ol.r2 < 0.3 && c.weak}</p>

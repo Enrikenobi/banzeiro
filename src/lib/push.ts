@@ -1,13 +1,13 @@
 import { generateVAPIDKeys, sendNotification } from "web-push";
 import { dicts, isLang, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
-import { evaluate, type Alert, type Kind } from "./alerts";
+import { evaluate, evaluateCustom, type Alert, type CustomDir, type CustomRule, type Kind } from "./alerts";
 import { fetchSeries } from "./data";
 import { query } from "./db";
 import { todayBr } from "./late";
-import { toDay } from "./series";
+import { toDay, type Series } from "./series";
 import { SITE } from "./site";
-import { STATIONS, type Station } from "./stations";
+import { STATIONS, stationBySlug, type Station } from "./stations";
 
 export type Sub = { endpoint: string; p256dh: string; auth: string };
 
@@ -58,6 +58,57 @@ export function message(lang: Lang, st: Station, a: Alert): Message {
   const v = { s: st.name, cm: f.m(a.cm), v: f.diff(a.kind === "near" ? st.flood! - a.cm : (a.change ?? 0)), date: f.dayMonth(a.day), ref: f.m((a.kind === "severe" ? st.severeFlood : st.flood) ?? 0) };
   const body = a.kind === "rise" ? t.push.bodyRise : a.kind === "drought" ? t.push.bodyDrought : t.push.body;
   return { title: fill(t.push[a.kind], v), body: fill(body, v), url: `/${lang}/previsao/${st.slug}`, tag: `${st.slug}-${a.kind}` };
+}
+
+export function customMessage(lang: Lang, st: Station, dir: CustomDir, targetCm: number, day: number, cm: number): Message {
+  const t = dicts[lang].alerts, f = formatter(lang);
+  const v = { s: st.name, cm: f.m(cm), ref: f.m(targetCm), date: f.dayMonth(day) };
+  return {
+    title: fill(dir === "above" ? t.push.customAbove : t.push.customBelow, v),
+    body: fill(t.push.bodyCustom, v),
+    url: `/${lang}/previsao/${st.slug}`,
+    tag: `${st.slug}-custom-${dir}-${Math.round(targetCm)}`,
+  };
+}
+
+let customTableReady = false;
+/** Garante a tabela de alertas por cota personalizada mesmo em bancos já existentes antes desta versão. */
+export async function ensureCustomTable() {
+  if (customTableReady) return;
+  await query(
+    `CREATE TABLE IF NOT EXISTS custom_alerts (
+      id serial PRIMARY KEY,
+      endpoint text NOT NULL REFERENCES push_subs(endpoint) ON DELETE CASCADE,
+      station_code text NOT NULL REFERENCES stations(code),
+      dir text NOT NULL CHECK (dir IN ('above', 'below')),
+      target_cm real NOT NULL,
+      armed boolean NOT NULL DEFAULT true,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      UNIQUE (endpoint, station_code, dir, target_cm)
+    )`,
+  );
+  await query(`CREATE INDEX IF NOT EXISTS custom_alerts_station_idx ON custom_alerts (station_code)`);
+  customTableReady = true;
+}
+
+/** Substitui as regras personalizadas de um aparelho, mantendo o estado "armed" das que não mudaram. */
+export async function replaceCustomRules(endpoint: string, rules: CustomRule[]) {
+  await ensureCustomTable();
+  const prev = await query<{ station_code: string; dir: CustomDir; target_cm: number; armed: boolean }>(
+    `SELECT station_code, dir, target_cm, armed FROM custom_alerts WHERE endpoint = $1`,
+    [endpoint],
+  );
+  const prevArmed = new Map(prev.map((r) => [`${r.station_code}:${r.dir}:${Math.round(Number(r.target_cm))}`, Boolean(r.armed)]));
+  await query(`DELETE FROM custom_alerts WHERE endpoint = $1`, [endpoint]);
+  for (const r of rules) {
+    const st = stationBySlug(r.slug);
+    if (!st) continue;
+    const armed = prevArmed.get(`${st.code}:${r.dir}:${r.cm}`) ?? true;
+    await query(
+      `INSERT INTO custom_alerts (endpoint, station_code, dir, target_cm, armed) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`,
+      [endpoint, st.code, r.dir, r.cm, armed],
+    );
+  }
 }
 
 export type Past = { id: number; slug: string; name: string } & Alert;
@@ -130,5 +181,51 @@ export async function deliver(budgetMs = 60_000, push: typeof send = send): Prom
       [[...failed.keys()], [...failed.values()].map((id) => id - 1)],
     );
   }
+  const remain = budgetMs - (Date.now() - started);
+  if (remain > 2000) sent += await deliverCustom(remain, push);
+  return sent;
+}
+
+/** Avalia e entrega alertas por cota personalizada configurados em cada aparelho. */
+export async function deliverCustom(budgetMs = 30_000, push: typeof send = send): Promise<number> {
+  const started = Date.now();
+  await ensureCustomTable();
+  const rows = await query<{
+    id: number; endpoint: string; p256dh: string; auth: string; lang: string;
+    station_code: string; dir: CustomDir; target_cm: number; armed: boolean;
+  }>(
+    `SELECT c.id, c.endpoint, p.p256dh, p.auth, p.lang, c.station_code, c.dir, c.target_cm, c.armed
+     FROM custom_alerts c JOIN push_subs p ON p.endpoint = c.endpoint
+     ORDER BY c.station_code, c.id`,
+  );
+  if (!rows.length) return 0;
+  const today = todayBr();
+  const seriesCache = new Map<string, Series>();
+  let sent = 0;
+  const gone = new Set<string>();
+  const rearmIds: number[] = [];
+  for (const r of rows) {
+    if (Date.now() - started >= budgetMs) break;
+    if (gone.has(r.endpoint)) continue;
+    const st = STATIONS.find((s) => s.code === r.station_code);
+    if (!st) continue;
+    let s = seriesCache.get(st.code);
+    if (!s) { s = await fetchSeries(st.code); seriesCache.set(st.code, s); }
+    const ev = evaluateCustom(s, { dir: r.dir, targetCm: Number(r.target_cm), armed: Boolean(r.armed) }, today);
+    if (ev.action === "rearm") { rearmIds.push(Number(r.id)); continue; }
+    if (ev.action !== "fire") continue;
+    // Desarma atomicamente antes de enviar para evitar duplicidade entre rodadas concorrentes.
+    const claimed = await query(`UPDATE custom_alerts SET armed = false WHERE id = $1 AND armed = true RETURNING id`, [Number(r.id)]);
+    if (!claimed.length) continue;
+    const res = await push(
+      { endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth },
+      customMessage(isLang(r.lang) ? r.lang : "pt", st, r.dir, Number(r.target_cm), ev.day, ev.cm),
+    );
+    if (res === "ok") sent++;
+    else if (res === "gone") gone.add(r.endpoint);
+    else await query(`UPDATE custom_alerts SET armed = true WHERE id = $1`, [Number(r.id)]);
+  }
+  if (rearmIds.length) await query(`UPDATE custom_alerts SET armed = true WHERE id = ANY($1::int[])`, [rearmIds]);
+  if (gone.size) await query(`DELETE FROM push_subs WHERE endpoint = ANY($1::text[])`, [[...gone]]);
   return sent;
 }

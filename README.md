@@ -30,7 +30,9 @@ O site funciona como um app:
 - barra fixa embaixo com Hoje, Previsão, Mapa, Alertas e Mais;
 - ao rolar, a cota da estação vai para a barra de cima;
 - pode ser instalado na tela inicial, em **Mais → Instalar o app**;
-- avisa quando o rio chega perto da inundação, entra em seca severa ou sobe rápido demais, em **Alertas**;
+- avisa quando o rio chega perto da inundação, entra em seca severa, sobe rápido demais ou cruza **cotas personalizadas** escolhidas por você (para a roça, o igarapé ou o calado do porto), em **Alertas**;
+- gera **boletim pronto para WhatsApp e rádio comunitária** e oferece um **simulador de cenários & dias até cota crítica** (usando a previsão atual, a média histórica e o ritmo de anos marcantes como 2021, 2023 e 2024), em **Previsão**;
+- oferece **API pública em JSON (`v1`)** com CORS aberto (`/api/v1/stations` e `/api/v1/forecast/:station`) para integração com Power BI, ERPs, Defesa Civil e pesquisas;
 - os links de **Histórico** (`?p=…` ou `?de=…&ate=…`) e **Comparar** (`?anos=…`) guardam o recorte na URL para compartilhar;
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
 - tem modo escuro (paleta amazônica *Areia de Rio & Tapajós*, contraste AA/AAA), que segue o aparelho ou fica fixo em **Mais → Aparência** e permanece preservado ao trocar de idioma;
@@ -248,7 +250,9 @@ São estimativas estatísticas, sem previsão de chuva. **Não substituem os ale
 | Previsão | `src/lib/forecast.ts`, `outlook.ts` | Regressões com as estações rio acima (30 dias, e pico ou mínima da estação) e teste do erro no histórico. |
 | Compartilhamento | `src/app/cartao/` | Desenha a imagem que aparece no WhatsApp e nas redes, com a cota do dia de cada estação. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes e anos parecidos. |
-| Alertas | `src/lib/alerts.ts`, `push.ts`, `src/app/api/alerts` | Depois de cada coleta, compara a cota com inundação, seca severa e subidas rápidas do histórico, enviando notificações (Web Push) a quem se inscreveu. |
+| Alertas | `src/lib/alerts.ts`, `push.ts`, `src/app/api/alerts` | Depois de cada coleta, compara a cota com inundação, seca severa, subidas rápidas e limiares personalizados por aparelho (`custom_alerts`), enviando notificações (Web Push). |
+| Boletim e cenários | `src/lib/bulletin.ts`, `scenarios.ts`, `BulletinShare.tsx`, `ScenarioTool.tsx` | Gera boletim pronto para WhatsApp e rádio comunitária e calcula dias estimados até cotas críticas sob a previsão de 30 dias e trajetórias históricas (média, 2021, 2023, 2024). |
+| API pública v1 | `src/app/api/v1/stations`, `src/app/api/v1/forecast/[station]` | Endpoints JSON abertos com CORS e cache de 15 min para sistemas de logística/PIM, Defesa Civil, Power BI e pesquisas. |
 | Segurança e rotas | `next.config.ts`, `src/proxy.ts`, `src/lib/rateLimit.ts`, `cron.ts` | Cabeçalhos de segurança (CSP), negociação de idioma (`Accept-Language` com pesos `q=`), proteção contra abuso em `/api/alerts` e autenticação opcional via `CRON_SECRET` em `/api/refresh`. |
 | Privacidade | `src/app/[lang]/privacidade`, `src/components/Consent.tsx` | Política de privacidade e contagem de visitas (Vercel Web Analytics), carregada só depois que o visitante aceita. |
 | Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos, com cache de leitura (`unstable_cache`) invalidado por tag após a coleta. |

@@ -7,6 +7,7 @@ import { getAll } from "@/lib/data";
 import { hasDb } from "@/lib/db";
 import { meta, pageLang } from "@/lib/page";
 import { message, recent } from "@/lib/push";
+import { at, lastDay } from "@/lib/series";
 import { STATIONS } from "@/lib/stations";
 
 export const revalidate = 900;
@@ -20,8 +21,8 @@ export default async function Page({ params }: P) {
   const a = t.alerts;
   const [all, past] = await Promise.all([getAll(), hasDb() ? recent() : []]);
   const rows = all.map(({ station: s, series }) => {
-    const limit = riseLimit(series), drought = droughtLimit(series);
-    return { slug: s.slug, name: s.name, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
+    const limit = riseLimit(series), drought = droughtLimit(series), nowCm = series.v.length ? at(series, lastDay(series)) : null;
+    return { slug: s.slug, name: s.name, nowCm, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
   });
   return (
     <>

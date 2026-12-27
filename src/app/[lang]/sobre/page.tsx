@@ -22,6 +22,16 @@ export default async function Page({ params }: P) {
       <section><h2>{a.floodT}</h2>
         <div className="table-scroll"><table><thead><tr><th scope="col">{t.station}</th><th scope="col">{t.flood.flood}</th><th scope="col">{t.flood.severe}</th></tr></thead>
           <tbody>{flood.map((s) => <tr key={s.slug}><th scope="row">{s.name}</th><td>{f.m(s.flood!)}</td><td>{f.m(s.severeFlood!)}</td></tr>)}</tbody></table></div></section>
+      <section><h2>{a.apiT}</h2>
+        <div>
+          <p>{a.api}</p>
+          <ul className="plain api-list">
+            <li><a href="/api/v1/stations"><code>GET /api/v1/stations</code></a></li>
+            <li><a href="/api/v1/forecast/manaus"><code>GET /api/v1/forecast/manaus</code></a></li>
+            <li><a href="/api/v1/forecast/itacoatiara"><code>GET /api/v1/forecast/itacoatiara</code></a></li>
+          </ul>
+        </div>
+      </section>
       <section><h2>{a.statusT}</h2>
         <div className="table-scroll fit"><table><thead><tr><th scope="col">{t.station}</th><th scope="col" className="wide">ANA</th><th scope="col">{a.firstDay}</th><th scope="col">{a.lastDay}</th><th scope="col">{a.days}</th></tr></thead>
           <tbody>{STATIONS.map((s) => {

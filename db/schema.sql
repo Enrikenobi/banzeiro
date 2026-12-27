@@ -47,9 +47,21 @@ CREATE TABLE IF NOT EXISTS push_subs (
   lang text NOT NULL CHECK (lang IN ('pt', 'en', 'es', 'zh')), stations text[] NOT NULL,
   last_alert int NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Limiares escolhidos por cada aparelho (ex.: cota da roça, do igarapé ou do calado operacional).
+CREATE TABLE IF NOT EXISTS custom_alerts (
+  id serial PRIMARY KEY,
+  endpoint text NOT NULL REFERENCES push_subs(endpoint) ON DELETE CASCADE,
+  station_code text NOT NULL REFERENCES stations(code),
+  dir text NOT NULL CHECK (dir IN ('above', 'below')),
+  target_cm real NOT NULL,
+  armed boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (endpoint, station_code, dir, target_cm)
+);
 CREATE INDEX IF NOT EXISTS alerts_created_at_idx ON alerts (created_at DESC);
 CREATE INDEX IF NOT EXISTS push_subs_last_alert_idx ON push_subs (last_alert);
 CREATE INDEX IF NOT EXISTS push_subs_stations_idx ON push_subs USING gin (stations);
+CREATE INDEX IF NOT EXISTS custom_alerts_station_idx ON custom_alerts (station_code);
 -- A primeira previsão de cada dia, como foi publicada, para medir o acerto depois. "base_cm" é a cota do dia em que foi feita.
 CREATE TABLE IF NOT EXISTS forecasts (
   station_code text NOT NULL REFERENCES stations(code), made_day date NOT NULL, horizon int NOT NULL,
