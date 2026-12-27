@@ -129,7 +129,7 @@ export function Boat() {
       <path d="M152 27H188l6 23H152Z" fill="#fff" /><path d="M172 32h14l3 10H172Z" fill="#6FA8DC" /><path d="M157 32h10v10h-10Z" fill="#6FA8DC" />
       <path d="M38 45H150M30 74H178" stroke="#fff" strokeWidth="2" />
       <path d="M10 78H214q8-1 14-9q-4 26-24 43H26Q12 100 10 78Z" fill="#fff" /><path d="M13 88H217l-4 8H16Z" fill="#174A86" /><path d="M17 98H211l-4 5H20Z" fill="#D8371F" />
-      <path d="M112 16V3" stroke="#0E3529" strokeWidth="2.5" /><path className="flag" d="M113 3h17l-5 4 5 4h-17Z" fill="#0E8A66" />
+      <path d="M112 16V3" stroke="#0E3529" strokeWidth="2.5" /><path className="flag" d="M111 3H94l5 4-5 4h17Z" fill="#0E8A66" />
     </svg>
   );
 }
