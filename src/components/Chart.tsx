@@ -87,27 +87,116 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
     return { lo, hi, ticks };
   }, [lines, bands, refs, zero]);
 
-  if (!dom || xs.length < 2) return <div ref={box} />;
-  const x0 = xs[0], x1 = xs[xs.length - 1];
-  const X = (x: number) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
-  const Y = (y: number) => T + (1 - (y - dom.lo) / (dom.hi - dom.lo)) * (H - T - B);
-
-  const linePath = (pts: Line["pts"]) => {
+  const geom = useMemo(() => {
+    if (!dom || xs.length < 2) return null;
+    const x0 = xs[0], x1 = xs[xs.length - 1];
+    const X = (x: number) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
+    const Y = (y: number) => T + (1 - (y - dom.lo) / (dom.hi - dom.lo)) * (H - T - B);
     // Liga medições a até 16 dias uma da outra (os boletins são semanais e às vezes falta um); vazios maiores ficam abertos.
     const gap = maxGap ?? Math.max(16, (1.5 * (x1 - x0)) / (xs.length - 1));
-    let d = "", last = -Infinity;
-    for (const [x, y] of pts) {
-      if (y === null) continue;
-      d += `${x - last <= gap ? "L" : "M"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
-      last = x;
+    const linePath = (pts: Line["pts"]) => {
+      let d = "", last = -Infinity;
+      for (const [x, y] of pts) {
+        if (y === null) continue;
+        d += `${x - last <= gap ? "L" : "M"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+        last = x;
+      }
+      return d;
+    };
+    // Fecha cada trecho contínuo separadamente na base, evitando polígonos cruzados sobre lacunas.
+    const areaPath = (pts: Line["pts"]) => {
+      let d = "", seg = "", first = 0, last = -Infinity, count = 0;
+      const flush = () => {
+        if (count > 1) d += `${seg}L${X(last).toFixed(1)} ${H - B}L${X(first).toFixed(1)} ${H - B}Z`;
+        seg = ""; count = 0;
+      };
+      for (const [x, y] of pts) {
+        if (y === null) continue;
+        if (count && x - last > gap) flush();
+        if (!count) { first = x; seg = `M${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; }
+        else seg += `L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+        last = x; count++;
+      }
+      flush();
+      return d;
+    };
+    const bandPath = (pts: Band["pts"]) => {
+      const p = pts.filter((q) => Number.isFinite(q[1]));
+      if (!p.length) return "";
+      return `M${p.map((q) => `${X(q[0]).toFixed(1)} ${Y(q[2]).toFixed(1)}`).join("L")}L${[...p].reverse().map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z`;
+    };
+
+    const ticksX = xTicks.filter((k) => k.x >= x0 && k.x <= x1);
+    const maxT = Math.max(2, Math.floor((W - L - R) / (Math.max(0, ...ticksX.map((k) => k.label.length)) > 8 ? 88 : 62)));
+    const every = Math.ceil(ticksX.length / maxT);
+    // Quem tem o nome escrito no gráfico fica fora da legenda.
+    const legend = [...lines.filter((l) => !l.quiet && l.end === undefined && l.name === undefined).map((l) => ({ ...l, kind: l.dash ? "dash" : "line" })), ...bands.filter((b) => b.name === undefined).map((b) => ({ ...b, kind: "band" }))];
+    // Nome da cota de referência: do lado em que as linhas passam mais longe dele.
+    const refSide = (y: number, chars: number): "start" | "end" => {
+      const w = chars * 7, yy = Y(y) - 9;
+      const room = (from: number) => {
+        let best = Infinity;
+        for (const l of lines) for (const [x, v] of l.pts) if (v !== null && X(x) >= from - 6 && X(x) <= from + w + 6) best = Math.min(best, Math.abs(Y(v) - yy));
+        return best;
+      };
+      return room(L + 4) >= room(W - R - w - 4) ? "start" : "end";
+    };
+    // Rótulos no fim das linhas, afastados para não se sobrepor.
+    const endLabels = ends.flatMap((l) => { const p = [...l.pts].reverse().find((q) => q[1] !== null); return p ? [{ id: l.id, text: l.end!, x: X(p[0]), y: Y(p[1]!), at: 0 }] : []; }).sort((a, b) => a.y - b.y);
+    endLabels.forEach((e, i) => { e.at = i ? Math.max(e.y, endLabels[i - 1].at + 15) : e.y; if (e.at > e.y) e.x = Math.max(e.x, endLabels[i - 1].x); });
+    // Textos dentro do gráfico: cada um procura o lugar mais livre de linhas e de outros textos.
+    type Box = [x: number, y: number, w: number];
+    const wide = (text: string) => [...text].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 13 : 7.2), 0);
+    const taken: Box[] = endLabels.map((e) => [e.x + 9 + wide(e.text) / 2, e.at, wide(e.text)]);
+    if (mark) taken.push([X(mark.x), T - 15, wide(mark.label)]);
+    const room = ([x, y, w]: Box, skip?: string) => {
+      let best = 60;
+      if (mark && Math.abs(X(mark.x) - x) < w / 2 + 5) best = -5;
+      for (const r of refs) best = Math.min(best, Math.abs(Y(r.y) - y) - 9);
+      for (const [a, b, c] of taken) if (Math.abs(a - x) < (w + c) / 2 + 6) best = Math.min(best, Math.abs(b - y) - 18);
+      for (const l of lines) if (l.id !== skip) for (const [a, v] of l.pts) if (v !== null && Math.abs(X(a) - x) < w / 2 + 4) best = Math.min(best, Math.abs(Y(v) - y) - 7);
+      return best;
+    };
+    const refLabels = refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => {
+      const text = `${r.label}${r.record ? ":" : ""} ${fy(r.y)}`, side = refSide(r.y, text.length), w = wide(text);
+      const ty = r.record && r.y < (dom.lo + dom.hi) / 2 && Y(r.y) + 17 < H - B ? Y(r.y) + 16 : Y(r.y) - 6;
+      taken.push([side === "end" ? W - R - 4 - w / 2 : L + 4 + w / 2, ty - 4, w]);
+      return { ...r, text, side, ty };
+    });
+    const noteLabels = notes.filter((n) => n.x >= x0 && n.x <= x1).map((n) => {
+      const w = wide(n.text), tx = Math.min(W - 2 - w / 2, Math.max(L + w / 2, X(n.x))), ty = Y(n.y) + (n.below ? 18 : -9);
+      taken.push([tx, ty - 4, w]);
+      return { ...n, tx, ty };
+    });
+    const spots = Array.from({ length: 33 }, (_, i) => L + ((i + 1) / 34) * (W - L - R));
+    const names: { text: string; x: number; y: number }[] = [];
+    const settle = (text: string, options: Box[], skip?: string) => {
+      const best = options.filter(([x, , w]) => x - w / 2 > L && x + w / 2 < W - R).map((o) => ({ o, r: room(o, skip) })).sort((a, b) => b.r - a.r)[0];
+      if (!best) return;
+      taken.push(best.o);
+      names.push({ text, x: best.o[0], y: best.o[1] + 4.5 });
+    };
+    for (const l of lines) if (l.name) {
+      const p = l.pts.filter((q): q is [number, number] => q[1] !== null), w = wide(l.name);
+      // Encosta o texto na linha: acima ou abaixo de tudo o que ela faz na largura dele.
+      // Em gráficos de pontos, o texto precisa ficar mais perto dos seus do que dos pontos de outra série.
+      const far = (o: Line, [x, y]: Box) => { const n = o.pts.filter((q) => q[1] !== null && Math.abs(X(q[0]) - x) < w / 2 + 20); return n.length ? Math.abs(n.reduce((s, q) => s + Y(q[1]!), 0) / n.length - y) : Infinity; };
+      const own = (b: Box) => !l.dots || lines.every((o) => o === l || !o.name || far(o, b) > far(l, b) * 1.5);
+      settle(l.name, spots.flatMap((x) => { const near = p.filter((q) => Math.abs(X(q[0]) - x) < w / 2).map((q) => Y(q[1])); return near.length ? [[x, Math.min(...near) - 12, w], [x, Math.max(...near) + 13, w]] as Box[] : []; }).filter(own), l.id);
     }
-    return d;
-  };
-  const bandPath = (pts: Band["pts"]) => {
-    const p = pts.filter((q) => Number.isFinite(q[1]));
-    if (!p.length) return "";
-    return `M${p.map((q) => `${X(q[0]).toFixed(1)} ${Y(q[2]).toFixed(1)}`).join("L")}L${[...p].reverse().map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("L")}Z`;
-  };
+    for (const b of bands) if (b.name) {
+      const w = wide(b.name);
+      settle(b.name, spots.flatMap((x) => { const near = b.pts.filter((q) => Math.abs(X(q[0]) - x) < w / 2); if (!near.length) return []; const top = Math.max(...near.map((q) => Y(q[2]))), low = Math.min(...near.map((q) => Y(q[1]))); return low - top > 2 ? [[x, (top + low) / 2, w]] as Box[] : []; }));
+    }
+    const linePaths = lines.map((l) => (l.dots ? "" : linePath(l.pts)));
+    const areaPaths = lines.filter((l) => l.area).map((l) => ({ id: l.id, color: l.color, d: areaPath(l.pts) })).filter((a) => a.d);
+    const bandPaths = bands.map((b) => bandPath(b.pts));
+    const tableXs = xs.length > 400 ? xs.filter((_, i) => i % Math.ceil(xs.length / 400) === 0) : xs;
+    return { x0, x1, X, Y, ticksX, every, legend, endLabels, refLabels, noteLabels, names, linePaths, areaPaths, bandPaths, tableXs };
+  }, [dom, xs, W, H, R, lines, bands, refs, notes, mark, xTicks, fy, maxGap, ends]);
+
+  if (!dom || !geom) return <div ref={box} />;
+  const { x0, x1, X, Y, ticksX, every, legend, endLabels, refLabels, noteLabels, names, linePaths, areaPaths, bandPaths, tableXs } = geom;
 
   const valueAt = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -139,69 +228,6 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
   };
 
   const hx = hover === null ? null : xs[Math.min(hover, xs.length - 1)];
-  const ticksX = xTicks.filter((k) => k.x >= x0 && k.x <= x1);
-  const maxT = Math.max(2, Math.floor((W - L - R) / (Math.max(0, ...ticksX.map((k) => k.label.length)) > 8 ? 88 : 62)));
-  const every = Math.ceil(ticksX.length / maxT);
-  // Quem tem o nome escrito no gráfico fica fora da legenda.
-  const legend = [...lines.filter((l) => !l.quiet && l.end === undefined && l.name === undefined).map((l) => ({ ...l, kind: l.dash ? "dash" : "line" })), ...bands.filter((b) => b.name === undefined).map((b) => ({ ...b, kind: "band" }))];
-  // Nome da cota de referência: do lado em que as linhas passam mais longe dele.
-  const refSide = (y: number, chars: number): "start" | "end" => {
-    const w = chars * 7, yy = Y(y) - 9;
-    const room = (from: number) => {
-      let best = Infinity;
-      for (const l of lines) for (const [x, v] of l.pts) if (v !== null && X(x) >= from - 6 && X(x) <= from + w + 6) best = Math.min(best, Math.abs(Y(v) - yy));
-      return best;
-    };
-    return room(L + 4) >= room(W - R - w - 4) ? "start" : "end";
-  };
-  // Rótulos no fim das linhas, afastados para não se sobrepor.
-  const endLabels = ends.flatMap((l) => { const p = [...l.pts].reverse().find((q) => q[1] !== null); return p ? [{ id: l.id, text: l.end!, x: X(p[0]), y: Y(p[1]!), at: 0 }] : []; }).sort((a, b) => a.y - b.y);
-  endLabels.forEach((e, i) => { e.at = i ? Math.max(e.y, endLabels[i - 1].at + 15) : e.y; if (e.at > e.y) e.x = Math.max(e.x, endLabels[i - 1].x); });
-  // Textos dentro do gráfico: cada um procura o lugar mais livre de linhas e de outros textos.
-  type Box = [x: number, y: number, w: number];
-  const wide = (text: string) => [...text].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 13 : 7.2), 0);
-  const taken: Box[] = endLabels.map((e) => [e.x + 9 + wide(e.text) / 2, e.at, wide(e.text)]);
-  if (mark) taken.push([X(mark.x), T - 15, wide(mark.label)]);
-  const room = ([x, y, w]: Box, skip?: string) => {
-    let best = 60;
-    if (mark && Math.abs(X(mark.x) - x) < w / 2 + 5) best = -5;
-    for (const r of refs) best = Math.min(best, Math.abs(Y(r.y) - y) - 9);
-    for (const [a, b, c] of taken) if (Math.abs(a - x) < (w + c) / 2 + 6) best = Math.min(best, Math.abs(b - y) - 18);
-    for (const l of lines) if (l.id !== skip) for (const [a, v] of l.pts) if (v !== null && Math.abs(X(a) - x) < w / 2 + 4) best = Math.min(best, Math.abs(Y(v) - y) - 7);
-    return best;
-  };
-  const refLabels = refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => {
-    const text = `${r.label}${r.record ? ":" : ""} ${fy(r.y)}`, side = refSide(r.y, text.length), w = wide(text);
-    const ty = r.record && r.y < (dom.lo + dom.hi) / 2 && Y(r.y) + 17 < H - B ? Y(r.y) + 16 : Y(r.y) - 6;
-    taken.push([side === "end" ? W - R - 4 - w / 2 : L + 4 + w / 2, ty - 4, w]);
-    return { ...r, text, side, ty };
-  });
-  const noteLabels = notes.filter((n) => n.x >= x0 && n.x <= x1).map((n) => {
-    const w = wide(n.text), tx = Math.min(W - 2 - w / 2, Math.max(L + w / 2, X(n.x))), ty = Y(n.y) + (n.below ? 18 : -9);
-    taken.push([tx, ty - 4, w]);
-    return { ...n, tx, ty };
-  });
-  const spots = Array.from({ length: 33 }, (_, i) => L + ((i + 1) / 34) * (W - L - R));
-  const names: { text: string; x: number; y: number }[] = [];
-  const settle = (text: string, options: Box[], skip?: string) => {
-    const best = options.filter(([x, , w]) => x - w / 2 > L && x + w / 2 < W - R).map((o) => ({ o, r: room(o, skip) })).sort((a, b) => b.r - a.r)[0];
-    if (!best) return;
-    taken.push(best.o);
-    names.push({ text, x: best.o[0], y: best.o[1] + 4.5 });
-  };
-  for (const l of lines) if (l.name) {
-    const p = l.pts.filter((q): q is [number, number] => q[1] !== null), w = wide(l.name);
-    // Encosta o texto na linha: acima ou abaixo de tudo o que ela faz na largura dele.
-    // Em gráficos de pontos, o texto precisa ficar mais perto dos seus do que dos pontos de outra série.
-    const far = (o: Line, [x, y]: Box) => { const n = o.pts.filter((q) => q[1] !== null && Math.abs(X(q[0]) - x) < w / 2 + 20); return n.length ? Math.abs(n.reduce((s, q) => s + Y(q[1]!), 0) / n.length - y) : Infinity; };
-    const own = (b: Box) => !l.dots || lines.every((o) => o === l || !o.name || far(o, b) > far(l, b) * 1.5);
-    settle(l.name, spots.flatMap((x) => { const near = p.filter((q) => Math.abs(X(q[0]) - x) < w / 2).map((q) => Y(q[1])); return near.length ? [[x, Math.min(...near) - 12, w], [x, Math.max(...near) + 13, w]] as Box[] : []; }).filter(own), l.id);
-  }
-  for (const b of bands) if (b.name) {
-    const w = wide(b.name);
-    settle(b.name, spots.flatMap((x) => { const near = b.pts.filter((q) => Math.abs(X(q[0]) - x) < w / 2); if (!near.length) return []; const top = Math.max(...near.map((q) => Y(q[2]))), low = Math.min(...near.map((q) => Y(q[1]))); return low - top > 2 ? [[x, (top + low) / 2, w]] as Box[] : []; }));
-  }
-  const tableXs = xs.length > 400 ? xs.filter((_, i) => i % Math.ceil(xs.length / 400) === 0) : xs;
 
   return (
     <figure className="chart">
@@ -227,15 +253,15 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
             <text key={k.x} x={X(k.x)} y={H - 8} textAnchor={X(k.x) > W - R - 24 ? "end" : X(k.x) < L + 16 ? "start" : "middle"} className="tick">{k.label}</text>
           ))}
           <g className="plot">
-          {bands.map((b) => <path key={b.id} d={bandPath(b.pts)} fill={b.color} opacity={b.strong ? 0.3 : 0.17} />)}
+          {bands.map((b, i) => <path key={b.id} d={bandPaths[i]} fill={b.color} opacity={b.strong ? 0.3 : 0.17} />)}
           {refs.filter((r) => !r.record && r.y > dom.lo && r.y < dom.hi).slice(0, 1).map((r) => <rect key="zone" x={L} width={W - L - R} y={T} height={Math.max(0, Y(r.y) - T)} className="flood-zone" />)}
-          {lines.filter((l) => l.area).map((l) => {
-            const id = `${tableId}${l.id}`, p = l.pts.filter((q): q is [number, number] => q[1] !== null);
-            return p.length > 1 && <g key={id}><defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={l.color} stopOpacity=".28" /><stop offset="1" stopColor={l.color} stopOpacity=".03" /></linearGradient></defs>
-              <path d={`${linePath(p)}L${X(p[p.length - 1][0]).toFixed(1)} ${H - B}L${X(p[0][0]).toFixed(1)} ${H - B}Z`} fill={`url(#${id})`} /></g>;
+          {areaPaths.map((a) => {
+            const id = `${tableId}${a.id}`;
+            return <g key={id}><defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={a.color} stopOpacity=".28" /><stop offset="1" stopColor={a.color} stopOpacity=".03" /></linearGradient></defs>
+              <path d={a.d} fill={`url(#${id})`} /></g>;
           })}
           {mark && <g><line x1={X(mark.x)} x2={X(mark.x)} y1={T - 6} y2={H - B} className="mark-line" /><text x={X(mark.x)} y={T - 11} textAnchor="middle" className="ref-label">{mark.label}</text></g>}
-          {lines.map((l) => l.dots ? <g key={l.id} fill={l.color} opacity={0.5}>{l.pts.map((p) => p[1] !== null && <circle key={p[0]} cx={X(p[0])} cy={Y(p[1])} r={W < 520 ? 2 : 3} />)}</g> : <path key={l.id} d={linePath(l.pts)} fill="none" stroke={l.color} strokeWidth={l.quiet ? 1.2 : l.thin ? 1.5 : l.bold ? 3.6 : 2.5} opacity={l.quiet ? 0.45 : 1} strokeDasharray={l.dash ? "6 4" : undefined} strokeLinejoin="round" strokeLinecap="round" />)}
+          {lines.map((l, i) => l.dots ? <g key={l.id} fill={l.color} opacity={0.5}>{l.pts.map((p) => p[1] !== null && <circle key={p[0]} cx={X(p[0])} cy={Y(p[1])} r={W < 520 ? 2 : 3} />)}</g> : <path key={l.id} d={linePaths[i]} fill="none" stroke={l.color} strokeWidth={l.quiet ? 1.2 : l.thin ? 1.5 : l.bold ? 3.6 : 2.5} opacity={l.quiet ? 0.45 : 1} strokeDasharray={l.dash ? "6 4" : undefined} strokeLinejoin="round" strokeLinecap="round" />)}
           </g>
           {refLabels.map((r) => (
             <g key={r.label}><line x1={L} x2={W - R} y1={Y(r.y)} y2={Y(r.y)} className={r.record ? "ref ref-record" : "ref"} /><text x={r.side === "end" ? W - R - 4 : L + 4} y={r.ty} textAnchor={r.side} className="ref-label">{r.text}</text></g>

@@ -6,13 +6,14 @@ const SEASONS = ["DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ", "JJA", "JAS", "ASO", 
 export type Oni = Map<number, number>;
 
 export function parseOni(text: string): { month: number; value: number }[] {
-  const rows = text.split("\n").flatMap((l) => {
+  const byMonth = new Map<number, number>();
+  for (const l of text.split("\n")) {
     const m = /^\s*([A-Z]{3})\s+(\d{4})\s+[\d.]+\s+(-?\d+\.\d+)\s*$/.exec(l);
     const k = m ? SEASONS.indexOf(m[1]) : -1, value = Number(m?.[3]);
-    return m && k >= 0 && Math.abs(value) < 6 ? [{ month: Number(m[2]) * 12 + k, value }] : [];
-  });
-  if (rows.length < 800) throw new Error("O arquivo do El Niño (NOAA) mudou de formato");
-  return rows;
+    if (m && k >= 0 && Math.abs(value) < 6) byMonth.set(Number(m[2]) * 12 + k, value);
+  }
+  if (byMonth.size < 800) throw new Error("O arquivo do El Niño (NOAA) mudou de formato");
+  return [...byMonth, ].map(([month, value]) => ({ month, value }));
 }
 
 export async function fetchOni() {

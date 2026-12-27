@@ -38,7 +38,10 @@ type Model = { rows: Row[]; x: (r: Row) => number[]; lambda: number; up: boolean
  */
 export function outlook<T>(station: T, s: Series, upstream: { station: T; series: Series }[] = [], oni: Oni = new Map()): Outlook<T> | null {
   if (!s.v.length) return null;
-  const day = lastDay(s), now = at(s, day)!, c = calendarIndex(day);
+  let day = lastDay(s);
+  while (day >= s.start && at(s, day) === null) day--;
+  if (day < s.start) return null;
+  const now = at(s, day)!, c = calendarIndex(day);
   const kind = c >= 305 || c < 166 ? "peak" : "low"; // 1/nov a 14/jun: próxima cheia
   const clamp = (x: number, own: number) => (kind === "peak" ? Math.max(x, own) : Math.min(x, own));
   const target = (y0: number): number | null => {

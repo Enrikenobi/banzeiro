@@ -32,6 +32,15 @@ describe("Regras dos alertas", () => {
     expect(run([...ramp(1800, 1800, 11), 1800 + 70]).fire).toEqual([]);
     expect(run(ramp(1800, 1802), ["rise"]).off).toEqual(["rise"]);
   });
+  it("exige confirmação em estação diária mesmo com lacuna de um dia, mas libera em semanal", () => {
+    const limit = riseLimit(serie([]))!;
+    // Estação diária com 1 dia sem leitura (gap=2) não dispara sem a leitura anterior confirmar.
+    const end = [...ramp(1800, 1800, 10), null, 1800 + limit + 5];
+    expect(run(end).fire).toEqual([]);
+    const weekly = stationBySlug("itapeua")!;
+    const s = serie(end);
+    expect(evaluate(weekly, s, new Set(), s.v.length - 1).fire).toMatchObject([{ kind: "rise" }]);
+  });
   it("ignora salto do sensor e leitura velha", () => {
     expect(run([...ramp(2600, 2600, 11), 2760]).fire).toEqual([]);
     expect(run([...ramp(2700, 2700, 11), 2760], ["near"]).fire).toEqual([]);

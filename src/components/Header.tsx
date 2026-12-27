@@ -36,13 +36,16 @@ export function Header({ lang }: { lang: Lang }) {
   const path = usePathname();
   const sheet = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [lastSt, setLastSt] = useState("manaus");
   const theme = useTheme(), dark = useDark();
   useEffect(() => { if (!document.querySelector(".encontro")) paintBar("--ceu"); }, []);
   const rest = path.replace(/^\/[a-z]{2}(?=\/|$)/, "");
   const parts = rest.split("/");
   const here = (parts[1] ?? "") as Key;
   const home = !parts[1];
-  const st = ["historico", "comparar", "estatisticas", "previsao"].includes(parts[1]) && parts[2] ? parts[2] : "manaus";
+  const activeSt = ["historico", "comparar", "estatisticas", "previsao"].includes(parts[1]) && parts[2] ? parts[2] : null;
+  useEffect(() => { if (activeSt) setLastSt(activeSt); }, [activeSt]);
+  const st = activeSt ?? lastSt;
   const label: Record<Key, string> = { "": t.nav.home, historico: t.nav.history, comparar: t.nav.compare, estatisticas: t.nav.stats, previsao: t.nav.forecast, mapa: t.nav.map, alertas: t.alerts.nav, sobre: t.nav.about };
   const href = (k: Key) => (k === "" ? `/${lang}` : k === "mapa" || k === "sobre" || k === "alertas" ? `/${lang}/${k}` : `/${lang}/${k}/${st}`);
 

@@ -1,22 +1,50 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { hasDb, query } from "./db";
 import { forecast } from "./forecast";
 import type { Oni } from "./oni";
 import { outlook } from "./outlook";
-import { buildSeries, despike, type Series } from "./series";
+import { buildSeries, despike, toDay, type Series } from "./series";
 import { STATIONS, type Station } from "./stations";
 import type { Hour, Kind } from "./weather";
 
 const EMPTY: Series = { start: 0, v: [] };
 
-export const getSeries = cache(async (code: string): Promise<Series> => {
+/** Leitura direta do banco, sem cache entre requisições. Usada logo após a coleta (alertas e registro de previsões). */
+export async function fetchSeries(code: string): Promise<Series> {
   if (!hasDb()) return EMPTY;
   const [r] = await query<{ txt: string | null }>(
     `SELECT string_agg(day::text || ':' || round(level_cm)::text, ',' ORDER BY day) AS txt FROM daily_levels
      WHERE station_code = $1 AND day >= $2::date`, [code, STATIONS.find((s) => s.code === code)?.since ?? "1900-01-01"]);
   if (!r?.txt) return EMPTY;
   return despike(buildSeries(r.txt.split(",").map((x) => { const [day, cm] = x.split(":"); return { day, cm: Number(cm) }; })));
+}
+
+const cachedSeries = unstable_cache(fetchSeries, ["series"], { revalidate: 900, tags: ["series"] });
+
+export const getSeries = cache(async (code: string): Promise<Series> => {
+  if (!hasDb()) return EMPTY;
+  return cachedSeries(code);
+});
+
+export type StationSummary = { code: string; first: number | null; last: number | null; days: number };
+
+const cachedSummaries = unstable_cache(async (): Promise<StationSummary[]> => {
+  const rows = await query<{ code: string; first: string | null; last: string | null; days: number }>(
+    `SELECT s.code, min(d.day)::text AS first, max(d.day)::text AS last, count(d.day)::int AS days
+     FROM unnest($1::text[], $2::date[]) AS s(code, since)
+     LEFT JOIN daily_levels d ON d.station_code = s.code AND d.day >= s.since
+     GROUP BY s.code`,
+    [STATIONS.map((s) => s.code), STATIONS.map((s) => s.since ?? "1900-01-01")],
+  );
+  return rows.map((r) => ({ code: r.code, first: r.first ? toDay(r.first) : null, last: r.last ? toDay(r.last) : null, days: Number(r.days) }));
+}, ["station-summaries"], { revalidate: 900, tags: ["series"] });
+
+/** Resumo leve por estação (primeiro dia, último dia e total), sem carregar o histórico inteiro. */
+export const getStationSummaries = cache(async (): Promise<Map<string, StationSummary>> => {
+  if (!hasDb()) return new Map();
+  return new Map((await cachedSummaries()).map((r) => [r.code, r]));
 });
 
 /** A estação e, depois dela, as que ficam rio acima, da mais perto à mais longe. */
@@ -26,10 +54,15 @@ const withUpstream = async (station: Station) => {
   return [station, own.series, rest] as const;
 };
 export const getForecast = cache(async (station: Station) => forecast(...(await withUpstream(station))));
+
+const cachedOni = unstable_cache(async (): Promise<[number, number][]> => {
+  const rows = await query<{ month: number; value: number }>(`SELECT month, value FROM oni`);
+  return rows.map((r) => [Number(r.month), Number(r.value)]);
+}, ["oni"], { revalidate: 3600, tags: ["oni"] });
+
 const getOni = cache(async (): Promise<Oni> => {
   if (!hasDb()) return new Map();
-  const rows = await query<{ month: number; value: number }>(`SELECT month, value FROM oni`);
-  return new Map(rows.map((r) => [Number(r.month), Number(r.value)]));
+  return new Map(await cachedOni());
 });
 export const getOutlook = cache(async (station: Station) => {
   const [args, oni] = await Promise.all([withUpstream(station), getOni()]);

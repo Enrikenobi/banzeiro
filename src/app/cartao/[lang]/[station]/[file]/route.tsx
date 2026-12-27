@@ -16,7 +16,7 @@ const TONE: Record<River, { bg: string; ink: string; line: string }> = {
 };
 const load = (name: string) => readFile(join(process.cwd(), "assets", name));
 let kept: Promise<[Buffer, Buffer, Buffer, Buffer, string]> | undefined;
-const assets = () => (kept ??= Promise.all([load("fontes/atkinson-400.woff"), load("fontes/atkinson-700.woff"), load("fontes/noto-sc-400.woff"), load("fontes/noto-sc-700.woff"), load("letreiro.png").then((b) => `data:image/png;base64,${b.toString("base64")}`)]));
+const assets = () => (kept ??= Promise.all([load("fontes/atkinson-400.woff"), load("fontes/atkinson-700.woff"), load("fontes/noto-sc-400.woff"), load("fontes/noto-sc-700.woff"), load("letreiro.png").then((b) => `data:image/png;base64,${b.toString("base64")}`)]).catch((e) => { kept = undefined; throw e; }));
 
 type Side = { station: Station; now: Today };
 const trend = (now: Today, t: Dict, f: Fmt) => now.d7 === null ? "" : Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) });
@@ -41,7 +41,7 @@ function Water({ side: { station, now }, t, f, width, big }: { side: Side; t: Di
 /** A régua da estação, com a água na altura de hoje entre a menor e a maior cota já medida. */
 function Gauge({ now, river, f }: { now: Today; river: River; f: Fmt }) {
   const lo = Math.floor(now.recordMin.min / 100), hi = Math.ceil(now.recordMax.max / 100), h = 440;
-  const y = (cm: number) => h - ((cm / 100 - lo) / (hi - lo)) * h;
+  const y = (cm: number) => h - ((cm / 100 - lo) / Math.max(1, hi - lo)) * h;
   const mark = (cm: number, year: number) => <div style={{ position: "absolute", display: "flex", right: 138, top: 48 + y(cm) - 22, fontSize: 28, background: TONE[river].bg, color: TONE[river].ink, padding: "2px 12px", borderRadius: 8 }}>{f.m(cm)} ({year})</div>;
   return (
     <div style={{ position: "absolute", right: 0, top: 0, width: 420, height: H, display: "flex" }}>

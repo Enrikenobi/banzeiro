@@ -2,8 +2,9 @@ import { generateVAPIDKeys, sendNotification } from "web-push";
 import { dicts, isLang, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import { evaluate, type Alert, type Kind } from "./alerts";
-import { getSeries } from "./data";
+import { fetchSeries } from "./data";
 import { query } from "./db";
+import { todayBr } from "./late";
 import { toDay } from "./series";
 import { SITE } from "./site";
 import { STATIONS, type Station } from "./stations";
@@ -58,23 +59,23 @@ export function message(lang: Lang, st: Station, a: Alert): Message {
   return { title: fill(t.push[a.kind], v), body: fill(a.kind === "rise" ? t.push.bodyRise : t.push.body, v), url: `/${lang}/previsao/${st.slug}`, tag: `${st.slug}-${a.kind}` };
 }
 
-export type Past = { slug: string; name: string } & Alert;
+export type Past = { id: number; slug: string; name: string } & Alert;
 export async function recent(limit = 8): Promise<Past[]> {
-  const rows = await query<{ station_code: string; kind: Kind; day: string; level_cm: number; change_cm: number | null }>(
-    `SELECT station_code, kind, day::text AS day, level_cm, change_cm FROM alerts ORDER BY id DESC LIMIT $1`, [limit]);
+  const rows = await query<{ id: number; station_code: string; kind: Kind; day: string; level_cm: number; change_cm: number | null }>(
+    `SELECT id, station_code, kind, day::text AS day, level_cm, change_cm FROM alerts ORDER BY id DESC LIMIT $1`, [limit]);
   return rows.flatMap((r) => {
     const st = STATIONS.find((s) => s.code === r.station_code);
-    return st ? [{ slug: st.slug, name: st.name, kind: r.kind, day: toDay(r.day), cm: Number(r.level_cm), change: r.change_cm === null ? null : Number(r.change_cm) }] : [];
+    return st ? [{ id: Number(r.id), slug: st.slug, name: st.name, kind: r.kind, day: toDay(r.day), cm: Number(r.level_cm), change: r.change_cm === null ? null : Number(r.change_cm) }] : [];
   });
 }
 
 /** Avalia as regras com as cotas do banco. A mudança de estado e o aviso são gravados juntos, uma vez só. */
 export async function checkAlerts() {
-  const today = Math.floor((Date.now() - 4 * 3_600_000) / 86_400_000);
+  const today = todayBr();
   const rows = await query<{ station_code: string; kind: Kind }>(`SELECT station_code, kind FROM alert_state`);
   for (const st of STATIONS) {
     const active = new Set(rows.filter((r) => r.station_code === st.code).map((r) => r.kind));
-    const { fire, on, off } = evaluate(st, await getSeries(st.code), active, today);
+    const { fire, on, off } = evaluate(st, await fetchSeries(st.code), active, today);
     if (off.length) await query(`DELETE FROM alert_state WHERE station_code = $1 AND kind = ANY($2::text[])`, [st.code, off]);
     for (const a of fire)
       await query(
@@ -87,30 +88,46 @@ export async function checkAlerts() {
 }
 
 /** Entrega os avisos das últimas 24 h a quem ainda não recebeu. O que sobrar fica para a próxima rodada. */
-export async function deliver(budgetMs = 60_000): Promise<number> {
+export async function deliver(budgetMs = 60_000, push: typeof send = send): Promise<number> {
   const started = Date.now();
   const alerts = await query<{ id: number; station_code: string; kind: Kind; day: string; level_cm: number; change_cm: number | null }>(
     `SELECT id, station_code, kind, day::text AS day, level_cm, change_cm FROM alerts WHERE created_at > now() - interval '24 hours' ORDER BY id`);
-  let sent = 0, firstFail = 0;
-  const failed = new Set<string>();
+  let sent = 0;
+  // Guarda por aparelho qual foi o primeiro aviso que falhou, para não repetir avisos já entregues nem enviar os seguintes antes do retry.
+  const failed = new Map<string, number>();
   for (const a of alerts) {
     const st = STATIONS.find((s) => s.code === a.station_code);
     if (!st) continue;
+    const alertId = Number(a.id);
     const alert: Alert = { kind: a.kind, day: toDay(a.day), cm: Number(a.level_cm), change: a.change_cm === null ? null : Number(a.change_cm) };
     while (Date.now() - started < budgetMs) {
       // Marca antes de enviar: duas rodadas ao mesmo tempo não repetem o aviso.
       const subs = await query<Sub & { lang: string; stations: string[] }>(
-        `UPDATE push_subs SET last_alert = $1 WHERE endpoint IN (SELECT endpoint FROM push_subs WHERE last_alert < $1 LIMIT 100 FOR UPDATE SKIP LOCKED)
-         RETURNING endpoint, p256dh, auth, lang, stations`, [a.id]);
+        `UPDATE push_subs SET last_alert = $1
+         WHERE endpoint IN (
+           SELECT endpoint FROM push_subs
+           WHERE last_alert < $1 AND $2 = ANY(stations) AND NOT (endpoint = ANY($3::text[]))
+           LIMIT 100 FOR UPDATE SKIP LOCKED
+         )
+         RETURNING endpoint, p256dh, auth, lang, stations`,
+        [alertId, st.slug, [...failed.keys()]],
+      );
       if (!subs.length) break;
-      const out = await Promise.all(subs.filter((s) => s.stations.includes(st.slug)).map(async (s) => ({ s, r: await send(s, message(isLang(s.lang) ? s.lang : "pt", st, alert)) })));
+      const out = await Promise.all(subs.map(async (s) => ({ s, r: await push(s, message(isLang(s.lang) ? s.lang : "pt", st, alert)) })));
       sent += out.filter((o) => o.r === "ok").length;
-      for (const o of out) if (o.r === "fail") { failed.add(o.s.endpoint); firstFail ||= a.id; }
+      for (const o of out) if (o.r === "fail" && !failed.has(o.s.endpoint)) failed.set(o.s.endpoint, alertId);
       const gone = out.filter((o) => o.r === "gone").map((o) => o.s.endpoint);
       if (gone.length) await query(`DELETE FROM push_subs WHERE endpoint = ANY($1::text[])`, [gone]);
     }
   }
-  // Falha passageira: desfaz a marca para tentar de novo na próxima rodada.
-  if (failed.size) await query(`UPDATE push_subs SET last_alert = $1 WHERE endpoint = ANY($2::text[])`, [firstFail - 1, [...failed]]);
+  // Falha passageira: volta a marca de cada aparelho individualmente para o aviso que falhou.
+  if (failed.size) {
+    await query(
+      `UPDATE push_subs AS p SET last_alert = x.v
+       FROM unnest($1::text[], $2::int[]) AS x(endpoint, v)
+       WHERE p.endpoint = x.endpoint`,
+      [[...failed.keys()], [...failed.values()].map((id) => id - 1)],
+    );
+  }
   return sent;
 }

@@ -2,6 +2,7 @@ import { MapView } from "@/components/MapView";
 import { StationTable } from "@/components/StationTable";
 import { today } from "@/lib/analysis";
 import { getAll } from "@/lib/data";
+import { todayBr } from "@/lib/late";
 import { meta, pageLang } from "@/lib/page";
 import { PageHead } from "@/components/PageHead";
 import { lastOfAll, mapStation } from "@/lib/view";
@@ -20,7 +21,7 @@ export default async function Page({ params }: P) {
     <div className="page-map">
     <PageHead title={t.map.title} text={t.map.text} />
     <div className="wrap wrap-wide">
-      <MapView lang={lang} end={end} stations={all.map((x) => mapStation(x.station, x.series, end))} />
+      <MapView lang={lang} end={end} todayDay={todayBr()} stations={all.map((x) => mapStation(x.station, x.series, end))} />
       <StationTable lang={lang} t={t} f={f} rows={all.map((x) => ({ station: x.station, now: today(x.series) }))} />
     </div>
     </div>

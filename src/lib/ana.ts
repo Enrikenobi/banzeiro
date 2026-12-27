@@ -44,13 +44,16 @@ export function parseHistory(xml: string): DailyRow[] {
 
 /** Leituras automáticas. A ANA informa o horário de Brasília. */
 export function parseTelemetry(xml: string): Reading[] {
-  const out: Reading[] = [];
+  const byTime = new Map<string, Reading>();
   for (const r of collect(parser.parse(xml), "DadosHidrometereologicos")) {
     const cm = num(r.Nivel);
     const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(String(r.DataHora ?? "").trim());
-    if (cm !== null && m) out.push({ at: `${m[1]}T${m[2]}:00-03:00`, cm });
+    if (cm !== null && m) {
+      const at = `${m[1]}T${m[2]}:00-03:00`;
+      byTime.set(at, { at, cm });
+    }
   }
-  return out.sort((a, b) => (a.at < b.at ? -1 : 1));
+  return [...byTime.values()].sort((a, b) => (a.at < b.at ? -1 : 1));
 }
 
 const median = (a: number[]) => {
@@ -89,9 +92,17 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function get(op: string, params: Record<string, string>, timeout = 90_000): Promise<string> {
   const job = queue.then(async () => {
     for (let attempt = 0; ; attempt++) {
-      const res = await fetch(`${BASE}/${op}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(timeout), cache: "no-store" });
-      if (res.ok) { const text = await res.text(); await wait(GAP); return text; }
-      if (attempt === 2) throw res.status === 429 ? new RateLimited(`ANA limitou os pedidos em ${op}`) : new Error(`ANA respondeu ${res.status} em ${op}`);
+      let res: Response;
+      try {
+        res = await fetch(`${BASE}/${op}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(timeout), cache: "no-store" });
+        if (res.ok) { const text = await res.text(); await wait(GAP); return text; }
+      } catch (e) {
+        if (attempt === 2) throw e;
+        await wait(5000 * (attempt + 1));
+        continue;
+      }
+      const retryable = res.status === 429 || res.status >= 500;
+      if (!retryable || attempt === 2) throw res.status === 429 ? new RateLimited(`ANA limitou os pedidos em ${op}`) : new Error(`ANA respondeu ${res.status} em ${op}`);
       const after = Number(res.headers.get("retry-after"));
       await wait(Math.min(after > 0 ? after * 1000 : 5000 * (attempt + 1), 30_000));
     }

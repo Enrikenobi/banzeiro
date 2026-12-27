@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
-import { ALERTS_KEY, claim, currentSub, saveSub } from "./alertsClient";
+import { clearAlerts, claim, currentSub, readAlerts, saveSub } from "./alertsClient";
 
 /** Código do link de quem cuida do site (#dono=…). O trecho depois do # não vai para o servidor nem para os registros. */
 const ownerCode = () => location.hash.match(/^#dono=([\w-]{20,})$/)?.[1];
@@ -17,7 +17,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem(ALERTS_KEY) ?? "null") as string[] | null;
+    const saved = readAlerts();
     if (saved?.length) setPick(saved);
     if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -53,7 +53,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
         if (!r.ok) throw new Error(String(r.status));
         await s.unsubscribe();
       }
-      localStorage.removeItem(ALERTS_KEY);
+      clearAlerts();
       setState("off"); setMsg(t.stopped);
     } catch (e) { console.warn(e); setMsg(t.error); } finally { setBusy(false); }
   };

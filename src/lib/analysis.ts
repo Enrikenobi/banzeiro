@@ -64,6 +64,23 @@ export function normals(s: Series, excludeYear: number): Normal {
   return n;
 }
 
+/** Média histórica de cada dia do ano numa janela de ±3 dias, em O(N) sem ordenação. */
+export function dailyMeans(s: Series, excludeYear = -1): number[] {
+  const sum = new Float64Array(365), cnt = new Int32Array(365);
+  s.v.forEach((x, i) => {
+    if (x === null) return;
+    const day = s.start + i;
+    if (yearOf(day) === excludeYear) return;
+    const c = calendarIndex(day);
+    sum[c] += x; cnt[c]++;
+  });
+  return Array.from({ length: 365 }, (_, c) => {
+    let ts = 0, tc = 0;
+    for (let k = -3; k <= 3; k++) { const j = (c + k + 365) % 365; ts += sum[j]; tc += cnt[j]; }
+    return tc ? ts / tc : NaN;
+  });
+}
+
 export type State = "low" | "normal" | "high" | "none";
 
 export type Today = {
@@ -78,7 +95,9 @@ export type Today = {
 
 export function today(s: Series): Today | null {
   if (!s.v.length) return null;
-  const day = lastDay(s);
+  let day = lastDay(s);
+  while (day >= s.start && at(s, day) === null) day--;
+  if (day < s.start) return null;
   const cm = at(s, day)!;
   const year = yearOf(day);
   const same: number[] = [];

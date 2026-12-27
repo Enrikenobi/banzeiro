@@ -55,7 +55,7 @@ function StationRow({ lang, t, section, slug }: { lang: Lang; t: Dict; section: 
 /** A régua da estação deitada: da menor à maior cota já medida, com a água até o nível de hoje. */
 function Rule({ now, t, f }: { now: Today; t: Dict; f: Fmt }) {
   const lo = Math.floor(now.recordMin.min / 100), hi = Math.ceil(now.recordMax.max / 100);
-  const at = (cm: number) => `${((cm / 100 - lo) / (hi - lo)) * 100}%`;
+  const at = (cm: number) => `${((cm / 100 - lo) / Math.max(1, hi - lo)) * 100}%`;
   const ends = [[t.home.recordLow, now.recordMin.min, yearOf(now.recordMin.minDay)], [t.home.recordHigh, now.recordMax.max, yearOf(now.recordMax.maxDay)]] as const;
   return (
     <div className="rule">

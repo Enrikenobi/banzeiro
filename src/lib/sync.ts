@@ -1,5 +1,6 @@
 import { RateLimited, cleanReadings, dailyFromReadings, fetchHistory, fetchTelemetry, type DailyRow, type Reading } from "./ana";
 import { query } from "./db";
+import { todayBr } from "./late";
 import { alignToPorto, fetchPorto } from "./porto";
 import { fetchBulletin, listBulletins, readingsFrom, type BulletinRow } from "./sgb";
 import { fetchOni } from "./oni";
@@ -14,7 +15,7 @@ async function claim(key: string, everyMinutes: number, retryMinutes: number) {
   const rows = await query(
     `INSERT INTO sync_jobs (key, last_started) VALUES ($1, now())
      ON CONFLICT (key) DO UPDATE SET last_started = now()
-     WHERE sync_jobs.last_started < now() - make_interval(mins => $3::int)
+     WHERE (sync_jobs.last_started IS NULL OR sync_jobs.last_started < now() - make_interval(mins => $3::int))
        AND (sync_jobs.last_success IS NULL OR sync_jobs.last_success < now() - make_interval(mins => $2::int))
      RETURNING key`,
     [key, everyMinutes, retryMinutes],
@@ -35,10 +36,19 @@ async function run(key: string, work: () => Promise<number>): Promise<SyncResult
   }
 }
 
+const SOURCE_RANK: Record<DailyRow["source"], number> = { sgb: 1, telemetria: 2, bruta: 3, porto: 4, consistida: 5 };
+
 export async function saveDaily(code: string, rows: DailyRow[]): Promise<number> {
+  // Evita erro 21000 do Postgres caso um lote traga dois valores para o mesmo dia.
+  const uniq = new Map<string, DailyRow>();
+  for (const r of rows) {
+    const old = uniq.get(r.day);
+    if (!old || SOURCE_RANK[r.source] >= SOURCE_RANK[old.source]) uniq.set(r.day, r);
+  }
+  const list = [...uniq.values()];
   let written = 0;
-  for (let i = 0; i < rows.length; i += 5000) {
-    const part = rows.slice(i, i + 5000);
+  for (let i = 0; i < list.length; i += 5000) {
+    const part = list.slice(i, i + 5000);
     const r = await query(
       `INSERT INTO daily_levels AS d (station_code, day, level_cm, source)
        SELECT $1, * FROM unnest($2::date[], $3::real[], $4::text[])
@@ -57,11 +67,14 @@ export async function saveDaily(code: string, rows: DailyRow[]): Promise<number>
 
 export async function saveReadings(code: string, rows: Reading[]) {
   if (!rows.length) return;
+  const uniq = new Map<string, Reading>();
+  for (const r of rows) uniq.set(r.at, r);
+  const list = [...uniq.values()];
   await query(
     `INSERT INTO readings (station_code, measured_at, level_cm)
      SELECT $1, * FROM unnest($2::timestamptz[], $3::real[])
      ON CONFLICT (station_code, measured_at) DO UPDATE SET level_cm = EXCLUDED.level_cm`,
-    [code, rows.map((r) => r.at), rows.map((r) => r.cm)],
+    [code, list.map((r) => r.at), list.map((r) => r.cm)],
   );
   await query(`DELETE FROM readings WHERE station_code = $1 AND measured_at < now() - interval '15 days'`, [code]);
 }
@@ -69,7 +82,7 @@ export async function saveReadings(code: string, rows: Reading[]) {
 async function syncHistory(st: Station) {
   // Na primeira vez traz tudo; depois só relê os últimos 3 anos, que ainda são revisados.
   const [{ n }] = await query<{ n: string }>(`SELECT count(*) AS n FROM daily_levels WHERE station_code = $1 AND source NOT IN ('telemetria', 'sgb')`, [st.code]);
-  const from = Number(n) > 0 ? isoDay(Math.floor(Date.now() / 86_400_000) - 1095) : "1900-01-01";
+  const from = Number(n) > 0 ? isoDay(todayBr() - 1095) : "1900-01-01";
   const rows = await fetchHistory(st.code, from);
   if (!rows.length && Number(n) === 0) throw new Error("A ANA não devolveu nenhuma cota histórica");
   return saveDaily(st.code, rows);
@@ -81,9 +94,6 @@ async function rangeOf(code: string) {
      FROM daily_levels WHERE station_code = $1 AND source IN ('bruta', 'consistida')`, [code]);
   return { last: r.last, range: Number(r.n) > 365 ? { min: Number(r.min), max: Number(r.max) } : null };
 }
-
-/** Hoje no horário de Brasília, em dias desde 1970. */
-const todayBr = () => Math.floor((Date.now() - 3 * 3_600_000) / 86_400_000);
 
 async function syncLive(st: Station) {
   const now = todayBr();
@@ -167,9 +177,20 @@ async function syncWeather() {
 export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   const started = Date.now();
   const out: SyncResult[] = [];
+  // Lê o estado de todas as tarefas em uma consulta só, evitando dezenas de idas ao banco quando nada venceu.
+  const jobs = new Map(
+    (await query<{ key: string; started: number | null; success: number | null }>(
+      `SELECT key, extract(epoch FROM now() - last_started)::float8 AS started, extract(epoch FROM now() - last_success)::float8 AS success FROM sync_jobs`,
+    )).map((r) => [r.key, { started: r.started === null ? null : Number(r.started), success: r.success === null ? null : Number(r.success) }]),
+  );
+  const due = (key: string, every: number, retry: number) => {
+    const j = jobs.get(key);
+    if (!j) return true;
+    return (j.started === null || j.started >= retry * 60) && (j.success === null || j.success >= every * 60);
+  };
   const paused = () => Date.now() - started > budgetMs || out.some((r) => r.limited);
   const step = async (key: string, every: number, retry: number, work: () => Promise<number>) => {
-    if (!paused() && (await claim(key, every, retry))) out.push(await run(key, work));
+    if (!paused() && due(key, every, retry) && (await claim(key, every, retry))) out.push(await run(key, work));
   };
   // O histórico vem antes: ele define a faixa usada para filtrar o sensor.
   for (const st of STATIONS) await step(`history:${st.code}`, 7 * 1440, 60, () => syncHistory(st));

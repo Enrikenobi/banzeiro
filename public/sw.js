@@ -1,5 +1,5 @@
 // Modo sem internet: a rede vem sempre primeiro para páginas e cotas; o que foi salvo só entra quando ela falha.
-const PAGES = "banzeiro-paginas-1", FILES = "banzeiro-arquivos-1", MAX_FILES = 260;
+const PAGES = "banzeiro-paginas-2", FILES = "banzeiro-arquivos-2", MAX_FILES = 260, MAX_PAGES = 60;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("banzeiro-") && k !== PAGES && k !== FILES) await caches.delete(k);
@@ -26,6 +26,8 @@ async function keepPage(url, res) {
   await c.put(url, res);
   const lang = new URL(url).pathname.match(/^\/([a-z]{2})(\/|$)/);
   if (lang) await c.put("/__idioma", new Response(lang[1]));
+  const keys = (await c.keys()).filter((k) => new URL(k.url).pathname !== "/__idioma");
+  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_PAGES))) await c.delete(k);
 }
 async function fresh(req) {
   const key = req.url.split("#")[0];
@@ -74,7 +76,8 @@ self.addEventListener("push", (e) => {
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = new URL(e.notification.data.url, location.origin).href;
+  const target = new URL(e.notification.data?.url || "/", location.origin);
+  const url = target.origin === location.origin ? target.href : `${location.origin}/`;
   e.waitUntil((async () => {
     for (const w of await self.clients.matchAll({ type: "window" })) {
       try { await w.focus(); await w.navigate(url); return; } catch { /* tenta a próxima janela */ }

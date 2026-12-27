@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECKED, forecast, rowsToLog } from "../src/lib/forecast";
+import { CHECKED, forecast, rowsToLog, solve } from "../src/lib/forecast";
 import { dayOf, toDay, type Series } from "../src/lib/series";
 
 const start = dayOf(1980, 0, 1), end = toDay("2026-12-24"), DELAY = 12;
@@ -33,6 +33,10 @@ describe("Previsão com estações rio acima", () => {
     const dead = forecast("baixo", make(down), [{ station: "cima", series: make(up, end - 40) }])!;
     expect(dead.inputs).toHaveLength(1);
     expect(dead.points[6].cm).toBeCloseTo(alone.points[6].cm);
+  });
+  it("solve não produz NaN em matriz singular", () => {
+    const x = solve([[1, 0], [0, 0]], [[3], [0]]);
+    expect(x).toEqual([[3], [0]]);
   });
   it("não inventa previsão com pouco histórico", () => {
     const s = make(down);

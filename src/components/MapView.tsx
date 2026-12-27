@@ -8,7 +8,7 @@ import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import type { State } from "@/lib/analysis";
 import type { River } from "@/lib/stations";
-import { daysSince, LATE } from "@/lib/late";
+import { LATE } from "@/lib/late";
 import { RIVER } from "./ticks";
 
 export type MapStation = {
@@ -46,7 +46,7 @@ const stateAt = (s: MapStation, i: number): State => {
 const reading = (s: MapStation, i: number) => { for (let k = i; k >= 0 && k > i - 8; k--) if (s.track[k] !== null) return s.track[k]; return null; };
 const frac = (s: MapStation, i: number) => { const x = reading(s, i); return x === null ? null : (x - s.lo) / Math.max(1, s.hi - s.lo); };
 
-export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStation[]; end: number }) {
+export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; stations: MapStation[]; end: number; todayDay?: number }) {
   // As imagens vêm junto com o HTML. Aqui, e não na página, para os links das outras telas não baixarem isso.
   preload("/mapa/previa.webp", { as: "image", fetchPriority: "high" });
   preload("/mapa/geral.webp", { as: "image" });
@@ -130,7 +130,7 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
   }, [stations, t]);
 
   // Leitura com mais de 10 dias: o marcador fica apagado. A partir de 3, a lista e a ficha avisam a idade.
-  const age = (s: MapStation) => (i === null && s.now ? daysSince(s.now.day) : 0);
+  const age = (s: MapStation) => (i === null && s.now ? todayDay - s.now.day : 0);
   const old = (s: MapStation) => i === null && !!s.now && end - s.now.day > 10;
   const view = (s: MapStation) => {
     if (old(s)) return { cm: s.now!.cm, state: "none" as State, h: (s.now!.cm - s.lo) / Math.max(1, s.hi - s.lo) };
@@ -139,12 +139,18 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
   };
 
   useEffect(() => {
+    if (!ready) return;
     for (const s of stations) {
       const mk = markers.current.get(s.slug), node = mk?.getElement(), pin = node?.querySelector<HTMLElement>(".pin");
       if (!mk || !node || !pin) continue;
-      const v = view(s);
+      const isOld = i === null && !!s.now && end - s.now.day > 10;
+      const v = isOld
+        ? { cm: s.now!.cm, state: "none" as State, h: (s.now!.cm - s.lo) / Math.max(1, s.hi - s.lo) }
+        : i === null
+          ? { cm: s.now?.cm ?? null, state: s.now?.state ?? ("none" as State), h: s.now ? (s.now.cm - s.lo) / Math.max(1, s.hi - s.lo) : null }
+          : { cm: reading(s, i), state: stateAt(s, i), h: frac(s, i) };
       node.classList.toggle("on", s.slug === sel);
-      pin.className = `pin pin-${v.state}${v.cm === null || old(s) ? " pin-empty" : ""}`;
+      pin.className = `pin pin-${v.state}${v.cm === null || isOld ? " pin-empty" : ""}`;
       pin.querySelector("i")!.style.transform = `scaleY(${Math.min(1, Math.max(0, v.h ?? 0)).toFixed(3)})`;
       const tip = mk.getTooltip()!;
       const html = `${s.name}<b>${v.cm === null ? "" : f.m(v.cm)}</b>`;
@@ -153,7 +159,7 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
       // Escondido, o nome não tem tamanho: ao aparecer, precisa ser medido e centrado de novo.
       if (s.slug === sel) tip.update();
     }
-  });
+  }, [ready, stations, sel, i, f, end]);
 
   useEffect(() => {
     if (!playing) return;

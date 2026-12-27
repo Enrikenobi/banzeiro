@@ -47,7 +47,7 @@ export function evaluate(st: Station, s: Series, active: Set<Kind>, today: numbe
   const limit = riseLimit(s);
   if (limit !== null && change !== null) {
     const p7 = near(s, day - gap - 7, 1), prevChange = p7 === null ? null : prev - p7;
-    if (!active.has("rise") && change >= limit && (gap > 1 || (prevChange !== null && prevChange >= 0.8 * limit))) {
+    if (!active.has("rise") && change >= limit && (st.weekly || (prevChange !== null && prevChange >= 0.8 * limit))) {
       on.push("rise");
       fire.push({ kind: "rise", day, cm, change });
     } else if (active.has("rise") && change < 0.6 * limit) off.push("rise");

@@ -20,19 +20,24 @@ type Step = { time: string; data: { instant: { details: { air_temperature?: numb
 
 export function parseWeather(body: unknown): Hour[] {
   const steps = (body as { properties?: { timeseries?: Step[] } })?.properties?.timeseries ?? [];
-  const out = steps.flatMap(({ time, data }): Hour[] => {
+  const byHour = new Map<number, Hour>();
+  for (const { time, data } of steps) {
     const next = data.next_1_hours ?? data.next_6_hours, temp = data.instant.details.air_temperature, symbol = next?.summary?.symbol_code;
-    if (!next || !symbol || temp === undefined || temp < 5 || temp > 50) return [];
+    if (!next || !symbol || temp === undefined || temp < 5 || temp > 50) continue;
     const wide = !data.next_1_hours;
-    return [{ at: Math.round(Date.parse(time) / 3_600_000), span: wide ? 6 : 1, temp, lo: Math.min(temp, (wide && next.details?.air_temperature_min) || temp), hi: Math.max(temp, (wide && next.details?.air_temperature_max) || temp), rain: next.details?.precipitation_amount ?? 0, kind: kindOf(symbol) }];
-  });
-  if (out.length < 24) throw new Error("A previsão do MET Norway mudou de formato");
-  return out;
+    const at = Math.round(Date.parse(time) / 3_600_000);
+    if (!Number.isFinite(at)) continue;
+    const prev = byHour.get(at);
+    if (prev && prev.span <= (wide ? 6 : 1)) continue;
+    byHour.set(at, { at, span: wide ? 6 : 1, temp, lo: Math.min(temp, (wide && next.details?.air_temperature_min) || temp), hi: Math.max(temp, (wide && next.details?.air_temperature_max) || temp), rain: next.details?.precipitation_amount ?? 0, kind: kindOf(symbol) });
+  }
+  if (byHour.size < 24) throw new Error("A previsão do MET Norway mudou de formato");
+  return [...byHour.values()].sort((a, b) => a.at - b.at);
 }
 
 export async function fetchWeather() {
-  // O serviço exige que cada site se identifique. Vai só o endereço, que é público.
-  const r = await fetch(URL_MET, { headers: { "User-Agent": `Banzeiro/1.0 ${SITE.replace("https://", "")}` }, signal: AbortSignal.timeout(15_000), cache: "no-store" });
+  // O serviço exige que cada site se identifique com endereço ou contato público.
+  const r = await fetch(URL_MET, { headers: { "User-Agent": `Banzeiro/1.0 (${SITE}; https://github.com/Enrikenobi/banzeiro)` }, signal: AbortSignal.timeout(15_000), cache: "no-store" });
   if (!r.ok) throw new Error(`MET Norway respondeu ${r.status}`);
   return parseWeather(await r.json());
 }

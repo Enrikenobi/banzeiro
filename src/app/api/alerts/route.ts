@@ -33,7 +33,10 @@ export async function POST(req: Request) {
       `INSERT INTO push_subs (endpoint, p256dh, auth, lang, stations, last_alert) VALUES ($1, $2, $3, $4, $5::text[], (SELECT coalesce(max(id), 0) FROM alerts))
        ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang, stations = EXCLUDED.stations`,
       [sub.endpoint, sub.p256dh, sub.auth, lang, slugs]);
-    if (typeof b.previous === "string" && b.previous !== sub.endpoint) await moveOwner(b.previous, sub.endpoint);
+    if (typeof b.previous === "string" && b.previous !== sub.endpoint) {
+      await moveOwner(b.previous, sub.endpoint);
+      await query(`DELETE FROM push_subs WHERE endpoint = $1`, [b.previous]);
+    }
     return json({ ok: true });
   } catch (e) { console.error(e); return json({ error: "Falha ao guardar" }, 500); }
 }

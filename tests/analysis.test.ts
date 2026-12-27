@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normals, quantile, similarYears, today, yearly } from "../src/lib/analysis";
+import { dailyMeans, normals, quantile, similarYears, today, yearly } from "../src/lib/analysis";
 import { outlook } from "../src/lib/outlook";
 import { at, buildSeries, despike, calendarIndex, dayOf, isoDay, lastDay, toDay, type Series } from "../src/lib/series";
 
@@ -83,6 +83,13 @@ describe("análise", () => {
     expect(isoDay(o.inputs[1].day)).toBe("2026-10-15");
     expect(o.mae).toBeLessThan(alone.mae * 0.5);
     expect(outlook("x", down, [], new Map([...oni].filter(([m]) => m < 2026 * 12)))!.inputs).toHaveLength(1);
+  });
+  it("dailyMeans bate exatamente com normals().mean e today tolera nulls no fim", () => {
+    const fast = dailyMeans(s, -1), full = normals(s, -1).mean;
+    for (let i = 0; i < 365; i++) expect(fast[i]).toBeCloseTo(full[i], 10);
+    const withTrail: Series = { start: s.start, v: [...s.v, null, null] };
+    expect(today(withTrail)?.day).toBe(lastDay(s));
+    expect(today({ start: 0, v: [null, null] })).toBeNull();
   });
   it("não inventa previsão com pouco histórico", () => {
     expect(similarYears(river(2022, "2026-12-24"))).toBeNull();

@@ -27,4 +27,9 @@ describe("ANA", () => {
     expect(c.map((r) => r.cm)).toEqual([1600, 1601]);
     expect(dailyFromReadings(c)).toEqual([{ day: "2026-12-24", cm: 1601, source: "telemetria" }]);
   });
+  it("deduplica leituras no mesmo minuto mantendo a mais recente", () => {
+    const x = (t: string, n: string) => `<DadosHidrometereologicos><DataHora>${t}</DataHora><Nivel>${n}</Nivel></DadosHidrometereologicos>`;
+    const rs = parseTelemetry(wrap(x("2026-12-24 08:00:00", "1600") + x("2026-12-24 08:00:45", "1605")));
+    expect(rs).toEqual([{ at: "2026-12-24T08:00:00-03:00", cm: 1605 }]);
+  });
 });

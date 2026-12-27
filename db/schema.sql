@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS stations (
 -- Uma cota por dia. "source" é consistida | porto | bruta | telemetria | sgb (da mais para a menos confiável).
 CREATE TABLE IF NOT EXISTS daily_levels (
   station_code text NOT NULL REFERENCES stations(code), day date NOT NULL, level_cm real NOT NULL,
-  source text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (station_code, day)
+  source text NOT NULL CHECK (source IN ('sgb', 'telemetria', 'bruta', 'porto', 'consistida')),
+  updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (station_code, day)
 );
 -- Leituras automáticas recentes, com hora.
 CREATE TABLE IF NOT EXISTS readings (
@@ -35,15 +36,20 @@ ON CONFLICT (code) DO NOTHING;
 -- Alertas no celular. "app_keys" guarda o par de chaves das notificações, criado pelo próprio site.
 CREATE TABLE IF NOT EXISTS app_keys (name text PRIMARY KEY, value text NOT NULL);
 CREATE TABLE IF NOT EXISTS alerts (
-  id serial PRIMARY KEY, station_code text NOT NULL REFERENCES stations(code), kind text NOT NULL,
+  id serial PRIMARY KEY, station_code text NOT NULL REFERENCES stations(code),
+  kind text NOT NULL CHECK (kind IN ('near', 'flood', 'severe', 'rise')),
   day date NOT NULL, level_cm real NOT NULL, change_cm real, created_at timestamptz NOT NULL DEFAULT now()
 );
 -- Avisos já dados e ainda valendo; a linha sai quando o rio baixa.
 CREATE TABLE IF NOT EXISTS alert_state (station_code text NOT NULL REFERENCES stations(code), kind text NOT NULL, PRIMARY KEY (station_code, kind));
 CREATE TABLE IF NOT EXISTS push_subs (
-  endpoint text PRIMARY KEY, p256dh text NOT NULL, auth text NOT NULL, lang text NOT NULL, stations text[] NOT NULL,
+  endpoint text PRIMARY KEY, p256dh text NOT NULL, auth text NOT NULL,
+  lang text NOT NULL CHECK (lang IN ('pt', 'en', 'es', 'zh')), stations text[] NOT NULL,
   last_alert int NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS alerts_created_at_idx ON alerts (created_at DESC);
+CREATE INDEX IF NOT EXISTS push_subs_last_alert_idx ON push_subs (last_alert);
+CREATE INDEX IF NOT EXISTS push_subs_stations_idx ON push_subs USING gin (stations);
 -- A primeira previsão de cada dia, como foi publicada, para medir o acerto depois. "base_cm" é a cota do dia em que foi feita.
 CREATE TABLE IF NOT EXISTS forecasts (
   station_code text NOT NULL REFERENCES stations(code), made_day date NOT NULL, horizon int NOT NULL,

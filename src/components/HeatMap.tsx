@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { formatter } from "@/i18n/format";
-import { normals } from "@/lib/analysis";
+import { dailyMeans } from "@/lib/analysis";
 import { calendarIndex, dayOf, lastDay, yearOf, type Series } from "@/lib/series";
 import { useWidth } from "./Chart";
 import { Loading } from "./Loading";
@@ -45,16 +45,17 @@ function Heat({ lang, s }: { lang: Lang; s: Series }) {
   const H = rh * rows;
 
   const grid = useMemo(() => {
-    const norm = normals(s, -1);
+    const mean = dailyMeans(s, -1);
     const cm: (number | null)[] = new Array(rows * 365).fill(null), diff: (number | null)[] = [...cm];
     s.v.forEach((x, i) => {
       if (x === null) return;
-      const d = s.start + i, k = (yearOf(d) - y0) * 365 + calendarIndex(d);
-      cm[k] = x; diff[k] = Math.round(x - norm.mean[calendarIndex(d)]);
+      const d = s.start + i, c = calendarIndex(d), k = (yearOf(d) - y0) * 365 + c;
+      cm[k] = x; diff[k] = Math.round(x - mean[c]);
     });
     const abs = diff.filter((x): x is number => x !== null).map(Math.abs).sort((a, b) => a - b);
     const vals = cm.filter((x): x is number => x !== null).sort((a, b) => a - b);
-    return { cm, diff, top: Math.max(50, Math.ceil(abs[Math.floor(abs.length * 0.98)] / 50) * 50), lo: vals[0], hi: vals[vals.length - 1] };
+    const p98 = abs.length ? abs[Math.floor(abs.length * 0.98)] : 50;
+    return { cm, diff, top: Math.max(50, Math.ceil(p98 / 50) * 50), lo: vals[0] ?? 0, hi: vals[vals.length - 1] ?? 1 };
   }, [s, rows, y0]);
 
   useEffect(() => {

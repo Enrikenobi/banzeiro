@@ -15,7 +15,7 @@ export type Side = { station: Station; now: Today | null; read?: { day: number; 
 
 // Alturas da cena, em % a partir do fundo: a mínima histórica e a cheia histórica.
 const LOW = 38, HIGH = 63;
-const pos = (cm: number, now: Today) => LOW + ((cm - now.recordMin.min) / (now.recordMax.max - now.recordMin.min)) * (HIGH - LOW);
+const pos = (cm: number, now: Today) => LOW + ((cm - now.recordMin.min) / Math.max(1, now.recordMax.max - now.recordMin.min)) * (HIGH - LOW);
 
 /** Quanto mais o rio sobe em 7 dias, mais depressa a água corre: parado, a 60% do passo normal; subindo 1,5 m ou mais, ao dobro. */
 const pace = (d7: number) => Math.min(2, Math.max(0.6, 0.6 + d7 / 107)).toFixed(2);

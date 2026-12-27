@@ -63,13 +63,13 @@ const plain = (s: string) => s.normalize("NFD").replace(/[^a-z]/gi, "").toLowerC
  * da semana anterior com data nova; valor idêntico em data diferente é descartado.
  */
 export function readingsFrom(bulletins: BulletinRow[][], name: string): DailyRow[] {
-  const out: DailyRow[] = [];
+  const out = new Map<string, DailyRow>();
   let prev: BulletinRow | undefined;
   for (const b of bulletins) {
     const row = b.find((r) => plain(r.name) === plain(name));
     if (!row) continue;
-    if (prev?.cm !== row.cm) out.push({ day: row.day, cm: row.cm, source: "sgb" });
+    if (prev?.cm !== row.cm) out.set(row.day, { day: row.day, cm: row.cm, source: "sgb" });
     prev = row;
   }
-  return out;
+  return [...out.values()];
 }

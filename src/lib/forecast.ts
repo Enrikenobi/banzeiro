@@ -34,13 +34,14 @@ export function solve(A: number[][], B: number[][]): number[][] {
     let p = i;
     for (let j = i + 1; j < n; j++) if (Math.abs(m[j][i]) > Math.abs(m[p][i])) p = j;
     [m[i], m[p]] = [m[p], m[i]];
+    if (Math.abs(m[i][i]) < 1e-12) continue;
     for (let j = 0; j < n; j++) {
       if (j === i) continue;
       const f = m[j][i] / m[i][i];
       if (f) for (let k = i; k < m[j].length; k++) m[j][k] -= f * m[i][k];
     }
   }
-  return m.map((r, i) => r.slice(n).map((x) => x / r[i]));
+  return m.map((r, i) => r.slice(n).map((x) => (Math.abs(r[i]) < 1e-12 ? 0 : x / r[i])));
 }
 
 type Row = { q: number; x: number[]; y: number[] };

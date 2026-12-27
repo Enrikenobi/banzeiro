@@ -17,4 +17,9 @@ describe("Boletim do SGB", () => {
     const r = readingsFrom([b("2026-01-13", 686), b("2026-01-20", 686), [], b("2026-01-27", 784)], "Itapeua (Solimoes)");
     expect(r.map((x) => [x.day, x.cm])).toEqual([["2026-01-13", 686], ["2026-01-27", 784]]);
   });
+  it("deduplica retificações na mesma data mantendo o boletim mais recente", () => {
+    const b = (day: string, cm: number) => [{ name: "Itapeuá (Solimões)", day, cm }];
+    const r = readingsFrom([b("2026-01-20", 686), b("2026-01-20", 692)], "Itapeua (Solimoes)");
+    expect(r).toEqual([{ day: "2026-01-20", cm: 692, source: "sgb" }]);
+  });
 });

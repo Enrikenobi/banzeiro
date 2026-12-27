@@ -1,5 +1,5 @@
 import "server-only";
-import { getSeries } from "./data";
+import { fetchSeries } from "./data";
 import { query } from "./db";
 import { forecast, MAX_LAG, rowsToLog } from "./forecast";
 import { isoDay, lastDay, toDay, type Series } from "./series";
@@ -16,9 +16,9 @@ export async function logForecasts(): Promise<number> {
     `SELECT d.station_code AS code, max(d.day)::text AS day FROM daily_levels d
      LEFT JOIN sync_jobs j ON j.key = 'forecast:' || d.station_code
      GROUP BY d.station_code, j.cursor_day
-     HAVING max(d.day) > coalesce(j.cursor_day, '1900-01-01') AND max(d.day) >= current_date - $1::int`, [MAX_LAG]);
+     HAVING max(d.day) > coalesce(j.cursor_day, '1900-01-01') AND max(d.day) >= (now() AT TIME ZONE 'America/Sao_Paulo')::date - $1::int`, [MAX_LAG]);
   const loaded = new Map<string, Promise<Series>>();
-  const load = (code: string) => { let s = loaded.get(code); if (!s) loaded.set(code, (s = getSeries(code))); return s; };
+  const load = (code: string) => { let s = loaded.get(code); if (!s) loaded.set(code, (s = fetchSeries(code))); return s; };
   let saved = 0;
   for (const { code } of rows) {
     const st = STATIONS.find((s) => s.code === code);
@@ -41,13 +41,15 @@ export async function logForecasts(): Promise<number> {
 export type Score = { h: number; n: number; err: number; naive: number; inside: number };
 /** Desde quando as previsões são guardadas e, por prazo, como elas se saíram nos dias que já passaram. */
 export async function getRecord(code: string): Promise<{ since: number; scores: Score[] } | null> {
-  const [first] = await query<{ day: string | null }>(`SELECT min(made_day)::text AS day FROM forecasts WHERE station_code = $1`, [code]);
-  if (!first?.day) return null;
   // O dia de hoje fica de fora: a cota dele ainda pode mudar.
-  const rows = await query<Record<"h" | "n" | "err" | "naive" | "inside", string | number>>(
-    `SELECT f.horizon AS h, count(*) AS n, avg(abs(d.level_cm - f.cm)) AS err, avg(abs(d.level_cm - f.base_cm)) AS naive,
-            count(*) FILTER (WHERE d.level_cm BETWEEN f.lo AND f.hi) AS inside
-     FROM forecasts f JOIN daily_levels d ON d.station_code = f.station_code AND d.day = f.made_day + f.horizon
-     WHERE f.station_code = $1 AND d.day < (now() AT TIME ZONE 'America/Sao_Paulo')::date GROUP BY f.horizon ORDER BY f.horizon`, [code]);
+  const [[first], rows] = await Promise.all([
+    query<{ day: string | null }>(`SELECT min(made_day)::text AS day FROM forecasts WHERE station_code = $1`, [code]),
+    query<Record<"h" | "n" | "err" | "naive" | "inside", string | number>>(
+      `SELECT f.horizon AS h, count(*) AS n, avg(abs(d.level_cm - f.cm)) AS err, avg(abs(d.level_cm - f.base_cm)) AS naive,
+              count(*) FILTER (WHERE d.level_cm BETWEEN f.lo AND f.hi) AS inside
+       FROM forecasts f JOIN daily_levels d ON d.station_code = f.station_code AND d.day = f.made_day + f.horizon
+       WHERE f.station_code = $1 AND d.day < (now() AT TIME ZONE 'America/Sao_Paulo')::date GROUP BY f.horizon ORDER BY f.horizon`, [code]),
+  ]);
+  if (!first?.day) return null;
   return { since: toDay(first.day), scores: rows.map((r) => ({ h: Number(r.h), n: Number(r.n), err: Number(r.err), naive: Number(r.naive), inside: Number(r.inside) })) };
 }

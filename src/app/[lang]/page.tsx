@@ -7,7 +7,7 @@ import { today } from "@/lib/analysis";
 import { getAll, getForecast, getLatestReadings, getSeries, getWeather } from "@/lib/data";
 import { card, meta, pageLang } from "@/lib/page";
 import { isoDay } from "@/lib/series";
-import { NEGRO, shortName, STATIONS, type Station } from "@/lib/stations";
+import { NEGRO, SOLIMOES, shortName, STATIONS, type Station } from "@/lib/stations";
 import { yearData } from "@/lib/view";
 import { byDay } from "@/lib/weather";
 
@@ -29,17 +29,23 @@ export async function generateMetadata({ params }: P) {
 
 export default async function Home({ params }: P) {
   const { lang, t, f } = await pageLang(params);
-  const [all, readings, hours] = await Promise.all([getAll(), getLatestReadings(), getWeather()]);
+  const [pair, readings, hours, fcNegro, fcSolimoes] = await Promise.all([
+    getAll([NEGRO, SOLIMOES]),
+    getLatestReadings(),
+    getWeather(),
+    getForecast(NEGRO),
+    getForecast(SOLIMOES),
+  ]);
+  const forecasts = [fcNegro, fcSolimoes];
   const days = byDay(hours, Math.floor((Date.now() / 3_600_000 - 4) / 24), 5);
-  const main = all.slice(0, 2).map(({ station, series }) => {
+  const main = pair.map(({ station, series }, idx) => {
     const now = today(series);
     const r = readings[station.code];
     // O dia da série segue o horário de Brasília, como na ANA; na tela vale o de Manaus.
     const sameDay = now && r && new Date(Date.parse(r.at) - 3 * 3_600_000).toISOString().slice(0, 10) === isoDay(now.day);
-    return { station, series, now, read: sameDay ? { day: Math.floor((Date.parse(r.at) - 4 * 3_600_000) / 86_400_000), time: f.time(r.at) } : undefined };
+    return { station, series, now, fc: forecasts[idx], read: sameDay ? { day: Math.floor((Date.parse(r.at) - 4 * 3_600_000) / 86_400_000), time: f.time(r.at) } : undefined };
   });
-  const withData = main.filter((m) => m.now);
-  const next = await Promise.all(withData.map(async (m) => ({ ...m, fc: await getForecast(m.station) })));
+  const next = main.filter((m) => m.now);
   return (
     <>
       <JsonLd data={website(lang)} />

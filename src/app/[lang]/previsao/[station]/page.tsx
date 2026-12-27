@@ -5,6 +5,7 @@ import { Tex, texNum } from "@/components/Tex";
 import { fill } from "@/i18n/format";
 import { similarYears } from "@/lib/analysis";
 import { getForecast, getOutlook, getSeries } from "@/lib/data";
+import { daysSince } from "@/lib/late";
 import { getRecord } from "@/lib/record";
 import { pageStation, stationMeta } from "@/lib/page";
 import { at, lastDay, yearOf } from "@/lib/series";
@@ -18,11 +19,11 @@ export async function generateMetadata({ params }: P) {
 export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);
   const c = t.forecast;
-  const s = await getSeries(station.code);
-  const fc = await getForecast(station), ol = await getOutlook(station), sim = similarYears(s), rec = await getRecord(station.code);
+  const [s, fc, ol, rec] = await Promise.all([getSeries(station.code), getForecast(station), getOutlook(station), getRecord(station.code)]);
+  const sim = similarYears(s);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
   if (!fc) return <>{head}<div className="wrap"><p className="note">{s.v.length ? t.notEnough : t.noData}</p></div></>;
-  const old = Date.now() / 86_400_000 - fc.day > 10;
+  const old = daysSince(fc.day) > 10;
   const p = (h: number) => fc.points[h - 1];
   const past = Array.from({ length: 60 }, (_, i) => at(s, fc.day - 59 + i));
   const num = (x: number) => f.n(x, 2);
