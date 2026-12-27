@@ -30,10 +30,11 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
   const flowL = 0.85 + (pL - 0.6) * 0.25;
   const flowR = 1.45 + (pR - 0.6) * 0.55;
   // Uma embarcação por vez: recreio, lancha e canoa se revezam neste ciclo, mais curto quando os rios correm mais.
-  const tCross = (260 / (0.62 + 0.13 * flowL + 0.14 * flowR)).toFixed(1);
+  const tCross = (225 / (0.62 + 0.13 * flowL + 0.14 * flowR)).toFixed(1);
   const tStroke = (2.75 - (pR - 0.6) * 0.32).toFixed(2);
   const crossStyle = {
     "--lvl-l": `${levelL}%`,
+    "--lvl-r": `${levelR}%`,
     "--dy": `${(levelL - levelR).toFixed(2)}%`,
     "--t-cross": `${tCross}s`,
     "--t-stroke": `${tStroke}s`,
@@ -53,6 +54,8 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
       <Birds />
       <Forest />
       <Rain />
+      {/* A casa fica na margem, atrás de quem passa. */}
+      <div className="shore" style={crossStyle} aria-hidden><House /></div>
       <div className="crossing" style={crossStyle} aria-hidden>
         <div className="lane lane-b"><div className="boat-sm"><BoatSmall /><BoatSmallLights /><WakeFast /></div></div>
         <div className="lane lane-a"><div className="boat"><Boat /><BoatLights /><Wake /></div></div>
@@ -85,7 +88,6 @@ function Water({ side: { station, now, read }, level, t, f, right }: { side: Sid
       <div className="body">
         <div className="wave-clip wave-far" aria-hidden><Wave /></div>
         {right && <Boto />}
-        {right && <div className="afloat" aria-hidden><House /></div>}
         <div className="wave-clip" aria-hidden><Wave /></div>
         <div className="flow" aria-hidden><svg className="ripples"><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
           <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg><Drops id={right ? "dr" : "dl"} /><Glitter houseGlow={right} /></div>

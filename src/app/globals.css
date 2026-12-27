@@ -144,57 +144,43 @@ html:has(.sheet[open]) { overflow: hidden; }
 .eddy { animation: girar 7s ease-in-out infinite alternate; } .eddy-b { animation-duration: 9s; animation-direction: alternate-reverse; } @keyframes girar { from { transform: translate(-3px, -7px); } to { transform: translate(4px, 9px); } }
 .water-negro .ripples path { stroke: #6B3B25; } .water-solimoes .ripples path { stroke: #E3B06C; } .ripples { opacity: .55; }
 .boat, .boat-sm, .house { position: absolute; animation: boiar 5s ease-in-out infinite alternate; }
-/* O que fica abaixo da linha d'água fica atrás da água e das ondas da frente. */
-.afloat { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 240px; overflow: hidden; pointer-events: none; }
-.crossing { position: absolute; inset: 0; pointer-events: none; overflow: hidden; animation: chegar-rio 1.4s .45s var(--sai) backwards; }
+/* A margem do Solimões. O que fica abaixo da linha d'água é cortado. */
+.shore { position: absolute; right: 0; width: 50%; bottom: calc(var(--lvl-r) - 1px); height: 240px; overflow: hidden; pointer-events: none; animation: chegar-rio 1.4s .45s var(--sai) backwards; }
+.crossing { --scale: 1; position: absolute; inset: 0; pointer-events: none; overflow: hidden; animation: chegar-rio 1.4s .45s var(--sai) backwards; }
 @keyframes chegar-rio { from { opacity: 0; transform: translateY(3.5%); } }
 .crossing-glow { display: none; opacity: .48; } [data-sky="night"] .crossing-glow { display: block; }
 .lane { position: absolute; inset: 0; pointer-events: none; }
-/* Uma embarcação por vez. Sai do Negro, passa por trás da régua, dá meia-volta antes da casa e retorna; só então sai a próxima. */
-.lane { visibility: hidden; animation: var(--t-cross, 260s) calc(var(--t-cross, 260s) * -.045) linear infinite; }
-.lane-a { animation-name: ida-recreio; } .lane-b { animation-name: ida-lancha; } .lane-canoe { animation-name: ida-canoa; }
-@keyframes ida-recreio {
+/* Uma embarcação por vez, de uma borda à outra, na frente da casa. O recreio sobe do Negro; a lancha e a canoa descem do Solimões. */
+.lane { visibility: hidden; animation: calc(var(--t-cross, 225s) * var(--scale)) calc(var(--t-cross, 225s) * var(--scale) * -.045) linear infinite; }
+.lane-a { animation-name: cruzar-recreio; } .lane-b { animation-name: cruzar-lancha; } .lane-canoe { animation-name: cruzar-canoa; }
+@keyframes cruzar-recreio {
   0% { visibility: visible; transform: translate3d(-240px, 0, 0); }
-  12.9%, 23.1% { transform: translate3d(calc(46% - 110px), 0, 0); }
-  15.1%, 20.9% { transform: translate3d(calc(54% - 90px), var(--dy), 0); }
-  18% { transform: translate3d(60%, var(--dy), 0); }
-  36% { visibility: visible; transform: translate3d(-240px, 0, 0); }
-  36.1%, 100% { visibility: hidden; transform: translate3d(-240px, 0, 0); }
+  14.4% { transform: translate3d(calc(46% - 110px), 0, 0); }
+  16.8% { transform: translate3d(calc(54% - 90px), var(--dy), 0); }
+  36% { visibility: visible; transform: translate3d(calc(100% + 290px), var(--dy), 0); }
+  36.1%, 100% { visibility: hidden; transform: translate3d(calc(100% + 290px), var(--dy), 0); }
 }
-@keyframes ida-lancha {
-  0%, 38.9% { visibility: hidden; transform: translate3d(-340px, 0, 0); }
-  39% { visibility: visible; transform: translate3d(-340px, 0, 0); }
-  43.7%, 47.3% { transform: translate3d(calc(46% - 77px), 0, 0); }
-  44.5%, 46.5% { transform: translate3d(calc(54% - 63px), var(--dy), 0); }
-  45.5% { transform: translate3d(61%, var(--dy), 0); }
-  52% { visibility: visible; transform: translate3d(-340px, 0, 0); }
-  52.1%, 100% { visibility: hidden; transform: translate3d(-340px, 0, 0); }
+@keyframes cruzar-lancha {
+  0%, 39.9% { visibility: hidden; transform: translate3d(calc(100% + 20px), var(--dy), 0); }
+  40% { visibility: visible; transform: translate3d(calc(100% + 20px), var(--dy), 0); }
+  45.3% { transform: translate3d(calc(54% - 63px), var(--dy), 0); }
+  46.3% { transform: translate3d(calc(46% - 77px), 0, 0); }
+  53% { visibility: visible; transform: translate3d(-340px, 0, 0); }
+  53.1%, 100% { visibility: hidden; transform: translate3d(-340px, 0, 0); }
 }
-@keyframes ida-canoa {
-  0%, 54.9% { visibility: hidden; transform: translate3d(-160px, 0, 0); }
-  55% { visibility: visible; transform: translate3d(-160px, 0, 0); }
-  70%, 82% { transform: translate3d(calc(46% - 77px), 0, 0); }
-  72.6%, 79.4% { transform: translate3d(calc(54% - 63px), var(--dy), 0); }
-  76% { transform: translate3d(64%, var(--dy), 0); }
+@keyframes cruzar-canoa {
+  0%, 56.9% { visibility: hidden; transform: translate3d(calc(100% + 20px), var(--dy), 0); }
+  57% { visibility: visible; transform: translate3d(calc(100% + 20px), var(--dy), 0); }
+  75.4% { transform: translate3d(calc(54% - 63px), var(--dy), 0); }
+  78.6% { transform: translate3d(calc(46% - 77px), 0, 0); }
   97% { visibility: visible; transform: translate3d(-160px, 0, 0); }
   97.1%, 100% { visibility: hidden; transform: translate3d(-160px, 0, 0); }
 }
-/* A meia-volta. O recreio foi desenhado virado para a direita; a lancha e a canoa, para a esquerda. */
-@keyframes virar-recreio { 0%, 17.7% { scale: 1 1; } 18.3%, 36% { scale: -1 1; } 36.1%, 100% { scale: 1 1; } }
-@keyframes virar-lancha { 0%, 45.3% { scale: -1 1; } 45.7%, 52% { scale: 1 1; } 52.1%, 100% { scale: -1 1; } }
-@keyframes virar-canoa { 0%, 75.7% { scale: -1 1; } 76.3%, 97% { scale: 1 1; } 97.1%, 100% { scale: -1 1; } }
-/* No celular não cabe a volta completa sem encostar na casa: elas ficam no Negro. */
-@media (max-width: 640px) {
-  .lane-a { animation-name: ida-recreio-perto; } .lane-b { animation-name: ida-lancha-perto; } .lane-canoe { animation-name: ida-canoa-perto; }
-  @keyframes ida-recreio-perto { 0% { visibility: visible; transform: translateX(-150px); } 18% { transform: translateX(calc(50% - 40px - clamp(92px, 24vw, 136px))); } 36% { visibility: visible; transform: translateX(-150px); } 36.1%, 100% { visibility: hidden; transform: translateX(-150px); } }
-  @keyframes ida-lancha-perto { 0%, 38.9% { visibility: hidden; transform: translateX(-230px); } 39% { visibility: visible; transform: translateX(-230px); } 45.5% { transform: translateX(calc(50% - 40px - clamp(66px, 18vw, 98px))); } 52% { visibility: visible; transform: translateX(-230px); } 52.1%, 100% { visibility: hidden; transform: translateX(-230px); } }
-  @keyframes ida-canoa-perto { 0%, 54.9% { visibility: hidden; transform: translateX(-90px); } 55% { visibility: visible; transform: translateX(-90px); } 76% { transform: translateX(calc(50% - 40px - clamp(52px, 14.5vw, 76px))); } 97% { visibility: visible; transform: translateX(-90px); } 97.1%, 100% { visibility: hidden; transform: translateX(-90px); } }
-}
-.boat { left: 0; bottom: calc(var(--lvl-l) - 3px); width: clamp(100px, 15vw, 214px); animation: boiar 5s ease-in-out infinite alternate, virar-recreio var(--t-cross, 260s) calc(var(--t-cross, 260s) * -.045) linear infinite; } .boat > svg:first-child { display: block; width: 100%; }
-.boat-sm { left: 0; bottom: calc(var(--lvl-l) + 1px); width: clamp(72px, 10vw, 144px); animation: planar 1.35s ease-in-out infinite alternate, virar-lancha var(--t-cross, 260s) calc(var(--t-cross, 260s) * -.045) linear infinite; transform-origin: 50% 85%; } .boat-sm > svg:first-child { display: block; width: 100%; }
+.boat { left: 0; bottom: calc(var(--lvl-l) - 3px); width: clamp(100px, 15vw, 214px); animation: boiar 5s ease-in-out infinite alternate; } .boat > svg:first-child { display: block; width: 100%; }
+.boat-sm { left: 0; bottom: calc(var(--lvl-l) + 1px); width: clamp(72px, 10vw, 144px); animation: planar 1.35s ease-in-out infinite alternate; transform-origin: 50% 85%; } .boat-sm > svg:first-child { display: block; width: 100%; }
 @keyframes planar { from { transform: translateY(-1px) rotate(1.2deg); } to { transform: translateY(1.5px) rotate(2.6deg); } }
 .house > svg:first-child { display: block; width: 100%; } .house { right: 8%; bottom: -4px; width: clamp(114px, 16.4vw, 224px); animation: boiar 5s -2s ease-in-out infinite alternate, sacudir 5s 3.2s ease-in-out; transform-origin: 65% 90%; }
-.canoe { position: absolute; left: 0; bottom: calc(var(--lvl-l) - 1px); width: clamp(56px, 7.6vw, 112px); animation: boiar-canoa var(--t-stroke, 2.5s) ease-in-out infinite, virar-canoa var(--t-cross, 260s) calc(var(--t-cross, 260s) * -.045) linear infinite; transform-origin: 50% 85%; } .canoe > svg:first-child { display: block; width: 100%; }
+.canoe { position: absolute; left: 0; bottom: calc(var(--lvl-l) - 1px); width: clamp(56px, 7.6vw, 112px); animation: boiar-canoa var(--t-stroke, 2.5s) ease-in-out infinite; transform-origin: 50% 85%; } .canoe > svg:first-child { display: block; width: 100%; }
 @keyframes boiar-canoa { 0%, 100% { transform: translateY(-1.5px) rotate(-.8deg); } 45% { transform: translateY(2px) rotate(.9deg); } 75% { transform: translateY(-2px) rotate(-1.2deg); } }
 .paddle-arm { animation: remar var(--t-stroke, 2.5s) ease-in-out infinite; }
 @keyframes remar { 0%, 100% { transform: rotate(24deg) translate(-2px, -1px); } 45% { transform: rotate(-22deg) translate(2px, 1.5px); } 72% { transform: rotate(-16deg) translate(1px, -5px); } }
@@ -245,6 +231,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .mark { font-size: .84rem; } .mark span:first-child { display: block; }
   .water.left .read { right: 30px; } .water.right .read { left: 36px; }
   .water.left .read { padding-right: 0; } .water.right .read { padding-right: 8px; padding-left: 4px; }
+  .crossing { --scale: .58; }
   .wave-clip { height: 7px; } .wave-far { height: 6px; }
   .boat { bottom: calc(var(--lvl-l) - 1px); width: clamp(92px, 24vw, 136px); } .boat-sm { bottom: calc(var(--lvl-l) + 1px); width: clamp(66px, 18vw, 98px); } .canoe { bottom: calc(var(--lvl-l) - 1px); width: clamp(52px, 14.5vw, 76px); } .house { right: 2%; bottom: -2px; width: clamp(104px, 31vw, 136px); } .sun { left: var(--mx, 16px); top: calc(var(--my, 5px) + env(safe-area-inset-top)); width: 50px; } .birds { top: 7%; } .birds-far { top: 4.5%; }
   .craft-glow-big { height: 22px; } .craft-glow-small { height: 18px; } .craft-glow-canoe { height: 14px; }
@@ -635,3 +622,4 @@ html[data-theme="dark"]:not([data-past]) .top-home { box-shadow: none; }
 @media (max-width: 420px) { .top { column-gap: 10px; } .top .brand { width: 104px; } .top-now { font-size: .8rem; } }
 @media (max-width: 379.98px) { .top .brand { width: 88px; } .top-now { font-size: .76rem; } .top .lang-btn { padding-inline: 9px; } }
 @media (max-width: 339.98px) { .top-now { display: none; } }
+@media (max-width: 389.98px) { .sky { padding-inline: 8px; } .sky .sky-now { font-size: .82rem; padding-inline: 10px; } }

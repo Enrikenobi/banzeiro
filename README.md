@@ -46,7 +46,7 @@ No computador, as páginas usam a largura da tela, com as estações em abas no 
 A abertura da página inicial usa dados reais do dia e representa o encontro do Rio Negro com o Rio Solimões:
 
 - **Água na altura real:** cada lado fica na cota de hoje, entre a mínima e a máxima históricas, subindo do recorde de seca ao abrir junto com os números e a régua central do porto;
-- **Uma embarcação por vez:** o barco de recreio, a lancha expresso ("ajato") e o ribeirinho na canoa se revezam. Cada um sai do Negro, passa por trás da régua, dá meia-volta no Solimões antes da casa e retorna. O ciclo fica mais curto quando os rios correm mais;
+- **Uma embarcação por vez:** o barco de recreio, a lancha expresso ("ajato") e o ribeirinho na canoa se revezam. O recreio vai do Negro ao Solimões; a lancha e a canoa fazem o caminho contrário. Todos passam por trás da régua e na frente da casa, que fica na margem. O ciclo fica mais curto quando os rios correm mais;
 - **Vida ribeirinha:** um pescador e uma garça na varanda da casa flutuante; de vez em quando, o boto-cor-de-rosa salta no Solimões e garças cruzam o céu;
 - **Interação direta:** tocar ou clicar na água levanta um banzeiro que balança a casa flutuante e as embarcações que estiverem passando naquele rio no momento.
 
