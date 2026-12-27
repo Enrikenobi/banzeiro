@@ -104,7 +104,7 @@ export const zh: Dict = {
   about: {
     mapT: "地图", map: "河流轮廓来自37年的卫星影像。缩小查看时，河流画得比实际更宽，以便辨认。颜色按 Harald Sioli 的分类区分黑水、白水和清水。",
     title: "数据与方法",
-    sourceT: "数据来源", source: "来自巴西国家水务局（ANA）的历史序列和自动读数。马瑙斯以港口水尺为准。São Gabriel、Santa Isabel、Coari 和 Careiro 还采用巴西地质调查局（SGB）的每周公报。厄尔尼诺指数来自 NOAA。洪水水位来自 ANA 和 SGB。",
+    sourceT: "数据来源", source: "来自巴西国家水务局（ANA）的历史序列和自动读数。马瑙斯以港口水尺为准。São Gabriel、Santa Isabel、Coari 和 Careiro 还采用巴西地质调查局（SGB）的每周公报。厄尔尼诺指数来自 NOAA。天气预报来自挪威气象局（MET Norway）。洪水水位来自 ANA 和 SGB。",
     dailyT: "每天一个水位", daily: "同一天有多个读数时，以港口读数或 ANA 审核过的数据为准；没有时采用自动读数的中位数。明显的传感器故障读数会被剔除。",
     freshT: "更新频率", fresh: "网站每小时检查一次新读数；有人访问时，每20分钟检查一次。没有遥测的站点依赖历史序列的发布，可能需要数月。",
     cotaT: "什么是水位", cota: "测站水尺上的水面高度。它不是河流深度，也不是海拔：每个水尺都有自己的零点。",

@@ -42,9 +42,9 @@ A cena da página inicial usa dados de verdade, e o barco e a casa balançam qua
 
 <br clear="both">
 
-### O céu acompanha a hora de Manaus
+### O céu acompanha a hora e o tempo de Manaus
 
-O sol e a lua ficam no lugar certo da hora. À noite, a água, o barco e a casa escurecem e as luzes brilham no rio. A água corre mais depressa quando o rio está subindo.
+O sol e a lua ficam no lugar certo da hora. Com nuvens ou chuva na previsão, a cena também muda. À noite, a água, o barco e a casa escurecem e as luzes brilham no rio. A água corre mais depressa quando o rio está subindo.
 
 <img src="docs/ceu.png" alt="A mesma cena ao amanhecer, de dia, ao entardecer e à noite, com lua, estrelas e janelas acesas">
 
@@ -232,6 +232,7 @@ São estimativas estatísticas, sem previsão de chuva. **Não substituem os ale
 | --- | --- | --- |
 | Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pela Vercel e quando alguém abre o site, no máximo a cada 20 minutos por estação. |
 | Aviso de falha | `src/lib/health.ts`, `watch.ts`, `.github/workflows/coleta.yml` | A cada coleta, o site confere se está tudo em dia. Se não estiver, manda uma notificação só ao celular de quem cuida do site, e outra quando normalizar. Quando o agendamento do GitHub roda, ele também abre uma issue. |
+| Tempo | `src/lib/weather.ts` | Previsão do tempo em Manaus, do MET Norway, buscada de hora em hora. Só aparece no site: não entra na previsão do rio. |
 | Previsão | `src/lib/forecast.ts`, `outlook.ts` | Regressões com as estações rio acima (30 dias, e pico ou mínima da estação) e teste do erro no histórico. |
 | Compartilhamento | `src/app/cartao/` | Desenha a imagem que aparece no WhatsApp e nas redes, com a cota do dia de cada estação. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes e anos parecidos. |
@@ -274,6 +275,7 @@ Em produção basta `DATABASE_URL`, a string de conexão do Neon. O esquema est�
 ## Dados e créditos
 
 - **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br). São Gabriel da Cachoeira, Santa Isabel, Coari e Careiro usam também o [boletim semanal do SGB](https://sace.sgb.gov.br), quando a ANA atrasa.
+- **Tempo:** [MET Norway](https://api.met.no/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Cotas de inundação:** boletins da ANA e do Serviço Geológico do Brasil (SGB).
 - **Contorno dos rios:** fonte EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021).
 - **Relevo:** Terrain Tiles, na AWS. **Fronteiras:** Natural Earth, domínio público.

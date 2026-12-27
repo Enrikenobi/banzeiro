@@ -103,7 +103,7 @@ export const pt = {
   about: {
     mapT: "O mapa", map: "O contorno dos rios vem de 37 anos de imagens de satélite. De longe, eles aparecem mais largos do que são, para que se possa vê-los. As cores separam águas pretas, brancas e claras, na classificação de Harald Sioli.",
     title: "Dados e método",
-    sourceT: "De onde vêm os números", source: "Da Agência Nacional de Águas (ANA): a série histórica e as leituras automáticas. Em Manaus, vale a régua do Porto. São Gabriel, Santa Isabel, Coari e Careiro usam também o boletim semanal do Serviço Geológico do Brasil (SGB). O índice do El Niño é da NOAA. As cotas de inundação são da ANA e do SGB.",
+    sourceT: "De onde vêm os números", source: "Da Agência Nacional de Águas (ANA): a série histórica e as leituras automáticas. Em Manaus, vale a régua do Porto. São Gabriel, Santa Isabel, Coari e Careiro usam também o boletim semanal do Serviço Geológico do Brasil (SGB). O índice do El Niño é da NOAA. A previsão do tempo é do MET Norway, o instituto de meteorologia da Noruega. As cotas de inundação são da ANA e do SGB.",
     dailyT: "Uma cota por dia", daily: "Se há mais de uma leitura no dia, vale a do Porto ou a revisada pela ANA. Sem elas, vale a mediana das automáticas. Leituras com defeito evidente do sensor são descartadas.",
     freshT: "Quando atualiza", fresh: "O site procura leituras novas de hora em hora, ou a cada 20 minutos quando alguém o visita. Estações sem telemetria dependem da publicação da série histórica, que pode demorar meses.",
     cotaT: "O que é cota", cota: "A altura da água na régua da estação. Não é a profundidade do rio nem a altitude: cada régua tem o próprio zero.",

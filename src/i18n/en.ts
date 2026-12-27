@@ -104,7 +104,7 @@ export const en: Dict = {
   about: {
     mapT: "The map", map: "River outlines come from 37 years of satellite images. From afar, rivers are drawn wider than they are so you can see them. Colors separate black, white and clear waters, after Harald Sioli.",
     title: "Data and method",
-    sourceT: "Where the numbers come from", source: "From Brazil's National Water Agency (ANA): the historical series and the automatic readings. In Manaus, the Port gauge prevails. São Gabriel, Santa Isabel, Coari and Careiro also use the weekly bulletin of the Geological Survey of Brazil (SGB). The El Niño index is from NOAA. Flood levels are from ANA and SGB.",
+    sourceT: "Where the numbers come from", source: "From Brazil's National Water Agency (ANA): the historical series and the automatic readings. In Manaus, the Port gauge prevails. São Gabriel, Santa Isabel, Coari and Careiro also use the weekly bulletin of the Geological Survey of Brazil (SGB). The El Niño index is from NOAA. The weather forecast is from MET Norway, the Norwegian Meteorological Institute. Flood levels are from ANA and SGB.",
     dailyT: "One level per day", daily: "When a day has more than one reading, the Port's or the one reviewed by ANA counts. Without them, the median of the automatic readings does. Readings with clear sensor faults are discarded.",
     freshT: "When it updates", fresh: "The site looks for new readings every hour, or every 20 minutes when someone visits. Stations without telemetry depend on the historical series being published, which can take months.",
     cotaT: "What the level means", cota: "The height of the water on the station's gauge. It is not the river's depth or its altitude: every gauge has its own zero.",

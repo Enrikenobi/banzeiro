@@ -3,6 +3,7 @@ import { query } from "./db";
 import { alignToPorto, fetchPorto } from "./porto";
 import { fetchBulletin, listBulletins, readingsFrom, type BulletinRow } from "./sgb";
 import { fetchOni } from "./oni";
+import { fetchWeather } from "./weather";
 import { isoDay, toDay } from "./series";
 import { NEGRO, STATIONS, type Station } from "./stations";
 
@@ -148,6 +149,17 @@ async function syncOni() {
 }
 
 /** Tempo em Manaus. A previsão nova substitui a anterior nas horas que ainda não passaram. */
+async function syncWeather() {
+  const h = await fetchWeather();
+  await query(
+    `WITH fresh AS (SELECT to_timestamp(a * 3600.0) AS at, s, t, lo, hi, r, k FROM unnest($1::int[], $2::int[], $3::real[], $4::real[], $5::real[], $6::real[], $7::text[]) AS x(a, s, t, lo, hi, r, k)),
+     old AS (DELETE FROM weather WHERE at < now() - interval '2 days' OR (at >= (SELECT min(at) FROM fresh) AND at NOT IN (SELECT at FROM fresh)))
+     INSERT INTO weather (at, span, temp, lo, hi, rain, kind) SELECT * FROM fresh
+     ON CONFLICT (at) DO UPDATE SET span = EXCLUDED.span, temp = EXCLUDED.temp, lo = EXCLUDED.lo, hi = EXCLUDED.hi, rain = EXCLUDED.rain, kind = EXCLUDED.kind, updated_at = now()`,
+    [h.map((x) => x.at), h.map((x) => x.span), h.map((x) => x.temp), h.map((x) => x.lo), h.map((x) => x.hi), h.map((x) => x.rain), h.map((x) => x.kind)]);
+  return h.length;
+}
+
 /**
  * Atualiza o que estiver vencido: leituras a cada 20 min, série histórica e lacunas a cada 7 dias.
  * Uma estação por vez, na ordem de importância, parando antes do limite da função ou se a ANA pedir pausa.
@@ -165,6 +177,7 @@ export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   // Antes das leituras da ANA, para não ficar sem vez quando ela está lenta.
   await step("sgb:amazonas", 360, 60, syncSgb);
   await step("oni:noaa", 1440, 60, syncOni);
+  await step("weather:manaus", 55, 10, syncWeather);
   for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
   for (const st of STATIONS) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
   return out;
