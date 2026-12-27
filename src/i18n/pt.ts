@@ -63,7 +63,7 @@ export const pt = {
     monthsTitle: "Média, menor e maior cota de cada mês", 
     timingTitle: "Mês do pico e da mínima, em número de anos", 
     floods: "10 maiores cheias", droughts: "10 maiores secas", rank: "Posição", year: "Ano", level: "Cota", date: "Data",
-    sumYears: "Medido desde {y}, em {n} anos.", sumFlood: "O rio chegou à cota de inundação ({v}) em {n} deles, {m} desde 2000.", sumRange: "Em um ano, sobe e desce {v} em média.",
+    sumYears: "Medido desde {y}, em {n} anos.", sumFlood: "O rio chegou à cota de inundação ({v}) em {n} deles, {m} desde 2000.", sumFloodNew: "O rio chegou à cota de inundação ({v}) em {n} deles.", sumRange: "Em um ano, sobe e desce {v} em média.",
     peaks: "Picos", lows: "Mínimas", years: "{n} anos",
   },
   forecast: {

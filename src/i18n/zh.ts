@@ -64,7 +64,7 @@ export const zh: Dict = {
     monthsTitle: "各月平均、最低与最高水位", 
     timingTitle: "年度最高与最低水位出现的月份（年数）", 
     floods: "十大洪水", droughts: "十大干旱", rank: "排名", year: "年份", level: "水位", date: "日期",
-    sumYears: "自{y}年起共有{n}年记录。", sumFlood: "其中{n}年达到洪水水位（{v}），2000年以后有{m}年。", sumRange: "一年内水位平均涨落{v}。",
+    sumYears: "自{y}年起共有{n}年记录。", sumFlood: "其中{n}年达到洪水水位（{v}），2000年以后有{m}年。", sumFloodNew: "其中{n}年达到洪水水位（{v}）。", sumRange: "一年内水位平均涨落{v}。",
     peaks: "最高", lows: "最低", years: "{n}年",
   },
   forecast: {

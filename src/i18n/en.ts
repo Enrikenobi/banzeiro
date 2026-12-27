@@ -64,7 +64,7 @@ export const en: Dict = {
     monthsTitle: "Average, lowest and highest level by month", 
     timingTitle: "Month of the peak and of the low, by number of years", 
     floods: "10 biggest floods", droughts: "10 worst droughts", rank: "Rank", year: "Year", level: "Level", date: "Date",
-    sumYears: "Measured since {y}, in {n} years.", sumFlood: "The river reached flood level ({v}) in {n} of them, {m} since 2000.", sumRange: "Over a year it rises and falls {v} on average.",
+    sumYears: "Measured since {y}, in {n} years.", sumFlood: "The river reached flood level ({v}) in {n} of them, {m} since 2000.", sumFloodNew: "The river reached flood level ({v}) in {n} of them.", sumRange: "Over a year it rises and falls {v} on average.",
     peaks: "Peaks", lows: "Lows", years: "{n} years",
   },
   forecast: {
