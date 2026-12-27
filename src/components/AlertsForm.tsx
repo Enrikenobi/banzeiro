@@ -76,7 +76,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
       {can ? (
         <div className="alerts-go">
           <p className="alerts-msg" role="status">{msg}</p>
-          <button className="btn" disabled={busy || state === "loading"}>{busy ? t.busy : state === "on" ? t.save : t.on}</button>
+          <button type="submit" className="btn" disabled={busy || state === "loading"}>{busy ? t.busy : state === "on" ? t.save : t.on}</button>
           {state === "on" && <button type="button" className="btn-plain" disabled={busy} onClick={stop}>{t.off}</button>}
         </div>
       ) : <p className="alerts-no" role="status">{t[state as "unsupported" | "ios" | "denied"]}</p>}

@@ -2,13 +2,27 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const LANGS = ["pt", "en", "es", "zh"];
 
+/** Escolhe o idioma: primeiro o cookie salvo, depois Accept-Language (respeitando pesos q=), por fim português. */
+export function pickLang(saved: string | undefined, acceptLanguage: string | null): string {
+  if (saved && LANGS.includes(saved)) return saved;
+  const wanted = (acceptLanguage ?? "")
+    .split(",")
+    .map((part, idx) => {
+      const [tag, ...params] = part.trim().split(";");
+      const qParam = params.find((p) => p.trim().startsWith("q="));
+      const q = qParam ? Number(qParam.split("=")[1]) : 1;
+      return { lang: tag.trim().slice(0, 2).toLowerCase(), q: Number.isFinite(q) ? q : 0, idx };
+    })
+    .filter((x) => x.q > 0 && LANGS.includes(x.lang))
+    .sort((a, b) => b.q - a.q || a.idx - b.idx);
+  return wanted[0]?.lang ?? "pt";
+}
+
 /** Endereço sem idioma: usa a escolha guardada, depois o idioma do navegador, depois português. */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (LANGS.includes(pathname.split("/")[1])) return NextResponse.next();
-  const saved = req.cookies.get("lang")?.value;
-  const wanted = (req.headers.get("accept-language") ?? "").split(",").map((x) => x.trim().slice(0, 2).toLowerCase());
-  const lang = saved && LANGS.includes(saved) ? saved : (wanted.find((x) => LANGS.includes(x)) ?? "pt");
+  const lang = pickLang(req.cookies.get("lang")?.value, req.headers.get("accept-language"));
   const url = req.nextUrl.clone();
   url.pathname = `/${lang}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);

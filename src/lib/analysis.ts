@@ -1,4 +1,4 @@
-import { at, calendarIndex, dayOf, lastDay, near, sameDate, yearOf, type Series } from "./series";
+import { at, calendarIndex, lastDay, near, sameDate, yearOf, type Series } from "./series";
 
 export const HORIZON = 30;
 const K = 12;

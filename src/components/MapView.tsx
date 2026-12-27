@@ -163,7 +163,7 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
 
   useEffect(() => {
     if (!playing) return;
-    const id = setInterval(() => setI((x) => { const n = (x ?? 0) + 2; return n >= DAYS - 1 ? DAYS - 1 : n; }), 60);
+    const id = setInterval(() => setI((x) => Math.min((x ?? 0) + 2, DAYS - 1)), 60);
     return () => clearInterval(id);
   }, [playing]);
   useEffect(() => { if (playing && i === DAYS - 1) { setPlaying(false); setI(null); } }, [playing, i]);

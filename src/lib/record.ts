@@ -2,7 +2,8 @@ import "server-only";
 import { fetchSeries } from "./data";
 import { query } from "./db";
 import { forecast, MAX_LAG, rowsToLog } from "./forecast";
-import { isoDay, lastDay, toDay, type Series } from "./series";
+import { todayBr } from "./late";
+import { at, isoDay, lastDay, toDay, type Series } from "./series";
 import { STATIONS } from "./stations";
 
 const KEY = (code: string) => `forecast:${code}`;
@@ -39,17 +40,39 @@ export async function logForecasts(): Promise<number> {
 }
 
 export type Score = { h: number; n: number; err: number; naive: number; inside: number };
-/** Desde quando as previsões são guardadas e, por prazo, como elas se saíram nos dias que já passaram. */
-export async function getRecord(code: string): Promise<{ since: number; scores: Score[] } | null> {
-  // O dia de hoje fica de fora: a cota dele ainda pode mudar.
-  const [[first], rows] = await Promise.all([
-    query<{ day: string | null }>(`SELECT min(made_day)::text AS day FROM forecasts WHERE station_code = $1`, [code]),
-    query<Record<"h" | "n" | "err" | "naive" | "inside", string | number>>(
-      `SELECT f.horizon AS h, count(*) AS n, avg(abs(d.level_cm - f.cm)) AS err, avg(abs(d.level_cm - f.base_cm)) AS naive,
-              count(*) FILTER (WHERE d.level_cm BETWEEN f.lo AND f.hi) AS inside
-       FROM forecasts f JOIN daily_levels d ON d.station_code = f.station_code AND d.day = f.made_day + f.horizon
-       WHERE f.station_code = $1 AND d.day < (now() AT TIME ZONE 'America/Sao_Paulo')::date GROUP BY f.horizon ORDER BY f.horizon`, [code]),
+export type SavedForecast = { day: string; h: number; base: number; cm: number; lo: number; hi: number };
+
+/** Conferência sobre a série já filtrada por despike, ignorando o dia de hoje e picos isolados do sensor. */
+export function scoreForecasts(rows: SavedForecast[], series: Series, today = todayBr()): { since: number; scores: Score[] } | null {
+  if (!rows.length) return null;
+  let since = Infinity;
+  const byH = new Map<number, { n: number; err: number; naive: number; inside: number }>();
+  for (const r of rows) {
+    const made = toDay(r.day);
+    if (made < since) since = made;
+    const target = made + r.h;
+    if (target >= today) continue;
+    const real = at(series, target);
+    if (real === null) continue;
+    const acc = byH.get(r.h) ?? { n: 0, err: 0, naive: 0, inside: 0 };
+    acc.n++;
+    acc.err += Math.abs(real - r.cm);
+    acc.naive += Math.abs(real - r.base);
+    if (real >= r.lo && real <= r.hi) acc.inside++;
+    byH.set(r.h, acc);
+  }
+  const scores = [...byH.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([h, a]) => ({ h, n: a.n, err: a.err / a.n, naive: a.naive / a.n, inside: a.inside }));
+  return { since, scores };
+}
+
+/** Desde quando as previsões são guardadas e, por prazo, como elas se saíram nos dias que já passaram (com despike). */
+export async function getRecord(code: string, series?: Series | Promise<Series>): Promise<{ since: number; scores: Score[] } | null> {
+  const [rows, s] = await Promise.all([
+    query<{ day: string; h: number; base: number; cm: number; lo: number; hi: number }>(
+      `SELECT made_day::text AS day, horizon AS h, base_cm AS base, cm, lo, hi FROM forecasts WHERE station_code = $1 ORDER BY made_day, horizon`, [code]),
+    series ? Promise.resolve(series) : fetchSeries(code),
   ]);
-  if (!first?.day) return null;
-  return { since: toDay(first.day), scores: rows.map((r) => ({ h: Number(r.h), n: Number(r.n), err: Number(r.err), naive: Number(r.naive), inside: Number(r.inside) })) };
+  return scoreForecasts(rows.map((r) => ({ day: r.day, h: Number(r.h), base: Number(r.base), cm: Number(r.cm), lo: Number(r.lo), hi: Number(r.hi) })), s);
 }

@@ -49,7 +49,7 @@ export function Header({ lang }: { lang: Lang }) {
   const label: Record<Key, string> = { "": t.nav.home, historico: t.nav.history, comparar: t.nav.compare, estatisticas: t.nav.stats, previsao: t.nav.forecast, mapa: t.nav.map, alertas: t.alerts.nav, sobre: t.nav.about };
   const href = (k: Key) => (k === "" ? `/${lang}` : k === "mapa" || k === "sobre" || k === "alertas" ? `/${lang}/${k}` : `/${lang}/${k}/${st}`);
 
-  useEffect(() => { sheet.current?.close(); }, [path]);
+  useEffect(() => { if (path) sheet.current?.close(); }, [path]);
   // A tela nova entra pelo lado para onde a aba fica.
   const aim = (k: Key) => { document.documentElement.dataset.dir = ORDER.indexOf(k) < ORDER.indexOf(here) ? "back" : "next"; };
   const show = () => { sheet.current!.style.translate = ""; sheet.current?.showModal(); setOpen(true); };

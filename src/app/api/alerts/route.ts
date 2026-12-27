@@ -2,6 +2,7 @@ import { dicts, isLang } from "@/i18n";
 import { fill } from "@/i18n/format";
 import { query } from "@/lib/db";
 import { parseSub, publicKey, send } from "@/lib/push";
+import { allowRequest, clientIp, sameOrigin } from "@/lib/rateLimit";
 import { stationBySlug } from "@/lib/stations";
 import { claimOwner, moveOwner } from "@/lib/watch";
 
@@ -17,6 +18,8 @@ export async function GET() {
 
 /** Liga ou muda os alertas de um aparelho. Inscrição nova só é guardada se a notificação de boas-vindas for aceita. */
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) return json({ error: "Origem inválida" }, 403);
+  if (!allowRequest(`alerts-post:${clientIp(req)}`, 12, 10 * 60_000)) return json({ error: "Muitas tentativas" }, 429);
   const b = await read(req);
   const sub = parseSub(b?.subscription);
   const stations = [...new Set(Array.isArray(b?.stations) ? b.stations : [])].flatMap((s) => (typeof s === "string" ? stationBySlug(s) ?? [] : []));
@@ -25,6 +28,7 @@ export async function POST(req: Request) {
   try {
     const old = await query(`UPDATE push_subs SET lang = $4, stations = $5::text[] WHERE endpoint = $1 AND p256dh = $2 AND auth = $3 RETURNING 1`, [sub.endpoint, sub.p256dh, sub.auth, lang, slugs]);
     if (old.length) return json({ ok: true });
+    if (!allowRequest(`alerts-welcome:${sub.endpoint}`, 3, 15 * 60_000)) return json({ error: "Muitas tentativas" }, 429);
     const t = dicts[lang].alerts.push;
     const names = new Intl.ListFormat(lang, { type: "conjunction" }).format(stations.map((s) => s.name));
     const r = await send(sub, { title: t.welcomeT, body: fill(t.welcome, { s: names }), url: `/${lang}/alertas`, tag: "alertas" });
@@ -43,6 +47,8 @@ export async function POST(req: Request) {
 
 /** Marca este aparelho, já inscrito, como o que recebe os avisos de falha da coleta. O código vale uma vez. */
 export async function PUT(req: Request) {
+  if (!sameOrigin(req)) return json({ error: "Origem inválida" }, 403);
+  if (!allowRequest(`alerts-put:${clientIp(req)}`, 5, 15 * 60_000)) return json({ error: "Muitas tentativas" }, 429);
   const b = await read(req);
   const sub = parseSub(b?.subscription);
   if (!sub || typeof b?.code !== "string") return json({ error: "Pedido inválido" }, 400);
@@ -55,6 +61,7 @@ export async function PUT(req: Request) {
 
 /** Desliga e apaga a inscrição. O endereço é secreto do aparelho, então basta ele. */
 export async function DELETE(req: Request) {
+  if (!sameOrigin(req)) return json({ error: "Origem inválida" }, 403);
   const endpoint = (await read(req))?.endpoint;
   if (typeof endpoint !== "string") return json({ error: "Pedido inválido" }, 400);
   try { await query(`DELETE FROM push_subs WHERE endpoint = $1`, [endpoint]); return json({ ok: true }); }

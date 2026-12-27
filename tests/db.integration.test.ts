@@ -10,8 +10,10 @@ import { LANGS } from "../src/i18n";
 import { authorizedCron } from "../src/lib/cron";
 import { query } from "../src/lib/db";
 import { deliver, message, parseSub } from "../src/lib/push";
-import { NEGRO } from "../src/lib/stations";
-import { saveDaily, saveReadings } from "../src/lib/sync";
+import { getRecord, logForecasts, scoreForecasts } from "../src/lib/record";
+import { buildSeries, despike, isoDay, toDay } from "../src/lib/series";
+import { NEGRO, STATIONS } from "../src/lib/stations";
+import { saveDaily, saveReadings, syncAll } from "../src/lib/sync";
 import { claimOwner, moveOwner, watch } from "../src/lib/watch";
 
 let db: PGlite;
@@ -182,5 +184,67 @@ describe("seca severa no banco e CRON_SECRET", () => {
     expect(authorizedCron("Bearer errado", "segredo-super-forte-123")).toBe(false);
     expect(authorizedCron("Bearer segredo-super-forte-124", "segredo-super-forte-123")).toBe(false);
     expect(authorizedCron("Bearer segredo-super-forte-123", "segredo-super-forte-123")).toBe(true);
+  });
+});
+
+describe("trava de tentativas no dono, record com despike e syncAll", () => {
+  it("bloqueia claimOwner após 5 tentativas inválidas durante a janela de espera", async () => {
+    const ep = "https://fcm.googleapis.com/owner-lock";
+    await query(`INSERT INTO push_subs (endpoint, p256dh, auth, lang, stations) VALUES ($1, 'p', 'a', 'pt', ARRAY['manaus'])`, [ep]);
+    const { createHash } = await import("node:crypto");
+    await query(`INSERT INTO app_keys (name, value) VALUES ('dono_codigo', $1)`, [createHash("sha256").update("segredo-valido-12345").digest("hex")]);
+
+    const t0 = 1_700_000_000_000;
+    for (let i = 0; i < 5; i++) expect(await claimOwner("errado", ep, t0 + i * 1000)).toBe(false);
+    // Mesmo com o código correto, fica bloqueado durante o cooldown de 15 min.
+    expect(await claimOwner("segredo-valido-12345", ep, t0 + 60_000)).toBe(false);
+    // Passado o cooldown, volta a aceitar o código válido.
+    expect(await claimOwner("segredo-valido-12345", ep, t0 + 16 * 60_000)).toBe(true);
+  });
+
+  it("scoreForecasts e getRecord ignoram o dia de hoje e picos descartados pelo despike", async () => {
+    const base = toDay("2026-12-10");
+    // Dia +3 tem um pico isolado de +500 cm (descartado pelo despike).
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      day: isoDay(base + i),
+      cm: i === 3 ? 2500 : 2000 + i * 10,
+      source: "bruta" as const,
+    }));
+    await saveDaily("14990000", rows);
+    await query(
+      `INSERT INTO forecasts (station_code, made_day, horizon, base_cm, cm, lo, hi) VALUES
+       ('14990000', $1::date, 1, 2000, 2012, 2000, 2020),
+       ('14990000', $2::date, 1, 2020, 2030, 2015, 2045)`,
+      [isoDay(base), isoDay(base + 2)],
+    );
+    const cleaned = despike(buildSeries(rows));
+    const res = scoreForecasts(
+      [
+        { day: isoDay(base), h: 1, base: 2000, cm: 2012, lo: 2000, hi: 2020 },
+        { day: isoDay(base + 2), h: 1, base: 2020, cm: 2030, lo: 2015, hi: 2045 },
+      ],
+      cleaned,
+      base + 8,
+    )!;
+    // A previsão para o dia do pico (base + 3) foi ignorada pelo despike, ficando só a válida (erro = |2010 - 2012| = 2).
+    expect(res.since).toBe(base);
+    expect(res.scores).toEqual([{ h: 1, n: 1, err: 2, naive: 10, inside: 1 }]);
+
+    const fromDb = await getRecord("14990000");
+    expect(fromDb?.scores).toEqual([{ h: 1, n: 1, err: 2, naive: 10, inside: 1 }]);
+    // Sem histórico suficiente para regressão, logForecasts atualiza cursor sem falhar.
+    expect(await logForecasts()).toBe(0);
+  });
+
+  it("syncAll retorna vazio imediatamente quando todas as tarefas estão em dia", async () => {
+    const keys = [
+      "porto:14990000", "sgb:amazonas", "oni:noaa", "weather:manaus",
+      ...STATIONS.flatMap((s) => [`history:${s.code}`, `live:${s.code}`, `gap:${s.code}`]),
+    ];
+    await query(
+      `INSERT INTO sync_jobs (key, last_started, last_success) SELECT k, now(), now() FROM unnest($1::text[]) AS k`,
+      [keys],
+    );
+    expect(await syncAll()).toEqual([]);
   });
 });

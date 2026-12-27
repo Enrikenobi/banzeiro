@@ -19,7 +19,8 @@ export async function generateMetadata({ params }: P) {
 export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);
   const c = t.forecast;
-  const [s, fc, ol, rec] = await Promise.all([getSeries(station.code), getForecast(station), getOutlook(station), getRecord(station.code)]);
+  const sPromise = getSeries(station.code);
+  const [s, fc, ol, rec] = await Promise.all([sPromise, getForecast(station), getOutlook(station), getRecord(station.code, sPromise)]);
   const sim = similarYears(s);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
   if (!fc) return <>{head}<div className="wrap"><p className="note">{s.v.length ? t.notEnough : t.noData}</p></div></>;

@@ -30,7 +30,8 @@ O site funciona como um app:
 - barra fixa embaixo com Hoje, Previsão, Mapa, Alertas e Mais;
 - ao rolar, a cota da estação vai para a barra de cima;
 - pode ser instalado na tela inicial, em **Mais → Instalar o app**;
-- avisa quando o rio chega perto da inundação ou sobe rápido demais, em **Alertas**;
+- avisa quando o rio chega perto da inundação, entra em seca severa ou sobe rápido demais, em **Alertas**;
+- os links de **Histórico** (`?de=…&ate=…`) e **Comparar** (`?anos=…`) guardam o recorte na URL para compartilhar;
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
 - tem modo escuro, que segue o aparelho ou fica fixo em **Mais → Aparência**;
 - respeita quem desativa animações no aparelho.
@@ -212,6 +213,10 @@ Avisa quando a subida em 7 dias alcança o percentil 99 de todas as subidas já 
 
 Em Manaus, esse limite é de 97 cm. O aviso espera a leitura anterior também mostrar subida forte, de ao menos 80% do limite, para não disparar por defeito do sensor.
 
+### Alerta de seca severa
+
+Avisa quando a cota entra entre as 10% piores mínimas anuais já medidas na estação (considerando só anos completos, com pelo menos 10 anos de série), também exigindo confirmação da leitura anterior e só rearmando depois de subir 30 cm acima da referência.
+
 ### Leituras descartadas
 
 Um dia isolado sai das contas quando fica mais de 1 m acima, ou mais de 1 m abaixo, das medianas <i>m</i> das medições vizinhas dos dois lados. As duas condições precisam valer:
@@ -259,7 +264,7 @@ DATABASE_URL=postgres://u:p@localhost/db NEON_FETCH_ENDPOINT=http://localhost:44
 npm test
 ```
 
-Em produção basta `DATABASE_URL`, a string de conexão do Neon. O esquema está em [`db/schema.sql`](db/schema.sql).
+Em produção basta `DATABASE_URL`, a string de conexão do Neon. Opcionalmente, definir `CRON_SECRET` na Vercel e nos secrets do GitHub Actions protege `/api/refresh` com `Authorization: Bearer`. O esquema está em [`db/schema.sql`](db/schema.sql).
 
 <details>
 <summary>Notas para quem for mexer</summary>

@@ -16,13 +16,30 @@ export async function readHealth(): Promise<Health> {
   return health(jobs, last);
 }
 
-/** Troca o código pelo aparelho, que precisa já estar inscrito. Devolve false se o código não vale. */
-export async function claimOwner(code: string, endpoint: string): Promise<boolean> {
+const OWNER_MAX_FAILS = 5;
+const OWNER_COOLDOWN_MS = 15 * 60_000;
+
+/** Troca o código pelo aparelho, que precisa já estar inscrito. Devolve false se o código não vale ou em espera após falhas. */
+export async function claimOwner(code: string, endpoint: string, now = Date.now()): Promise<boolean> {
+  const [lock] = await query<{ value: string }>(`SELECT value FROM app_keys WHERE name = 'dono_falhas'`);
+  const [rawCount, rawAt] = (lock?.value ?? "").split(":");
+  const fails = Number(rawCount) || 0, lastFail = Number(rawAt) || 0;
+  const activeFails = now - lastFail < OWNER_COOLDOWN_MS ? fails : 0;
+  if (activeFails >= OWNER_MAX_FAILS) return false;
+
   const rows = await query(
     `WITH c AS (DELETE FROM app_keys WHERE name = 'dono_codigo' AND value = $1 AND EXISTS (SELECT 1 FROM push_subs WHERE endpoint = $2) RETURNING 1)
      INSERT INTO app_keys (name, value) SELECT 'dono', $2 FROM c ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value RETURNING 1`,
     [createHash("sha256").update(code).digest("hex"), endpoint]);
-  return rows.length > 0;
+  if (rows.length > 0) {
+    await query(`DELETE FROM app_keys WHERE name = 'dono_falhas'`);
+    return true;
+  }
+  await query(
+    `INSERT INTO app_keys (name, value) VALUES ('dono_falhas', $1) ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value`,
+    [`${activeFails + 1}:${now}`],
+  );
+  return false;
 }
 
 /** O navegador trocou a inscrição: o aparelho do dono continua sendo o mesmo. */

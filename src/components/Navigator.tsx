@@ -21,11 +21,10 @@ export function Navigator({ s, a, b, onChange, f, label, color }: { s: Series; a
     for (let i = 0; i < s.v.length; i += n) {
       let mn = Infinity, mx = -Infinity;
       for (let k = i; k < i + n && k < s.v.length; k++) { const x = s.v[k]; if (x !== null) { mn = Math.min(mn, x); mx = Math.max(mx, x); } }
-      if (mn < Infinity) { const x = X(s.start + i).toFixed(1); d += `M${x} ${(Y(mx) - 0.5).toFixed(1)}V${(Y(mn) + 0.5).toFixed(1)}`; }
+      if (mn < Infinity) { const x = (P + (i / span) * (W - 2 * P)).toFixed(1); d += `M${x} ${(Y(mx) - 0.5).toFixed(1)}V${(Y(mn) + 0.5).toFixed(1)}`; }
     }
     return d;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s, W]);
+  }, [s.v, span, W]);
 
   const down = (e: React.PointerEvent<SVGSVGElement>) => {
     const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
