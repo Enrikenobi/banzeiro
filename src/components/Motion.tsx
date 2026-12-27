@@ -36,7 +36,7 @@ export function RiverTouch() {
       }
       // Um toque novo recomeça o balanço em vez de somar.
       const play = (el: Element, id: string, frames: Keyframe[], ms: number) => { el.getAnimations().filter((a) => a.id === id).forEach((a) => a.cancel()); el.animate(frames, { id, duration: ms, easing: "ease-in-out" }); };
-      side.querySelectorAll(".boat, .house").forEach((el) => play(el, "toque", [0, -3.4, 2.6, -1.7, 1, 0].map((d) => ({ rotate: `${d}deg` })), 2400));
+      side.querySelectorAll(".boat, .boat-sm, .canoe, .house").forEach((el) => play(el, "toque", [0, -3.4, 2.6, -1.7, 1, 0].map((d) => ({ rotate: `${d}deg` })), 2400));
       side.querySelectorAll(".wave-clip").forEach((el) => play(el, "toque", [1, 2.3, 1.2, 1.6, 1].map((y) => ({ transform: `scaleY(${y})` })), 1900));
     };
     box.addEventListener("pointerdown", tap);

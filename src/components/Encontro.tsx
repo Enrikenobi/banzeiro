@@ -7,7 +7,7 @@ import type { Hour } from "@/lib/weather";
 import { daysSince, LATE } from "@/lib/late";
 import { Lettering } from "./Lettering";
 import { CountUp, RiverTouch, SceneClock } from "./Motion";
-import { Birds, Boat, BoatLights, Boto, Clouds, Drops, Forest, Glitter, House, Meeting, Moon, Rain, Sun, Wake } from "./Scene";
+import { Birds, Boat, BoatLights, BoatSmall, BoatSmallLights, Boto, Canoe, Clouds, Drops, Forest, Glitter, House, Jumper, Matupa, Meeting, Moon, Rain, Sun, Wake } from "./Scene";
 import { TopLevel } from "./TopLevel";
 import { SkyNow } from "./Weather";
 
@@ -59,11 +59,23 @@ function Water({ side: { station, now, read }, t, f, right }: { side: Side; t: D
       )}
       <div className="body">
         <div className="wave-clip wave-far" aria-hidden><Wave /></div>
-        {right && <Boto />}
-        <div className="afloat" aria-hidden>{right ? <House /> : <div className="boat"><Boat /><BoatLights /><Wake /></div>}</div>
+        {right ? <Boto /> : <Jumper />}
+        <div className="afloat afloat-far" aria-hidden>
+          {right ? <House /> : <div className="sail sail-b"><div className="boat-sm"><BoatSmall /><BoatSmallLights /><Wake /></div></div>}
+        </div>
+        <div className="afloat" aria-hidden>
+          {right ? (
+            <>
+              <div className="sail sail-matupa"><Matupa /></div>
+              <div className="sail sail-canoe"><Canoe /></div>
+            </>
+          ) : (
+            <div className="sail sail-a"><div className="boat"><Boat /><BoatLights /><Wake /></div></div>
+          )}
+        </div>
         <div className="wave-clip" aria-hidden><Wave /></div>
         <div className="flow" aria-hidden><svg className="ripples"><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
-          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg><Drops id={right ? "dr" : "dl"} /><Glitter /></div>
+          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg><Drops id={right ? "dr" : "dl"} /><Glitter moving={!right} /></div>
       </div>
       <div className="read">
         <h2>{t.river[station.river]} <span>{station.name}</span></h2>

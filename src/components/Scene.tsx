@@ -90,11 +90,18 @@ export function Moon() {
 
 /** Garças atravessando o céu; cada asa bate no seu ritmo. */
 export const Birds = () => (
-  <div className="birds" aria-hidden>
-    {[[0, 0, 1], [34, 20, 0.8], [62, 4, 0.7]].map(([x, y, s], i) => (
-      <svg key={i} viewBox="0 0 34 14" style={{ left: x, top: y, width: 32 * s, animationDelay: `-${i * 0.23}s` }}><path d="M1 8q9-10 16 0q8-10 16 0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-    ))}
-  </div>
+  <>
+    <div className="birds" aria-hidden>
+      {[[0, 0, 1], [34, 20, 0.8], [62, 4, 0.7]].map(([x, y, s], i) => (
+        <svg key={i} viewBox="0 0 34 14" style={{ left: x, top: y, width: 32 * s, animationDelay: `-${i * 0.23}s` }}><path d="M1 8q9-10 16 0q8-10 16 0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+      ))}
+    </div>
+    <div className="birds birds-far" aria-hidden>
+      {[[0, 0, 0.65], [26, 12, 0.52]].map(([x, y, s], i) => (
+        <svg key={i} viewBox="0 0 34 14" style={{ left: x, top: y, width: 32 * s, animationDelay: `-${i * 0.31}s` }}><path d="M1 8q9-10 16 0q8-10 16 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+      ))}
+    </div>
+  </>
 );
 
 /** Boto-cor-de-rosa que salta de vez em quando. */
@@ -130,11 +137,97 @@ export function Boat() {
 /** Luzes do convés, acesas à noite por trás das redes. */
 export const BoatLights = () => <svg className="lights" viewBox="0 0 230 112" aria-hidden><path d="M157 32h10v10h-10ZM172 32h14l3 10H172Z" fill="#FFD86B" />{[59, 85, 111, 137].map((x) => <circle key={x} cx={x} cy="30" r="2.6" fill="#FFE9A8" />)}{[59, 85, 111, 137, 163].map((x) => <circle key={x} cx={x} cy="59.500" r="2.6" fill="#FFE9A8" />)}</svg>;
 
+/** Segundo recreio regional, menor, cruzando o rio no sentido oposto. */
+export function BoatSmall() {
+  const posts = [44, 68, 92, 116, 140];
+  return (
+    <svg viewBox="0 0 185 88" aria-hidden>
+      <path d="M28 22H154q6 0 8 6H24q1-6 4-6Z" fill="#155863" /><path d="M24 28H162v3H24Z" fill="#FCF9F3" />
+      <path className="deck" d="M30 31H156V56H30Z" fill="#163F34" />
+      {posts.map((x) => <path key={x} d={`M${x} 31V56`} stroke="#FCF9F3" strokeWidth="2.5" />)}
+      <path d="M46 36q10 11 20 0ZM70 36q10 11 20 0Z" fill="#F5B82E" /><path d="M94 36q10 11 20 0Z" fill="#D8371F" /><path d="M118 36q10 11 20 0Z" fill="#6FA8DC" />
+      <path d="M22 31H48V56H17Z" fill="#FCF9F3" /><path d="M24 36h10v9H24ZM36 36h9v9h-9Z" fill="#6FA8DC" />
+      <path d="M48 48H154" stroke="#FCF9F3" strokeWidth="1.8" />
+      <path d="M6 56H176q-2 17-16 30H24Q10 74 6 56Z" fill="#FCF9F3" /><path d="M9 65H173l-3 7H12Z" fill="#1B513E" /><path d="M13 74H169l-3 4H16Z" fill="#E9AA28" />
+      <path d="M92 22V10" stroke="#0E3529" strokeWidth="2.2" /><path className="flag" d="M93 10h15l-4 3.5 4 3.5h-15Z" fill="#F5B82E" />
+    </svg>
+  );
+}
+
+/** Luzes do recreio regional à noite. */
+export const BoatSmallLights = () => <svg className="lights" viewBox="0 0 185 88" aria-hidden><path d="M24 36h10v9H24ZM36 36h9v9h-9Z" fill="#FFD86B" />{[56, 80, 104, 128].map((x) => <circle key={x} cx={x} cy="34" r="2.3" fill="#FFE9A8" />)}</svg>;
+
+/** Ribeirinho remando sua canoa de madeira com chapéu de palha e cesto na proa. */
+export function Canoe() {
+  return (
+    <div className="canoe">
+      <svg viewBox="0 0 132 68" aria-hidden>
+        <path d="M30 42H44L42 52H32Z" fill="#D8A653" /><path d="M29 42H45" stroke="#B27A2B" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="34" cy="40" r="2.3" fill="#5B285C" /><circle cx="38" cy="39.5" r="2.5" fill="#461D47" /><circle cx="41.5" cy="40.5" r="2.1" fill="#6F3370" />
+        <path d="M16 47v-5h3v5" fill="#7A4F25" /><rect x="15.5" y="40" width="4" height="4" rx="1" fill="#FFF1CF" opacity=".7" />
+        <path d="M76 52C76 37 82 32 88 32C94 32 97 38 96 52Z" fill="#F4EBDC" /><path d="M88 32C94 32 97 38 96 52H88Z" fill="#DFD1BA" opacity=".55" />
+        <circle cx="84" cy="24" r="6" fill="#A86C44" />
+        <path d="M75 20Q84 9 93 20Z" fill="#D9AF52" /><path d="M75 19Q84 21 93 19" stroke="#B8331B" strokeWidth="2" fill="none" />
+        <path d="M68 22Q84 17 100 22Q84 25 68 22Z" fill="#E6C068" />
+        <path d="M6 48Q22 66 64 66Q106 66 124 49Q104 54 64 54Q26 54 6 48Z" fill="#5E3219" />
+        <path d="M12 49Q34 55 64 55Q96 55 120 50Q96 52 64 52Q34 52 12 49Z" fill="#8E542B" />
+        <path d="M14 53Q64 60 116 54" stroke="#E9AA28" strokeWidth="2.2" fill="none" />
+        <g transform="translate(82 36)">
+          <g className="paddle-arm">
+            <path d="M0 0L-6 5" stroke="#F4EBDC" strokeWidth="5" strokeLinecap="round" />
+            <path d="M-4 3L-12 9M2 2L-4 14" stroke="#A86C44" strokeWidth="3.3" strokeLinecap="round" />
+            <path d="M-16 4L3 24" stroke="#7A4522" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M1 21Q9 23 11 31Q5 33 1 27Z" fill="#4D2611" />
+          </g>
+        </g>
+        <g transform="translate(82 58)">
+          <g className="paddle-splash">
+            <path d="M-10 2q8-4 16 0" stroke="#FFF2D6" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+            <circle cx="6" cy="-2" r="1.7" fill="#FFF2D6" /><circle cx="11" cy="0" r="1.3" fill="#FFF2D6" />
+          </g>
+        </g>
+      </svg>
+      <svg className="lights" viewBox="0 0 132 68" aria-hidden>
+        <circle cx="17.5" cy="42" r="9" fill="#FFD86B" opacity=".28" /><circle cx="17.5" cy="42" r="3" fill="#FFE9A8" />
+      </svg>
+    </div>
+  );
+}
+
+/** Peixe saltando de vez em quando na água escura do Rio Negro. */
+export const Jumper = () => (
+  <div className="jumper" aria-hidden>
+    <svg viewBox="0 0 60 36">
+      <path d="M8 18Q22 7 40 14L52 8L48 18L52 28L40 22Q22 29 8 18Z" fill="#D4E2DC" />
+      <path d="M10 17Q23 9 39 14Q24 14 10 17Z" fill="#3B6E60" />
+      <path d="M39 15L52 8L48 18L52 28L39 21Z" fill="#E3893E" />
+      <circle cx="16" cy="16" r="1.8" fill="#1E1915" />
+    </svg>
+    <i /><i />
+  </div>
+);
+
+/** Aguapés (matupás) descendo a correnteza do Solimões. */
+export const Matupa = () => (
+  <svg className="matupa" viewBox="0 0 64 26" aria-hidden>
+    <path d="M4 22Q14 12 24 18Q32 10 42 17Q52 13 60 22Z" fill="#266842" />
+    <ellipse cx="18" cy="19" rx="7" ry="4" fill="#3D8A58" /><ellipse cx="33" cy="18" rx="8" ry="4.5" fill="#4D9E66" /><ellipse cx="48" cy="20" rx="6.5" ry="3.8" fill="#3D8A58" />
+    <path d="M26 16v-7M39 16v-6" stroke="#2D7549" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="26" cy="8" r="2.2" fill="#C4A2E3" /><circle cx="25" cy="10.5" r="1.7" fill="#B18AD4" /><circle cx="39" cy="9.5" r="2" fill="#C4A2E3" />
+  </svg>
+);
+
 /** Brilho da lua e das luzes na água. A parte fora de cada rio é cortada por ele. */
-export const Glitter = () => (
+export const Glitter = ({ moving }: { moving?: boolean }) => (
   <>
     <svg className="glitter" viewBox="0 0 80 90" preserveAspectRatio="none" aria-hidden><path d="M22 6h36M12 18h30M50 18h16M26 30h40M18 42h26M52 42h10M30 54h26M24 66h14M44 66h12M34 78h14" stroke="#FBF1D2" strokeWidth="3.500" strokeLinecap="round" /></svg>
-    <svg className="glow" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden><path d="M14 5h9M38 5h9M16 16h6M40 16h7M13 27h8M39 27h5M17 38h4M41 38h4" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" /></svg>
+    {moving ? (
+      <div className="sail sail-a sail-glow" aria-hidden>
+        <svg className="glow" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M14 5h9M38 5h9M16 16h6M40 16h7M13 27h8M39 27h5M17 38h4M41 38h4" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" /></svg>
+      </div>
+    ) : (
+      <svg className="glow" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden><path d="M14 5h9M38 5h9M16 16h6M40 16h7M13 27h8M39 27h5M17 38h4M41 38h4" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" /></svg>
+    )}
   </>
 );
 
@@ -168,18 +261,59 @@ export const Wake = () => (
   </svg>
 );
 
-/** Casa flutuante sobre toras, comum nas margens do Solimões. */
+/** Casa flutuante sobre toras, com um ribeirinho pescando na beira da varanda. */
 export function House() {
   return (
     <div className="house">
-    <svg viewBox="0 0 170 104" aria-hidden>
-      <path d="M22 40 48 12h76l26 28Z" fill="#B7BDB4" /><path d="M22 40 48 12h8L34 40ZM62 12h8l-6 28h-9ZM88 12h8l5 28h-9ZM112 12h8l18 28h-9Z" fill="#97A097" />
-      <path d="M32 40H140V86H32Z" fill="#2F8C8C" /><path d="M32 48H140M32 56H140M32 64H140M32 72H140M32 80H140" stroke="#26787A" strokeWidth="1.5" />
-      <path d="M44 52h18v18H44Z" fill="#F9FCF9" /><path className="lamp" d="M47 55h12v12H47Z" fill="#163F34" /><path d="M76 50h19v36H76Z" fill="#F5B82E" /><path d="M108 52h20v18h-20Z" fill="#F9FCF9" /><path className="lamp" d="M111 55h14v12h-14Z" fill="#163F34" />
-      <path d="M10 86H160v6H10Z" fill="#8A5A2B" /><path d="M12 70v16M158 70v16M12 72h20M140 72h18" stroke="#8A5A2B" strokeWidth="3" />
-      <path d="M4 98a7 7 0 0 1 7-7h148a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z" fill="#5A3518" />
-    </svg>
-    <svg className="lights" viewBox="0 0 170 104" aria-hidden><path d="M47 55h12v12H47ZM111 55h14v12h-14Z" fill="#FFD86B" /><path d="M76 50h19v36H76Z" fill="#F0A63A" /></svg>
+      <svg viewBox="-84 0 254 108" aria-hidden>
+        <path d="M22 40 48 12h76l26 28Z" fill="#B7BDB4" /><path d="M22 40 48 12h8L34 40ZM62 12h8l-6 28h-9ZM88 12h8l5 28h-9ZM112 12h8l18 28h-9Z" fill="#97A097" />
+        <path d="M32 40H140V86H32Z" fill="#2F8C8C" /><path d="M32 48H140M32 56H140M32 64H140M32 72H140M32 80H140" stroke="#26787A" strokeWidth="1.5" />
+        <path d="M44 52h18v18H44Z" fill="#F9FCF9" /><path className="lamp" d="M47 55h12v12H47Z" fill="#163F34" /><path d="M76 50h19v36H76Z" fill="#F5B82E" /><path d="M108 52h20v18h-20Z" fill="#F9FCF9" /><path className="lamp" d="M111 55h14v12h-14Z" fill="#163F34" />
+        <path d="M10 86H160v6H10Z" fill="#8A5A2B" /><path d="M25 70v16M158 70v16M25 72h7M140 72h18" stroke="#8A5A2B" strokeWidth="3" />
+        <path d="M4 98a7 7 0 0 1 7-7h148a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z" fill="#5A3518" />
+        {/* Cesto de peixes e pescador na ponta da varanda */}
+        <path d="M20 77H31L29.5 86H21.5Z" fill="#D8A653" /><path d="M19.5 77H31.5" stroke="#A67128" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M8 86L3 95M12 86L8 96" stroke="#2B4D6F" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M8 86C8 74 11 68 16 68C21 68 22 75 20 86Z" fill="#D9683F" />
+        <circle cx="13" cy="61" r="4.8" fill="#A86C44" />
+        <path d="M7 58Q13 50 19 58Z" fill="#D9AF52" /><path d="M7 57Q13 59 19 57" stroke="#1B513E" strokeWidth="1.8" fill="none" />
+        <path d="M2 59Q13 55 24 59Q13 61 2 59Z" fill="#E6C068" />
+        <path d="M13 73L4 74" stroke="#A86C44" strokeWidth="3" strokeLinecap="round" />
+        {/* Vara de bambu, linha, boia e o peixe fisgado */}
+        <g transform="translate(4 74)">
+          <g className="rod">
+            <path d="M0 0Q-26 -24 -56 -32" stroke="#D9AF5A" strokeWidth="2.1" fill="none" strokeLinecap="round" />
+          </g>
+        </g>
+        <g className="line-wait">
+          <path d="M-52 42Q-53 70 -52 97" stroke="#F8F1E3" strokeWidth="1.15" fill="none" opacity=".82" />
+          <g className="bobber">
+            <g transform="translate(-52 99)"><ellipse className="bobber-ring" cx="0" cy="0" rx="10" ry="3" fill="none" stroke="#FFF2D6" strokeWidth="1.4" /></g>
+            <circle cx="-52" cy="97" r="3" fill="#FFFDF8" /><path d="M-55 97a3 3 0 0 1 6 0Z" fill="#D8371F" />
+          </g>
+        </g>
+        <g transform="translate(-36 23)"><path className="line-pull" d="M0 0L0 72" stroke="#F8F1E3" strokeWidth="1.15" fill="none" /></g>
+        <g transform="translate(-52 96)">
+          <g className="fish-splash">
+            <path d="M-12 2q12-7 24 0" stroke="#FFF2D6" strokeWidth="2" fill="none" strokeLinecap="round" />
+            <circle cx="-6" cy="-7" r="2" fill="#FFF2D6" /><circle cx="6" cy="-9" r="1.7" fill="#FFF2D6" /><circle cx="0" cy="-13" r="1.5" fill="#FFF2D6" />
+          </g>
+        </g>
+        <g transform="translate(-52 97)">
+          <g className="fish-catch">
+            <g className="fish-wiggle">
+              <path d="M-11 0Q-2 -7.5 8 -2.2L14 -6L11.5 0L14 6L8 2.2Q-2 7.5 -11 0Z" fill="#C9DBD2" />
+              <path d="M-10 -1Q-1 -6.5 7.5 -2Q0 -2 -10 -1Z" fill="#2D6E5D" />
+              <path d="M7.5 -1.5L14 -6L11.5 0L14 6L7.5 1.5Z" fill="#E67E35" />
+              <circle cx="-6.5" cy="-1.2" r="1.2" fill="#1E1915" />
+            </g>
+          </g>
+        </g>
+      </svg>
+      <svg className="lights" viewBox="-84 0 254 108" aria-hidden>
+        <path d="M47 55h12v12H47ZM111 55h14v12h-14Z" fill="#FFD86B" /><path d="M76 50h19v36H76Z" fill="#F0A63A" />
+        <circle cx="25" cy="48" r="10" fill="#FFD86B" opacity=".25" /><circle cx="25" cy="48" r="2.8" fill="#FFE9A8" />
+      </svg>
     </div>
   );
 }
