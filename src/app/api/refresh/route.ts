@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache";
+import { authorizedCron } from "@/lib/cron";
 import { hasDb } from "@/lib/db";
 import { checkAlerts, deliver } from "@/lib/push";
 import { logForecasts } from "@/lib/record";
@@ -16,6 +17,9 @@ let lastWatch = 0;
  * Pode ficar público: a trava em sync_jobs limita o quanto cada tarefa roda.
  */
 export async function GET(req: Request) {
+  if (!authorizedCron(req.headers.get("authorization"), process.env.CRON_SECRET)) {
+    return Response.json({ error: "Não autorizado" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
   if (!hasDb()) return Response.json({ error: "Banco não configurado" }, { status: 503 });
   try {
     const jobs = await syncAll();
@@ -32,7 +36,7 @@ export async function GET(req: Request) {
     // Confere mesmo sem cota nova, para recuperar uma rodada interrompida. Um defeito aqui não derruba a coleta.
     let alerts = 0;
     try { if (jobs.length) await checkAlerts(); alerts = await deliver(); } catch (e) { console.error("alertas", e); }
-    if (jobs.length || cron || Date.now() - lastWatch > 5 * 60_000) {
+    if (jobs.length || cron || process.env.CRON_SECRET || Date.now() - lastWatch > 5 * 60_000) {
       try { await watch(); lastWatch = Date.now(); } catch (e) { console.error("aviso da coleta", e); }
     }
     return Response.json({ updated, jobs, alerts }, { headers: { "Cache-Control": "no-store" } });

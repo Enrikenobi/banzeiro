@@ -56,7 +56,8 @@ export async function send(sub: Sub, msg: Message): Promise<"ok" | "gone" | "fai
 export function message(lang: Lang, st: Station, a: Alert): Message {
   const t = dicts[lang].alerts, f = formatter(lang);
   const v = { s: st.name, cm: f.m(a.cm), v: f.diff(a.kind === "near" ? st.flood! - a.cm : (a.change ?? 0)), date: f.dayMonth(a.day), ref: f.m((a.kind === "severe" ? st.severeFlood : st.flood) ?? 0) };
-  return { title: fill(t.push[a.kind], v), body: fill(a.kind === "rise" ? t.push.bodyRise : t.push.body, v), url: `/${lang}/previsao/${st.slug}`, tag: `${st.slug}-${a.kind}` };
+  const body = a.kind === "rise" ? t.push.bodyRise : a.kind === "drought" ? t.push.bodyDrought : t.push.body;
+  return { title: fill(t.push[a.kind], v), body: fill(body, v), url: `/${lang}/previsao/${st.slug}`, tag: `${st.slug}-${a.kind}` };
 }
 
 export type Past = { id: number; slug: string; name: string } & Alert;

@@ -1,9 +1,9 @@
-import { quantile } from "./analysis";
+import { quantile, yearly } from "./analysis";
 import { at, lastDay, near, type Series } from "./series";
 import type { Station } from "./stations";
 
-/** near: faltam 50 cm para a inundação. rise: subida rápida em 7 dias. */
-export type Kind = "near" | "flood" | "severe" | "rise";
+/** near: faltam 50 cm para a inundação. rise: subida rápida em 7 dias. drought: entre as 10% piores secas. */
+export type Kind = "near" | "flood" | "severe" | "rise" | "drought";
 export type Alert = { kind: Kind; day: number; cm: number; change: number | null };
 
 export const NEAR = 50;
@@ -25,6 +25,15 @@ export function riseLimit(s: Series): number | null {
   const up: number[] = [];
   s.v.forEach((x, i) => { const y = s.v[i - 7]; if (x !== null && y != null) up.push(x - y); });
   return up.length < 3650 ? null : Math.round(quantile(up.sort((a, b) => a - b), 0.99));
+}
+
+/**
+ * Cota que separa as 10% piores mínimas anuais já medidas na estação (só anos completos).
+ * Exige ao menos 10 anos completos de medição.
+ */
+export function droughtLimit(s: Series): number | null {
+  const mins = yearly(s).filter((y) => y.complete).map((y) => y.min).sort((a, b) => a - b);
+  return mins.length < 10 ? null : Math.round(quantile(mins, 0.1));
 }
 
 /** Compara a última cota com as regras. `active` são os avisos já dados e ainda valendo. */
@@ -51,6 +60,13 @@ export function evaluate(st: Station, s: Series, active: Set<Kind>, today: numbe
       on.push("rise");
       fire.push({ kind: "rise", day, cm, change });
     } else if (active.has("rise") && change < 0.6 * limit) off.push("rise");
+  }
+  const drought = droughtLimit(s);
+  if (drought !== null) {
+    if (cm <= drought && prev <= drought + 40 * gap && !active.has("drought")) {
+      on.push("drought");
+      fire.push({ kind: "drought", day, cm, change });
+    } else if (cm > drought + REARM && active.has("drought")) off.push("drought");
   }
   return { fire, on, off };
 }

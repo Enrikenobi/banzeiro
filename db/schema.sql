@@ -37,7 +37,7 @@ ON CONFLICT (code) DO NOTHING;
 CREATE TABLE IF NOT EXISTS app_keys (name text PRIMARY KEY, value text NOT NULL);
 CREATE TABLE IF NOT EXISTS alerts (
   id serial PRIMARY KEY, station_code text NOT NULL REFERENCES stations(code),
-  kind text NOT NULL CHECK (kind IN ('near', 'flood', 'severe', 'rise')),
+  kind text NOT NULL CHECK (kind IN ('near', 'flood', 'severe', 'rise', 'drought')),
   day date NOT NULL, level_cm real NOT NULL, change_cm real, created_at timestamptz NOT NULL DEFAULT now()
 );
 -- Avisos já dados e ainda valendo; a linha sai quando o rio baixa.

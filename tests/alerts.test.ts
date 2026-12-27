@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, riseLimit, type Kind } from "../src/lib/alerts";
+import { droughtLimit, evaluate, riseLimit, type Kind } from "../src/lib/alerts";
 import type { Series } from "../src/lib/series";
 import { stationBySlug } from "../src/lib/stations";
 
@@ -40,6 +40,18 @@ describe("Regras dos alertas", () => {
     const weekly = stationBySlug("itapeua")!;
     const s = serie(end);
     expect(evaluate(weekly, s, new Set(), s.v.length - 1).fire).toMatchObject([{ kind: "rise" }]);
+  });
+  it("avisa seca severa nas 10% piores mínimas, exige confirmação e rearma ao subir 30 cm", () => {
+    const limit = droughtLimit(serie([]))!;
+    expect(limit).toBe(1600);
+    expect(run(ramp(1630, 1595)).fire).toMatchObject([{ kind: "drought", cm: 1595 }]);
+    // Queda brusca em um único dia não dispara sem confirmação.
+    expect(run([...ramp(1700, 1700, 11), 1595]).fire).toEqual([]);
+    // Só rearma depois de subir mais de 30 cm acima da referência.
+    expect(run(ramp(1610, 1625), ["drought"]).off).toEqual([]);
+    expect(run(ramp(1610, 1635), ["drought"]).off).toEqual(["drought"]);
+    // Histórico curto não gera limite de seca severa.
+    expect(droughtLimit({ start: 0, v: Array.from({ length: 2000 }, () => 1800) })).toBeNull();
   });
   it("ignora salto do sensor e leitura velha", () => {
     expect(run([...ramp(2600, 2600, 11), 2760]).fire).toEqual([]);

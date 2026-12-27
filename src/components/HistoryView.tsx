@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import { at, isoDay, lastDay, toDay, type Series } from "@/lib/series";
@@ -27,6 +27,39 @@ function Explorer({ lang, s, slug, river, flood }: { lang: Lang; s: Series; slug
   const end = lastDay(s);
   const [preset, setPreset] = useState<string | null>("p5y");
   const [[a, b], setRange] = useState<[number, number]>([Math.max(s.start, end - 1826), end]);
+  const ready = useRef(false);
+
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const p = q.get("p");
+    const hit = PRESETS.find(([id]) => id === p);
+    if (hit) {
+      setPreset(hit[0]);
+      setRange([Math.max(s.start, end - hit[1]), end]);
+    } else {
+      const fromStr = q.get("de"), toStr = q.get("ate");
+      const iso = /^\d{4}-\d\d-\d\d$/;
+      if (fromStr && toStr && iso.test(fromStr) && iso.test(toStr)) {
+        const x = Math.min(end, Math.max(s.start, toDay(fromStr)));
+        const y = Math.min(end, Math.max(s.start, toDay(toStr)));
+        if (y - x >= 7) { setPreset(null); setRange([x, y]); }
+      }
+    }
+    ready.current = true;
+  }, [s.start, end]);
+
+  useEffect(() => {
+    if (!ready.current) return;
+    const url = new URL(location.href);
+    if (preset === "p5y") {
+      url.searchParams.delete("p"); url.searchParams.delete("de"); url.searchParams.delete("ate");
+    } else if (preset) {
+      url.searchParams.set("p", preset); url.searchParams.delete("de"); url.searchParams.delete("ate");
+    } else {
+      url.searchParams.delete("p"); url.searchParams.set("de", isoDay(a)); url.searchParams.set("ate", isoDay(b));
+    }
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, [preset, a, b]);
 
   const view = useMemo(() => {
     const n = Math.max(1, Math.ceil((b - a + 1) / 730));

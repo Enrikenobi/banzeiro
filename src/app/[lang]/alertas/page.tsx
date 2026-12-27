@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AlertsForm } from "@/components/AlertsForm";
 import { PageHead } from "@/components/PageHead";
 import { fill } from "@/i18n/format";
-import { riseLimit } from "@/lib/alerts";
+import { droughtLimit, riseLimit } from "@/lib/alerts";
 import { getAll } from "@/lib/data";
 import { hasDb } from "@/lib/db";
 import { meta, pageLang } from "@/lib/page";
@@ -20,8 +20,8 @@ export default async function Page({ params }: P) {
   const a = t.alerts;
   const [all, past] = await Promise.all([getAll(), hasDb() ? recent() : []]);
   const rows = all.map(({ station: s, series }) => {
-    const limit = riseLimit(series);
-    return { slug: s.slug, name: s.name, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
+    const limit = riseLimit(series), drought = droughtLimit(series);
+    return { slug: s.slug, name: s.name, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
   });
   return (
     <>

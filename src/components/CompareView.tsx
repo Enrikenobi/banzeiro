@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import { normals, yearly } from "@/lib/analysis";
@@ -30,9 +30,27 @@ function Years({ lang, s, river, flood }: { lang: Lang; s: Series; river: River;
   const top = useMemo(() => ys.reduce((a, b) => (b.max > a.max ? b : a)).year, [ys]);
   const bottom = useMemo(() => ys.reduce((a, b) => (b.min < a.min ? b : a)).year, [ys]);
   // Cada ano guarda a sua cor enquanto estiver na tela.
-  const [slots, setSlots] = useState<(number | null)[]>(() => {
-    return [now, top === now ? null : top, bottom === now || bottom === top ? null : bottom, null];
-  });
+  const defaults = useMemo<(number | null)[]>(() => [now, top === now ? null : top, bottom === now || bottom === top ? null : bottom, null], [now, top, bottom]);
+  const [slots, setSlots] = useState<(number | null)[]>(() => defaults);
+  const ready = useRef(false);
+  useEffect(() => {
+    const valid = new Set(ys.map((y) => y.year));
+    const raw = new URLSearchParams(location.search).get("anos");
+    if (raw) {
+      const parsed = [...new Set(raw.split(",").map(Number).filter((y) => Number.isInteger(y) && valid.has(y)))].slice(0, 4);
+      if (parsed.length) setSlots([...parsed, ...new Array<null>(4 - parsed.length).fill(null)]);
+    }
+    ready.current = true;
+  }, [ys]);
+  useEffect(() => {
+    if (!ready.current) return;
+    const active = slots.filter((y): y is number => y !== null);
+    const def = defaults.filter((y): y is number => y !== null);
+    const same = active.length === def.length && active.every((y, i) => y === def[i]);
+    const url = new URL(location.href);
+    if (!active.length || same) url.searchParams.delete("anos"); else url.searchParams.set("anos", active.join(","));
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, [slots, defaults]);
   const chosen = slots.flatMap((y, i) => (y === null ? [] : [{ y, color: color(i) }]));
   const add = (y: number) => setSlots((p) => {
     const i = p.indexOf(null);

@@ -6,8 +6,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 vi.mock("server-only", () => ({}));
 
+import { LANGS } from "../src/i18n";
+import { authorizedCron } from "../src/lib/cron";
 import { query } from "../src/lib/db";
-import { deliver, parseSub } from "../src/lib/push";
+import { deliver, message, parseSub } from "../src/lib/push";
+import { NEGRO } from "../src/lib/stations";
 import { saveDaily, saveReadings } from "../src/lib/sync";
 import { claimOwner, moveOwner, watch } from "../src/lib/watch";
 
@@ -159,5 +162,25 @@ describe("watch (dono e aviso de falha da coleta)", () => {
     // Avisa uma vez quando normaliza.
     expect(await watch(good, async () => "ok")).toBe("normal");
     expect(await watch(good, async () => "ok")).toBeNull();
+  });
+});
+
+describe("seca severa no banco e CRON_SECRET", () => {
+  it("persiste alerta drought no schema e formata mensagem nos 4 idiomas", async () => {
+    await query(`INSERT INTO alerts (station_code, kind, day, level_cm, change_cm) VALUES ('14990000', 'drought', '2026-10-15', 1350, -45)`);
+    for (const lang of LANGS) {
+      const m = message(lang, NEGRO, { kind: "drought", day: 20741, cm: 1350, change: -45 });
+      expect(m.title).toContain("Manaus");
+      expect(m.body).not.toContain("{");
+      expect(m.tag).toBe("manaus-drought");
+    }
+  });
+
+  it("valida CRON_SECRET apenas quando configurado", () => {
+    expect(authorizedCron(null, undefined)).toBe(true);
+    expect(authorizedCron(null, "segredo-super-forte-123")).toBe(false);
+    expect(authorizedCron("Bearer errado", "segredo-super-forte-123")).toBe(false);
+    expect(authorizedCron("Bearer segredo-super-forte-124", "segredo-super-forte-123")).toBe(false);
+    expect(authorizedCron("Bearer segredo-super-forte-123", "segredo-super-forte-123")).toBe(true);
   });
 });
