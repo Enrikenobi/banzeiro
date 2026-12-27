@@ -137,25 +137,52 @@ export function Boat() {
 /** Luzes do convés, acesas à noite por trás das redes. */
 export const BoatLights = () => <svg className="lights" viewBox="0 0 230 112" aria-hidden><path d="M157 32h10v10h-10ZM172 32h14l3 10H172Z" fill="#FFD86B" />{[59, 85, 111, 137].map((x) => <circle key={x} cx={x} cy="30" r="2.6" fill="#FFE9A8" />)}{[59, 85, 111, 137, 163].map((x) => <circle key={x} cx={x} cy="59.500" r="2.6" fill="#FFE9A8" />)}</svg>;
 
-/** Segundo recreio regional, menor, cruzando o rio no sentido oposto. */
+/** Lancha expresso amazônica ("ajato"), rápida e aerodinâmica, cruzando do Solimões para o Negro. */
 export function BoatSmall() {
-  const posts = [44, 68, 92, 116, 140];
   return (
-    <svg viewBox="0 0 185 88" aria-hidden>
-      <path d="M28 22H154q6 0 8 6H24q1-6 4-6Z" fill="#155863" /><path d="M24 28H162v3H24Z" fill="#FCF9F3" />
-      <path className="deck" d="M30 31H156V56H30Z" fill="#163F34" />
-      {posts.map((x) => <path key={x} d={`M${x} 31V56`} stroke="#FCF9F3" strokeWidth="2.5" />)}
-      <path d="M46 36q10 11 20 0ZM70 36q10 11 20 0Z" fill="#F5B82E" /><path d="M94 36q10 11 20 0Z" fill="#D8371F" /><path d="M118 36q10 11 20 0Z" fill="#6FA8DC" />
-      <path d="M22 31H48V56H17Z" fill="#FCF9F3" /><path d="M24 36h10v9H24ZM36 36h9v9h-9Z" fill="#6FA8DC" />
-      <path d="M48 48H154" stroke="#FCF9F3" strokeWidth="1.8" />
-      <path d="M6 56H176q-2 17-16 30H24Q10 74 6 56Z" fill="#FCF9F3" /><path d="M9 65H173l-3 7H12Z" fill="#1B513E" /><path d="M13 74H169l-3 4H16Z" fill="#E9AA28" />
-      <path d="M92 22V10" stroke="#0E3529" strokeWidth="2.2" /><path className="flag" d="M93 10h15l-4 3.5 4 3.5h-15Z" fill="#F5B82E" />
+    <svg viewBox="0 0 196 74" aria-hidden>
+      {/* Mastro curto com luz de navegação e antena */}
+      <path d="M98 20V11M112 20l10-9" stroke="#123640" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="98" cy="10" r="2" fill="#FCF9F3" />
+      {/* Cabine aerodinâmica */}
+      <path d="M44 43L68 22H154Q160 22 162 28L166 43Z" fill="#FCF9F3" />
+      <path d="M65 22H154q5 0 7 4H61Z" fill="#155863" />
+      {/* Para-brisa e fileira panorâmica de janelas */}
+      <path d="M54 39L70 26H150L156 39Z" fill="#1B4965" />
+      <path d="M62 39L75 26h10L72 39ZM98 39l8-13h8l-8 13Z" fill="#7AB8DE" opacity=".45" />
+      <path d="M84 26v13M108 26v13M132 26v13" stroke="#FCF9F3" strokeWidth="2.2" />
+      {/* Motor de popa */}
+      <path d="M175 39h11q4 0 5 5l1 20h-11l-4-12h-3Z" fill="#26343B" />
+      <path d="M178 42h8v4h-8Z" fill="#5D717A" />
+      {/* Casco afinado planando sobre a água */}
+      <path d="M5 42H176l-2 23H26Q13 57 5 42Z" fill="#FCF9F3" />
+      <path d="M11 49H175l-1 6H17Z" fill="#155863" />
+      <path d="M16 56H174l-1 3H20Z" fill="#E9AA28" />
+      <path d="M21 60H174l-1 6H27Z" fill="#123640" />
     </svg>
   );
 }
 
-/** Luzes do recreio regional à noite. */
-export const BoatSmallLights = () => <svg className="lights" viewBox="0 0 185 88" aria-hidden><path d="M24 36h10v9H24ZM36 36h9v9h-9Z" fill="#FFD86B" />{[56, 80, 104, 128].map((x) => <circle key={x} cx={x} cy="34" r="2.3" fill="#FFE9A8" />)}</svg>;
+/** Luzes da lancha expresso à noite: cabine iluminada, farol de proa e luz de topo. */
+export const BoatSmallLights = () => (
+  <svg className="lights" viewBox="0 0 196 74" aria-hidden>
+    <path d="M56 38L71 27H149L154 38Z" fill="#FFD86B" opacity=".92" />
+    <path d="M84 26v13M108 26v13M132 26v13" stroke="#1E2C36" strokeWidth="2.2" />
+    <circle cx="98" cy="10" r="3" fill="#FFE9A8" />
+    <circle cx="14" cy="43" r="2.4" fill="#63E6B0" />
+  </svg>
+);
+
+/** Esteira rápida e spray ("rabo-de-galo") atrás da popa da lancha. */
+export const WakeFast = () => (
+  <svg className="wake-fast" viewBox="0 0 260 54" preserveAspectRatio="none" aria-hidden>
+    <path d="M0 44Q18 14 48 22Q32 30 56 34Q96 32 142 39T260 48V54H0Z" fill="#FFFDF8" opacity=".9" />
+    <path d="M8 46Q28 24 62 31Q118 35 186 43L244 49V54H8Z" fill="#FFF3D4" opacity=".6" />
+    <circle cx="28" cy="16" r="2.6" fill="#FFFDF8" opacity=".85" />
+    <circle cx="42" cy="13" r="2" fill="#FFFDF8" opacity=".7" />
+    <circle cx="56" cy="20" r="1.8" fill="#FFFDF8" opacity=".6" />
+  </svg>
+);
 
 /** Ribeirinho remando sua canoa de madeira com chapéu de palha e cesto na proa. */
 export function Canoe() {

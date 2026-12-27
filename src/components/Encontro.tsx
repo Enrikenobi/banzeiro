@@ -7,7 +7,7 @@ import type { Hour } from "@/lib/weather";
 import { daysSince, LATE } from "@/lib/late";
 import { Lettering } from "./Lettering";
 import { CountUp, RiverTouch, SceneClock } from "./Motion";
-import { Birds, Boat, BoatLights, BoatSmall, BoatSmallLights, Boto, Canoe, Clouds, CraftGlow, Drops, Forest, Glitter, House, Jumper, Matupa, Meeting, Moon, Rain, Sun, Wake } from "./Scene";
+import { Birds, Boat, BoatLights, BoatSmall, BoatSmallLights, Boto, Canoe, Clouds, CraftGlow, Drops, Forest, Glitter, House, Jumper, Matupa, Meeting, Moon, Rain, Sun, Wake, WakeFast } from "./Scene";
 import { TopLevel } from "./TopLevel";
 import { SkyNow } from "./Weather";
 
@@ -31,7 +31,7 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
   const flowR = 1.45 + (pR - 0.6) * 0.55;
   // Duração do trajeto completo (em s): cada embarcação sente o motor/remo e a correnteza a favor ou contra.
   const tBoat = (60 * (0.84 + 0.12 * flowR) / (0.9 + 0.1 * flowL)).toFixed(1);
-  const tSmall = (44 / (0.72 + 0.18 * flowR)).toFixed(1);
+  const tSmall = (34 / (0.76 + 0.16 * flowR)).toFixed(1);
   const tCanoe = (76 / (0.72 + 0.18 * flowR)).toFixed(1);
   const tMatupa = (96 / (0.55 + 0.3 * flowR)).toFixed(1);
   const tMatupa2 = (114 / (0.55 + 0.3 * flowR)).toFixed(1);
@@ -64,7 +64,7 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
       <Forest />
       <Rain />
       <div className="crossing" style={crossStyle} aria-hidden>
-        <div className="lane lane-b"><div className="boat-sm"><BoatSmall /><BoatSmallLights /><Wake /></div></div>
+        <div className="lane lane-b"><div className="boat-sm"><BoatSmall /><BoatSmallLights /><WakeFast /></div></div>
         <div className="lane lane-matupa"><Matupa /></div>
         <div className="lane lane-matupa lane-matupa-2"><Matupa /></div>
         <div className="lane lane-a"><div className="boat"><Boat /><BoatLights /><Wake /></div></div>
