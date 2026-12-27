@@ -44,8 +44,8 @@ No computador, as páginas usam a largura da tela, com as estações em abas no 
 A abertura da página inicial usa dados reais do dia e representa o encontro do Rio Negro com o Rio Solimões:
 
 - **Água na altura real:** cada lado fica na cota de hoje, entre a mínima e a máxima históricas, subindo do recorde de seca ao abrir junto com os números e a régua central do porto;
-- **Embarcações atravessando os dois rios:** um barco de recreio clássico (2 conveses) sobe do Negro para o Solimões, enquanto uma lancha expresso amazônica ("ajato"), um ribeirinho remando sua canoa (com cesto de açaí e lamparina) e tufos de aguapés/matupás atravessam do Solimões para o Negro — passando por trás da régua central e ajustando suavemente a altura e a velocidade conforme o porte da embarcação e a correnteza real de cada rio (Solimões mais forte, Negro mais calmo, variando conforme a variação de 7 dias);
-- **Vida ribeirinha:** na varanda da casa flutuante do Solimões, um pescador lança a linha, fisga o peixe e o puxa até o cesto sob o olhar de uma garça branca; o boto-cor-de-rosa salta no Solimões, peixes saltam no Negro e garças cruzam o céu;
+- **Uma embarcação por vez:** o barco de recreio, a lancha expresso ("ajato") e o ribeirinho na canoa se revezam. Cada um sai do Negro, passa por trás da régua, dá meia-volta no Solimões antes da casa e retorna. O ciclo fica mais curto quando os rios correm mais;
+- **Vida ribeirinha:** um pescador e uma garça na varanda da casa flutuante; de vez em quando, o boto-cor-de-rosa salta no Solimões e garças cruzam o céu;
 - **Interação direta:** tocar ou clicar na água levanta um banzeiro que balança a casa flutuante e as embarcações que estiverem passando naquele rio no momento.
 
 <br clear="both">
@@ -304,7 +304,7 @@ Em produção basta `DATABASE_URL`, a string de conexão do Neon (o esquema e os
 - **Cotas de inundação:** boletins da ANA e do Serviço Geológico do Brasil (SGB).
 - **Contorno dos rios:** fonte EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021).
 - **Relevo:** Terrain Tiles, na AWS. **Fronteiras:** Natural Earth, domínio público.
-- **Letras:** o logo parte da fonte Rye, os títulos usam Fraunces e os textos e números usam Atkinson Hyperlegible Next, todas com licença OFL.
+- **Letras:** o logo parte da fonte Rye, os títulos usam Fraunces (reduzida ao alfabeto latino, em `src/app/fontes`) e os textos e números usam Atkinson Hyperlegible Next, todas com licença OFL.
 
 Cada estação mede a partir de um zero próprio, então cotas de cidades diferentes não se comparam diretamente. O site é independente e não tem vínculo com esses órgãos.
 

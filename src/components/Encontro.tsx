@@ -7,7 +7,7 @@ import type { Hour } from "@/lib/weather";
 import { daysSince, LATE } from "@/lib/late";
 import { Lettering } from "./Lettering";
 import { CountUp, RiverTouch, SceneClock } from "./Motion";
-import { Birds, Boat, BoatLights, BoatSmall, BoatSmallLights, Boto, Canoe, Clouds, CraftGlow, Drops, Forest, Glitter, House, Jumper, Matupa, Meeting, Moon, Rain, Sun, Wake, WakeFast } from "./Scene";
+import { Birds, Boat, BoatLights, BoatSmall, BoatSmallLights, Boto, Canoe, Clouds, CraftGlow, Drops, Forest, Glitter, House, Meeting, Moon, Rain, Sun, Wake, WakeFast } from "./Scene";
 import { TopLevel } from "./TopLevel";
 import { SkyNow } from "./Weather";
 
@@ -29,23 +29,13 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
   const pL = paceNum(sides[0].now?.d7 ?? 0), pR = paceNum(sides[1].now?.d7 ?? 0);
   const flowL = 0.85 + (pL - 0.6) * 0.25;
   const flowR = 1.45 + (pR - 0.6) * 0.55;
-  // Duração do trajeto completo (em s): cada embarcação sente o motor/remo e a correnteza a favor ou contra.
-  const tBoat = (60 * (0.84 + 0.12 * flowR) / (0.9 + 0.1 * flowL)).toFixed(1);
-  const tSmall = (34 / (0.76 + 0.16 * flowR)).toFixed(1);
-  const tCanoe = (76 / (0.72 + 0.18 * flowR)).toFixed(1);
-  const tMatupa = (96 / (0.55 + 0.3 * flowR)).toFixed(1);
-  const tMatupa2 = (114 / (0.55 + 0.3 * flowR)).toFixed(1);
+  // Uma embarcação por vez: recreio, lancha e canoa se revezam neste ciclo, mais curto quando os rios correm mais.
+  const tCross = (260 / (0.62 + 0.13 * flowL + 0.14 * flowR)).toFixed(1);
   const tStroke = (2.75 - (pR - 0.6) * 0.32).toFixed(2);
   const crossStyle = {
     "--lvl-l": `${levelL}%`,
-    "--lvl-r": `${levelR}%`,
     "--dy": `${(levelL - levelR).toFixed(2)}%`,
-    "--dy-rev": `${(levelR - levelL).toFixed(2)}%`,
-    "--t-boat": `${tBoat}s`,
-    "--t-small": `${tSmall}s`,
-    "--t-canoe": `${tCanoe}s`,
-    "--t-matupa": `${tMatupa}s`,
-    "--t-matupa2": `${tMatupa2}s`,
+    "--t-cross": `${tCross}s`,
     "--t-stroke": `${tStroke}s`,
   } as React.CSSProperties;
   return (
@@ -65,8 +55,6 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
       <Rain />
       <div className="crossing" style={crossStyle} aria-hidden>
         <div className="lane lane-b"><div className="boat-sm"><BoatSmall /><BoatSmallLights /><WakeFast /></div></div>
-        <div className="lane lane-matupa"><Matupa /></div>
-        <div className="lane lane-matupa lane-matupa-2"><Matupa /></div>
         <div className="lane lane-a"><div className="boat"><Boat /><BoatLights /><Wake /></div></div>
         <div className="lane lane-canoe"><Canoe /></div>
       </div>
@@ -96,7 +84,7 @@ function Water({ side: { station, now, read }, level, t, f, right }: { side: Sid
       )}
       <div className="body">
         <div className="wave-clip wave-far" aria-hidden><Wave /></div>
-        {right ? <Boto /> : <Jumper />}
+        {right && <Boto />}
         {right && <div className="afloat" aria-hidden><House /></div>}
         <div className="wave-clip" aria-hidden><Wave /></div>
         <div className="flow" aria-hidden><svg className="ripples"><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">

@@ -50,6 +50,7 @@ export default async function Home({ params }: P) {
     <>
       <JsonLd data={website(lang)} />
       <Encontro lang={lang} t={t} f={f} sides={[main[0], main[1]]} hours={hours.slice(0, 72)} />
+      <div className="deep" aria-hidden />
       <div className="wrap wrap-home">
         {next.length > 0 && (
           <section>
@@ -67,7 +68,6 @@ export default async function Home({ params }: P) {
             <span className="map-cta-bar">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               <span>{t.home.openMap}</span>
-              <svg className="cta-arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
           </Link>
         </section>

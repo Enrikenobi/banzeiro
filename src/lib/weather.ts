@@ -36,8 +36,8 @@ export function parseWeather(body: unknown): Hour[] {
 }
 
 export async function fetchWeather() {
-  // O serviço exige que cada site se identifique com endereço ou contato público.
-  const r = await fetch(URL_MET, { headers: { "User-Agent": `Banzeiro/1.0 (${SITE}; https://github.com/Enrikenobi/banzeiro)` }, signal: AbortSignal.timeout(15_000), cache: "no-store" });
+  // O serviço exige que cada site se identifique. Vai só o endereço do site: nada que leve a uma pessoa.
+  const r = await fetch(URL_MET, { headers: { "User-Agent": `Banzeiro/1.0 ${SITE.replace("https://", "")}` }, signal: AbortSignal.timeout(15_000), cache: "no-store" });
   if (!r.ok) throw new Error(`MET Norway respondeu ${r.status}`);
   return parseWeather(await r.json());
 }

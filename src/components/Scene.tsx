@@ -221,29 +221,6 @@ export function Canoe() {
   );
 }
 
-/** Peixe saltando de vez em quando na água escura do Rio Negro. */
-export const Jumper = () => (
-  <div className="jumper" aria-hidden>
-    <svg viewBox="0 0 60 36">
-      <path d="M8 18Q22 7 40 14L52 8L48 18L52 28L40 22Q22 29 8 18Z" fill="#D4E2DC" />
-      <path d="M10 17Q23 9 39 14Q24 14 10 17Z" fill="#3B6E60" />
-      <path d="M39 15L52 8L48 18L52 28L39 21Z" fill="#E3893E" />
-      <circle cx="16" cy="16" r="1.8" fill="#1E1915" />
-    </svg>
-    <i /><i />
-  </div>
-);
-
-/** Aguapés (matupás) descendo a correnteza do Solimões. */
-export const Matupa = () => (
-  <svg className="matupa" viewBox="0 0 64 26" aria-hidden>
-    <path d="M4 22Q14 12 24 18Q32 10 42 17Q52 13 60 22Z" fill="#266842" />
-    <ellipse cx="18" cy="19" rx="7" ry="4" fill="#3D8A58" /><ellipse cx="33" cy="18" rx="8" ry="4.5" fill="#4D9E66" /><ellipse cx="48" cy="20" rx="6.5" ry="3.8" fill="#3D8A58" />
-    <path d="M26 16v-7M39 16v-6" stroke="#2D7549" strokeWidth="1.6" strokeLinecap="round" />
-    <circle cx="26" cy="8" r="2.2" fill="#C4A2E3" /><circle cx="25" cy="10.5" r="1.7" fill="#B18AD4" /><circle cx="39" cy="9.5" r="2" fill="#C4A2E3" />
-  </svg>
-);
-
 /** Brilho da lua e das luzes da casa na água. A parte fora de cada rio é cortada por ele. */
 export const Glitter = ({ houseGlow }: { houseGlow?: boolean }) => (
   <>
@@ -267,7 +244,7 @@ export const CraftGlow = ({ kind }: { kind: "big" | "small" | "canoe" }) => (
 const PUFF = "M22 74a22 22 0 0 1 4-44 34 34 0 0 1 62-10 28 28 0 0 1 46 12 21 21 0 0 1 4 42Z";
 export const Clouds = () => (
   <div className="clouds" aria-hidden>
-    {[0, 1, 2, 3, 4].map((i) => <svg key={i} viewBox="0 0 162 80"><path d={PUFF} fill="currentColor" /></svg>)}
+    {[0, 1, 2, 3].map((i) => <svg key={i} viewBox="0 0 162 80"><path d={PUFF} fill="currentColor" /></svg>)}
   </div>
 );
 
@@ -308,7 +285,7 @@ export function House() {
           <ellipse cx="151" cy="61.5" rx="5.5" ry="3.8" fill="#FCF9F3" />
           <path d="M155 60l4 2.5-5 1.5Z" fill="#E3E6DF" />
           <g transform="translate(147 59)">
-            <g className="heron-head">
+            <g>
               <path d="M0 0C-2 -4 0 -8 -2 -10" stroke="#FCF9F3" strokeWidth="2.4" fill="none" strokeLinecap="round" />
               <circle cx="-2.2" cy="-10.5" r="2.1" fill="#FCF9F3" />
               <path d="M-4 -10.5L-9 -9.4L-4 -9.2Z" fill="#E9AA28" />
@@ -325,34 +302,16 @@ export function House() {
         <path d="M7 58Q13 50 19 58Z" fill="#D9AF52" /><path d="M7 57Q13 59 19 57" stroke="#1B513E" strokeWidth="1.8" fill="none" />
         <path d="M2 59Q13 55 24 59Q13 61 2 59Z" fill="#E6C068" />
         <path d="M13 73L4 74" stroke="#A86C44" strokeWidth="3" strokeLinecap="round" />
-        {/* Vara de bambu, linha, boia e o peixe fisgado */}
+        {/* Vara de bambu, linha e boia */}
         <g transform="translate(4 74)">
-          <g className="rod">
+          <g>
             <path d="M0 0Q-26 -24 -56 -32" stroke="#D9AF5A" strokeWidth="2.1" fill="none" strokeLinecap="round" />
           </g>
         </g>
-        <g className="line-wait">
+        <g>
           <path d="M-52 42Q-53 70 -52 97" stroke="#F8F1E3" strokeWidth="1.15" fill="none" opacity=".82" />
           <g className="bobber">
-            <g transform="translate(-52 99)"><ellipse className="bobber-ring" cx="0" cy="0" rx="10" ry="3" fill="none" stroke="#FFF2D6" strokeWidth="1.4" /></g>
             <circle cx="-52" cy="97" r="3" fill="#FFFDF8" /><path d="M-55 97a3 3 0 0 1 6 0Z" fill="#D8371F" />
-          </g>
-        </g>
-        <g transform="translate(-36 23)"><path className="line-pull" d="M0 0L0 72" stroke="#F8F1E3" strokeWidth="1.15" fill="none" /></g>
-        <g transform="translate(-52 96)">
-          <g className="fish-splash">
-            <path d="M-12 2q12-7 24 0" stroke="#FFF2D6" strokeWidth="2" fill="none" strokeLinecap="round" />
-            <circle cx="-6" cy="-7" r="2" fill="#FFF2D6" /><circle cx="6" cy="-9" r="1.7" fill="#FFF2D6" /><circle cx="0" cy="-13" r="1.5" fill="#FFF2D6" />
-          </g>
-        </g>
-        <g transform="translate(-52 97)">
-          <g className="fish-catch">
-            <g className="fish-wiggle">
-              <path d="M-11 0Q-2 -7.5 8 -2.2L14 -6L11.5 0L14 6L8 2.2Q-2 7.5 -11 0Z" fill="#C9DBD2" />
-              <path d="M-10 -1Q-1 -6.5 7.5 -2Q0 -2 -10 -1Z" fill="#2D6E5D" />
-              <path d="M7.5 -1.5L14 -6L11.5 0L14 6L7.5 1.5Z" fill="#E67E35" />
-              <circle cx="-6.5" cy="-1.2" r="1.2" fill="#1E1915" />
-            </g>
           </g>
         </g>
       </svg>

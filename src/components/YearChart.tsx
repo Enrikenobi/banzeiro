@@ -55,10 +55,10 @@ export function YearChart({ lang, data }: { lang: Lang; data: YearData[] }) {
           {b && <p><b>{t.home.nextTitle}:</b> {fill(t.home.nextText, { a: f.m(a.cm), b: f.m(b.cm), lo: f.m(b.lo), hi: f.m(b.hi) })}</p>}
           <p className="year-rank">{fill(t.home.rankLow, { n: d.lower, t: d.years })}</p>
         </div>
-        <p className="more more-pills">
-          <Link href={`/${lang}/previsao/${d.slug}`} className="pill-link pill-primary">{t.home.seeForecast}</Link>
-          <Link href={`/${lang}/historico/${d.slug}`} className="pill-link">{t.home.explore}</Link>
-          <Link href={`/${lang}/alertas`} className="pill-link">{t.alerts.homeCta}</Link>
+        <p className="more">
+          <Link href={`/${lang}/previsao/${d.slug}`} className="btn">{t.home.seeForecast}</Link>
+          <Link href={`/${lang}/historico/${d.slug}`}>{t.home.explore}</Link>
+          <Link href={`/${lang}/alertas`}>{t.alerts.homeCta}</Link>
         </p>
       </div>
     </>

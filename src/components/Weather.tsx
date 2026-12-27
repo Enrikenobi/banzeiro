@@ -57,7 +57,7 @@ export function WeatherDays({ lang, days }: { lang: Lang; days: Day[] }) {
             <b>{i === 0 ? t.today : f.weekday(d.day)}</b><WeatherIcon kind={d.kind} />
             <span className="w-kind">{t.kinds[d.kind]}</span>
             <span className="w-temp"><b>{f.n(d.hi)}°</b> {f.n(d.lo)}°</span>
-            <span className={d.rain >= 1 ? "w-rain w-wet" : "w-rain"}>{d.rain < 1 ? t.noRain : `${f.n(d.rain)}\u00a0mm`}</span>
+            <span className="w-rain">{d.rain < 1 ? t.noRain : `${f.n(d.rain)}\u00a0mm`}</span>
           </li>
         ))}
       </ol>
