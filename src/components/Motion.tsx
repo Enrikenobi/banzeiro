@@ -14,7 +14,9 @@ export function SceneClock() {
     const box = ref.current!.parentElement!;
     const io = new IntersectionObserver(([e]) => { box.dataset.still = String(!e.isIntersecting); });
     io.observe(box);
-    return () => { clearInterval(id); io.disconnect(); paintBar("--ceu"); };
+    const mo = new MutationObserver(() => { if (!document.documentElement.dataset.sky) tick(); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-sky", "lang"] });
+    return () => { clearInterval(id); io.disconnect(); mo.disconnect(); paintBar("--ceu"); };
   }, []);
   return <span ref={ref} hidden />;
 }

@@ -6,7 +6,7 @@ import { dicts, LANGS, LOCALE, type Lang } from "@/i18n";
 import { GitHub, REPO } from "./GitHub";
 import { InstallRow, ShareRow } from "./AppActions";
 import { Lettering } from "./Lettering";
-import { paintBar, setTheme, useDark, useTheme, type Theme } from "./theme";
+import { setTheme, syncTheme, useDark, useTheme, type Theme } from "./theme";
 
 type Key = "" | "historico" | "comparar" | "estatisticas" | "previsao" | "mapa" | "alertas" | "sobre";
 const ORDER: Key[] = ["", "previsao", "mapa", "alertas", "historico", "comparar", "estatisticas", "sobre"];
@@ -38,7 +38,6 @@ export function Header({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   const [lastSt, setLastSt] = useState("manaus");
   const theme = useTheme(), dark = useDark();
-  useEffect(() => { if (!document.querySelector(".encontro")) paintBar("--ceu"); }, []);
   const rest = path.replace(/^\/[a-z]{2}(?=\/|$)/, "");
   const parts = rest.split("/");
   const here = (parts[1] ?? "") as Key;
@@ -49,7 +48,7 @@ export function Header({ lang }: { lang: Lang }) {
   const label: Record<Key, string> = { "": t.nav.home, historico: t.nav.history, comparar: t.nav.compare, estatisticas: t.nav.stats, previsao: t.nav.forecast, mapa: t.nav.map, alertas: t.alerts.nav, sobre: t.nav.about };
   const href = (k: Key) => (k === "" ? `/${lang}` : k === "mapa" || k === "sobre" || k === "alertas" ? `/${lang}/${k}` : `/${lang}/${k}/${st}`);
 
-  useEffect(() => { if (path) sheet.current?.close(); }, [path]);
+  useEffect(() => { if (path) { sheet.current?.close(); syncTheme(); } }, [path]);
   // A tela nova entra pelo lado para onde a aba fica.
   const aim = (k: Key) => { document.documentElement.dataset.dir = ORDER.indexOf(k) < ORDER.indexOf(here) ? "back" : "next"; };
   const show = () => { sheet.current!.style.translate = ""; sheet.current?.showModal(); setOpen(true); };

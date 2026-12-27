@@ -16,8 +16,14 @@ export function SkyNow({ lang, hours }: { lang: Lang; hours: Hour[] }) {
   const w = now === null ? null : outlookNow(hours, now / 3_600_000), kind = w?.now.kind;
   useEffect(() => {
     const d = document.documentElement;
-    if (kind) d.dataset.weather = w?.wet && kind !== "storm" ? "rain" : kind === "rain" && !w?.wet ? "cloudy" : kind; else delete d.dataset.weather;
-    return () => { delete d.dataset.weather; };
+    const val = kind ? (w?.wet && kind !== "storm" ? "rain" : kind === "rain" && !w?.wet ? "cloudy" : kind) : null;
+    const put = () => {
+      if (val) { if (d.dataset.weather !== val) d.dataset.weather = val; } else delete d.dataset.weather;
+    };
+    put();
+    const mo = new MutationObserver(put);
+    mo.observe(d, { attributes: true, attributeFilter: ["data-weather", "lang"] });
+    return () => { mo.disconnect(); delete d.dataset.weather; };
   }, [kind, w?.wet]);
   if (now === null) return <p className="sky-now sky-now-empty" aria-hidden>{"\u00a0"}</p>;
   const t = dicts[lang].weather, f = formatter(lang);
