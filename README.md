@@ -27,9 +27,10 @@ Banzeiro é a onda que o barco deixa no rio. O site mostra a cota de hoje em Man
 
 O site funciona como um app:
 
-- barra fixa embaixo com Hoje, Histórico, Previsão, Mapa e Mais;
+- barra fixa embaixo com Hoje, Previsão, Mapa, Alertas e Mais;
+- ao rolar, a cota da estação vai para a barra de cima;
 - pode ser instalado na tela inicial, em **Mais → Instalar o app**;
-- avisa quando o rio chega perto da inundação ou sobe rápido demais, em **Mais → Alertas**;
+- avisa quando o rio chega perto da inundação ou sobe rápido demais, em **Alertas**;
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
 - tem modo escuro, que segue o aparelho ou fica fixo em **Mais → Aparência**;
 - respeita quem desativa animações no aparelho.
@@ -42,6 +43,8 @@ A cena da página inicial usa dados de verdade, e o barco e a casa balançam qua
 <br clear="both">
 
 ### O céu acompanha a hora de Manaus
+
+O sol e a lua ficam no lugar certo da hora. À noite, a água, o barco e a casa escurecem e as luzes brilham no rio. A água corre mais depressa quando o rio está subindo.
 
 <img src="docs/ceu.png" alt="A mesma cena ao amanhecer, de dia, ao entardecer e à noite, com lua, estrelas e janelas acesas">
 

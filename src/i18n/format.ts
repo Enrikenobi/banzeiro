@@ -22,6 +22,7 @@ export function formatter(lang: Lang) {
     dayMonth: (day: number) => date(day, { day: "numeric", month: "long" }),
     dayMon: (day: number) => date(day, { day: "numeric", month: "short" }),
     month: (m: number) => date(Math.round(Date.UTC(2001, m, 15) / 86_400_000), { month: "short" }).replace(".", ""),
+    weekday: (day: number) => date(day, { weekday: "short" }).replace(".", ""),
     monYear: (day: number) => date(day, { month: "short", year: "numeric" }),
     time: (iso: string) => new Intl.DateTimeFormat(loc, { hour: "2-digit", minute: "2-digit", timeZone: "America/Manaus" }).format(new Date(iso)),
   };

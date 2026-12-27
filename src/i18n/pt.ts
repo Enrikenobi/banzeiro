@@ -30,6 +30,11 @@ export const pt = {
   loadError: "Não foi possível carregar a série. Verifique a conexão e tente de novo.",
   retry: "Tentar de novo",
   loading: "Carregando a série",
+  weather: {
+    title: "Tempo em Manaus", place: "Manaus, {time}", temp: "{v} °C", wet: "chuva nesta hora", rainAt: "chuva prevista às {time}", dry: "sem chuva até {time}",
+    kinds: { clear: "Céu limpo", partly: "Sol e nuvens", cloudy: "Nublado", rain: "Chuva", storm: "Temporal" }, today: "Hoje", noRain: "sem chuva",
+    credit: "Previsão do MET Norway, atualizada de hora em hora. Licença CC BY 4.0.",
+  },
   home: {
     recordHigh: "Recorde de cheia", recordLow: "Recorde de seca",
     rose: "Subiu {v} em 7 dias", fell: "Desceu {v} em 7 dias", steady: "Estável há 7 dias",

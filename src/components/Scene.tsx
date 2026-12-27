@@ -127,6 +127,40 @@ export function Boat() {
   );
 }
 
+/** Luzes do convés, acesas à noite por trás das redes. */
+export const BoatLights = () => <svg className="lights" viewBox="0 0 230 112" aria-hidden><path d="M157 32h10v10h-10ZM172 32h14l3 10H172Z" fill="#FFD86B" />{[59, 85, 111, 137].map((x) => <circle key={x} cx={x} cy="30" r="2.6" fill="#FFE9A8" />)}{[59, 85, 111, 137, 163].map((x) => <circle key={x} cx={x} cy="59.500" r="2.6" fill="#FFE9A8" />)}</svg>;
+
+/** Brilho da lua e das luzes na água. A parte fora de cada rio é cortada por ele. */
+export const Glitter = () => (
+  <>
+    <svg className="glitter" viewBox="0 0 80 90" preserveAspectRatio="none" aria-hidden><path d="M22 6h36M12 18h30M50 18h16M26 30h40M18 42h26M52 42h10M30 54h26M24 66h14M44 66h12M34 78h14" stroke="#FBF1D2" strokeWidth="3.500" strokeLinecap="round" /></svg>
+    <svg className="glow" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden><path d="M14 5h9M38 5h9M16 16h6M40 16h7M13 27h8M39 27h5M17 38h4M41 38h4" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" /></svg>
+  </>
+);
+
+/** Nuvens da previsão para esta hora. */
+const PUFF = "M22 74a22 22 0 0 1 4-44 34 34 0 0 1 62-10 28 28 0 0 1 46 12 21 21 0 0 1 4 42Z";
+export const Clouds = () => (
+  <div className="clouds" aria-hidden>
+    {[0, 1, 2, 3, 4].map((i) => <svg key={i} viewBox="0 0 162 80"><path d={PUFF} fill="currentColor" /></svg>)}
+  </div>
+);
+
+/** Chuva em duas camadas, a da frente mais rápida. Cada uma anda uma altura do padrão e recomeça sem emenda. */
+export const Rain = () => (
+  <div className="rain" aria-hidden>
+    {[["rn-a", 120, 160, "M20 10l-7 34M74 60l-7 34M104 118l-6 30M44 104l-6 30"], ["rn-b", 170, 240, "M30 20l-11 52M112 96l-11 52M150 8l-9 44M66 168l-11 52"]].map(([id, w, h, d]) => (
+      <svg key={id} className={id as string}><defs><pattern id={id as string} width={w} height={h} patternUnits="userSpaceOnUse"><path d={d as string} stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>
+    ))}
+  </div>
+);
+/** Pingos na água. */
+export const Drops = ({ id }: { id: string }) => (
+  <>{["M30 20a13 4 0 1 0 .1 0M142 66a16 5 0 1 0 .1 0M84 118a12 4 0 1 0 .1 0", "M96 30a14 4.500 0 1 0 .1 0M26 86a15 5 0 1 0 .1 0M160 132a12 4 0 1 0 .1 0"].map((d, i) => (
+    <svg key={i} className={`drops drops-${i}`} aria-hidden><defs><pattern id={`${id}${i}`} width="190" height="150" patternUnits="userSpaceOnUse"><path d={d} fill="none" stroke="#FFF1DC" strokeWidth="1.8" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${id}${i})`} /></svg>
+  ))}</>
+);
+
 /** Espuma que o barco deixa ao chegar. */
 export const Wake = () => (
   <svg className="wake" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden>
@@ -137,13 +171,16 @@ export const Wake = () => (
 /** Casa flutuante sobre toras, comum nas margens do Solimões. */
 export function House() {
   return (
-    <svg className="house" viewBox="0 0 170 104" aria-hidden>
+    <div className="house">
+    <svg viewBox="0 0 170 104" aria-hidden>
       <path d="M22 40 48 12h76l26 28Z" fill="#B7BDB4" /><path d="M22 40 48 12h8L34 40ZM62 12h8l-6 28h-9ZM88 12h8l5 28h-9ZM112 12h8l18 28h-9Z" fill="#97A097" />
       <path d="M32 40H140V86H32Z" fill="#2F8C8C" /><path d="M32 48H140M32 56H140M32 64H140M32 72H140M32 80H140" stroke="#26787A" strokeWidth="1.5" />
       <path d="M44 52h18v18H44Z" fill="#F9FCF9" /><path className="lamp" d="M47 55h12v12H47Z" fill="#163F34" /><path d="M76 50h19v36H76Z" fill="#F5B82E" /><path d="M108 52h20v18h-20Z" fill="#F9FCF9" /><path className="lamp" d="M111 55h14v12h-14Z" fill="#163F34" />
       <path d="M10 86H160v6H10Z" fill="#8A5A2B" /><path d="M12 70v16M158 70v16M12 72h20M140 72h18" stroke="#8A5A2B" strokeWidth="3" />
       <path d="M4 98a7 7 0 0 1 7-7h148a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z" fill="#5A3518" />
     </svg>
+    <svg className="lights" viewBox="0 0 170 104" aria-hidden><path d="M47 55h12v12H47ZM111 55h14v12h-14Z" fill="#FFD86B" /><path d="M76 50h19v36H76Z" fill="#F0A63A" /></svg>
+    </div>
   );
 }
 

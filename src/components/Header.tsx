@@ -9,8 +9,8 @@ import { Lettering } from "./Lettering";
 import { paintBar, setTheme, useDark, useTheme, type Theme } from "./theme";
 
 type Key = "" | "historico" | "comparar" | "estatisticas" | "previsao" | "mapa" | "alertas" | "sobre";
-const ORDER: Key[] = ["", "historico", "previsao", "mapa", "comparar", "estatisticas", "alertas", "sobre"];
-const TABS: Key[] = ["", "historico", "previsao", "mapa"];
+const ORDER: Key[] = ["", "previsao", "mapa", "alertas", "historico", "comparar", "estatisticas", "sobre"];
+const TABS: Key[] = ["", "previsao", "mapa", "alertas"];
 const ICON: Record<Key | "more", string> = {
   "": "M3 9q3-3 6 0t6 0 6 0M3 14.5q3-3 6 0t6 0 6 0M3 20q3-3 6 0t6 0 6 0M12 5V2.5",
   historico: "M3 4v16h18M6.5 15l4-6 4 3.5L20 6",
@@ -79,10 +79,11 @@ export function Header({ lang }: { lang: Lang }) {
     <>
       <header className={`top ${home ? "top-home" : ""}`}>
         <a className="skip" href="#main">{t.nav.skip}</a>
-        {!home && <Link href={`/${lang}`} className="brand" aria-label={`Banzeiro, ${t.nav.home}`} onClick={() => aim("")}><Lettering id="lh" mini /></Link>}
+        <Link href={`/${lang}`} className="brand" aria-label={`Banzeiro, ${t.nav.home}`} onClick={() => aim("")}><Lettering id="lh" mini /></Link>
         <nav className="top-nav" aria-label={t.nav.menu}>
           {(["", "historico", "comparar", "estatisticas", "previsao", "mapa", "alertas", "sobre"] as Key[]).map((k) => <Link key={k} href={href(k)} aria-current={here === k ? "page" : undefined}>{label[k]}</Link>)}
         </nav>
+        <div id="top-level" />
         {langs}
         <button type="button" className="theme-btn" aria-pressed={dark} aria-label={t.app.darkMode} title={t.app.darkMode} onClick={() => setTheme(dark ? "light" : "dark")}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d={dark ? "M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M5 19l1.7-1.7M17.3 6.7L19 5" : "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -107,7 +108,7 @@ export function Header({ lang }: { lang: Lang }) {
         <div className="sheet-in">
           <div className="grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i /></div>
           <ul className="rows">
-            {(["alertas", "comparar", "estatisticas", "sobre"] as Key[]).map((k) => <li key={k}><Link href={href(k)} aria-current={here === k ? "page" : undefined} onClick={() => { aim(k); if (here === k) sheet.current?.close(); }}><Icon k={k} />{label[k]}</Link></li>)}
+            {(["historico", "comparar", "estatisticas", "sobre"] as Key[]).map((k) => <li key={k}><Link href={href(k)} aria-current={here === k ? "page" : undefined} onClick={() => { aim(k); if (here === k) sheet.current?.close(); }}><Icon k={k} />{label[k]}</Link></li>)}
             <li><ShareRow t={t} /></li>
             <InstallRow t={t} />
             <li><a href={REPO}><GitHub />{t.app.code}</a></li>

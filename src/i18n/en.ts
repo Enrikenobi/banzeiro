@@ -31,6 +31,11 @@ export const en: Dict = {
   loadError: "The series could not be loaded. Check your connection and try again.",
   retry: "Try again",
   loading: "Loading the series",
+  weather: {
+    title: "Weather in Manaus", place: "Manaus, {time}", temp: "{v} °C", wet: "rain this hour", rainAt: "rain expected at {time}", dry: "no rain until {time}",
+    kinds: { clear: "Clear sky", partly: "Sun and clouds", cloudy: "Cloudy", rain: "Rain", storm: "Thunderstorm" }, today: "Today", noRain: "no rain",
+    credit: "Forecast by MET Norway, updated hourly. CC BY 4.0 licence.",
+  },
   home: {
     recordHigh: "Record high", recordLow: "Record low",
     rose: "Up {v} in 7 days", fell: "Down {v} in 7 days", steady: "Steady for 7 days",

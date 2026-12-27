@@ -147,6 +147,7 @@ async function syncOni() {
   return changed.length;
 }
 
+/** Tempo em Manaus. A previsão nova substitui a anterior nas horas que ainda não passaram. */
 /**
  * Atualiza o que estiver vencido: leituras a cada 20 min, série histórica e lacunas a cada 7 dias.
  * Uma estação por vez, na ordem de importância, parando antes do limite da função ou se a ANA pedir pausa.

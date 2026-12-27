@@ -52,3 +52,8 @@ CREATE TABLE IF NOT EXISTS forecasts (
 );
 -- Índice do El Niño (ONI, NOAA). "month" é o mês central do trimestre: ano × 12 + mês (0 a 11).
 CREATE TABLE IF NOT EXISTS oni (month int PRIMARY KEY, value real NOT NULL);
+-- Previsão do tempo em Manaus (MET Norway), hora a hora. "span" é quantas horas a chuva da linha cobre.
+CREATE TABLE IF NOT EXISTS weather (
+  at timestamptz PRIMARY KEY, span int NOT NULL, temp real NOT NULL, lo real NOT NULL, hi real NOT NULL,
+  rain real NOT NULL, kind text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
+);

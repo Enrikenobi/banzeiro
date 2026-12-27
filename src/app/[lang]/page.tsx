@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { Encontro } from "@/components/Encontro";
+import { WeatherDays } from "@/components/Weather";
 import { YearChart } from "@/components/YearChart";
 import { JsonLd, website } from "@/components/JsonLd";
 import { today } from "@/lib/analysis";
-import { getAll, getForecast, getLatestReadings, getSeries } from "@/lib/data";
+import { getAll, getForecast, getLatestReadings, getSeries, getWeather } from "@/lib/data";
 import { card, meta, pageLang } from "@/lib/page";
 import { isoDay } from "@/lib/series";
 import { NEGRO, shortName, STATIONS, type Station } from "@/lib/stations";
 import { yearData } from "@/lib/view";
+import { byDay } from "@/lib/weather";
 
 export const revalidate = 900;
 
@@ -27,7 +29,8 @@ export async function generateMetadata({ params }: P) {
 
 export default async function Home({ params }: P) {
   const { lang, t, f } = await pageLang(params);
-  const [all, readings] = await Promise.all([getAll(), getLatestReadings()]);
+  const [all, readings, hours] = await Promise.all([getAll(), getLatestReadings(), getWeather()]);
+  const days = byDay(hours, Math.floor((Date.now() / 3_600_000 - 4) / 24), 5);
   const main = all.slice(0, 2).map(({ station, series }) => {
     const now = today(series);
     const r = readings[station.code];
@@ -40,7 +43,7 @@ export default async function Home({ params }: P) {
   return (
     <>
       <JsonLd data={website(lang)} />
-      <Encontro t={t} f={f} sides={[main[0], main[1]]} />
+      <Encontro lang={lang} t={t} f={f} sides={[main[0], main[1]]} hours={hours.slice(0, 72)} />
       <div className="wrap wrap-home">
         {next.length > 0 && (
           <section>
@@ -48,6 +51,7 @@ export default async function Home({ params }: P) {
             <YearChart lang={lang} data={next.map((m) => yearData(m.station, m.series, m.now!, m.fc?.points ?? []))} />
           </section>
         )}
+        {days.length > 2 && <WeatherDays lang={lang} days={days} />}
         <section className="to-map">
           <Link href={`/${lang}/mapa`}>
             <span className="window" aria-hidden>

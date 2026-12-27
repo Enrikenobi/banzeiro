@@ -31,6 +31,11 @@ export const zh: Dict = {
   loadError: "无法加载数据。请检查网络后重试。",
   retry: "重试",
   loading: "正在加载数据",
+  weather: {
+    title: "马瑙斯天气", place: "马瑙斯 {time}", temp: "{v} °C", wet: "本时段有雨", rainAt: "预计{time}有雨", dry: "{time}前无雨",
+    kinds: { clear: "晴", partly: "多云间晴", cloudy: "阴", rain: "雨", storm: "雷雨" }, today: "今天", noRain: "无雨",
+    credit: "天气预报来自挪威气象局（MET Norway），每小时更新，CC BY 4.0 许可。",
+  },
   home: {
     recordHigh: "历史最高", recordLow: "历史最低",
     rose: "7天上涨{v}", fell: "7天下降{v}", steady: "7天内平稳",

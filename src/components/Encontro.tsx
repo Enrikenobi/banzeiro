@@ -1,12 +1,15 @@
-import type { Dict } from "@/i18n";
+import type { Dict, Lang } from "@/i18n";
 import { fill, type Fmt } from "@/i18n/format";
 import type { Today } from "@/lib/analysis";
 import { yearOf } from "@/lib/series";
 import type { Station } from "@/lib/stations";
+import type { Hour } from "@/lib/weather";
 import { daysSince, LATE } from "@/lib/late";
 import { Lettering } from "./Lettering";
 import { CountUp, RiverTouch, SceneClock } from "./Motion";
-import { Birds, Boat, Boto, Forest, House, Meeting, Moon, Sun, Wake } from "./Scene";
+import { Birds, Boat, BoatLights, Boto, Clouds, Drops, Forest, Glitter, House, Meeting, Moon, Rain, Sun, Wake } from "./Scene";
+import { TopLevel } from "./TopLevel";
+import { SkyNow } from "./Weather";
 
 export type Side = { station: Station; now: Today | null; read?: { day: number; time: string } };
 
@@ -14,8 +17,11 @@ export type Side = { station: Station; now: Today | null; read?: { day: number; 
 const LOW = 38, HIGH = 63;
 const pos = (cm: number, now: Today) => LOW + ((cm - now.recordMin.min) / (now.recordMax.max - now.recordMin.min)) * (HIGH - LOW);
 
+/** Quanto mais o rio sobe em 7 dias, mais depressa a água corre: parado, a 60% do passo normal; subindo 1,5 m ou mais, ao dobro. */
+const pace = (d7: number) => Math.min(2, Math.max(0.6, 0.6 + d7 / 107)).toFixed(2);
+
 /** O encontro das águas: cada rio na altura real de hoje, com a régua do porto entre os dois. */
-export function Encontro({ t, f, sides }: { t: Dict; f: Fmt; sides: [Side, Side] }) {
+export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f: Fmt; sides: [Side, Side]; hours: Hour[] }) {
   return (
     <section className="encontro">
       <SceneClock />
@@ -23,14 +29,18 @@ export function Encontro({ t, f, sides }: { t: Dict; f: Fmt; sides: [Side, Side]
       <div className="sky">
         <h1><Lettering id="lt" /><span className="vh">{t.title}</span></h1>
         <p>{t.tagline}</p>
+        <SkyNow lang={lang} hours={hours} />
       </div>
       <Sun />
       <Moon />
+      <Clouds />
       <Birds />
       <Forest />
+      <Rain />
       {sides.map((s, i) => <Water key={s.station.slug} side={s} t={t} f={f} right={i === 1} />)}
       <Meeting />
       <Regua sides={sides} f={f} />
+      <TopLevel watch=".encontro" items={sides.flatMap((s) => (s.now ? [[t.river[s.station.river].replace(/^R[ií]o /, "").replace(" River", ""), f.m(s.now.cm)] as [string, string]] : []))} />
     </section>
   );
 }
@@ -40,7 +50,7 @@ function Water({ side: { station, now, read }, t, f, right }: { side: Side; t: D
   const mean = now ? now.cm - now.dateMean : 0;
   const days = now ? daysSince(now.day) : 0;
   return (
-    <div className={`water water-${station.river} ${right ? "right" : "left"}`} style={{ "--level": `${level}%`, "--sink": `${((1 - LOW / level) * 100).toFixed(1)}%` } as React.CSSProperties}>
+    <div className={`water water-${station.river} ${right ? "right" : "left"}`} style={{ "--level": `${level}%`, "--sink": `${((1 - LOW / level) * 100).toFixed(1)}%`, "--pace": pace(now?.d7 ?? 0) } as React.CSSProperties}>
       {now && (
         <>
           <p className={`mark high ${now.cm >= now.recordMax.max ? "in" : ""}`} style={{ bottom: `${HIGH}%` }}><span>{t.home.recordHigh}</span> {f.m(now.recordMax.max)} <span className="yr">{yearOf(now.recordMax.maxDay)}</span></p>
@@ -50,10 +60,10 @@ function Water({ side: { station, now, read }, t, f, right }: { side: Side; t: D
       <div className="body">
         <div className="wave-clip wave-far" aria-hidden><Wave /></div>
         {right && <Boto />}
-        <div className="afloat" aria-hidden>{right ? <House /> : <div className="boat"><Boat /><Wake /></div>}</div>
+        <div className="afloat" aria-hidden>{right ? <House /> : <div className="boat"><Boat /><BoatLights /><Wake /></div>}</div>
         <div className="wave-clip" aria-hidden><Wave /></div>
         <div className="flow" aria-hidden><svg className="ripples"><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
-          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg></div>
+          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg><Drops id={right ? "dr" : "dl"} /><Glitter /></div>
       </div>
       <div className="read">
         <h2>{t.river[station.river]} <span>{station.name}</span></h2>

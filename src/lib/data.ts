@@ -6,6 +6,7 @@ import type { Oni } from "./oni";
 import { outlook } from "./outlook";
 import { buildSeries, despike, type Series } from "./series";
 import { STATIONS, type Station } from "./stations";
+import type { Hour, Kind } from "./weather";
 
 const EMPTY: Series = { start: 0, v: [] };
 
@@ -33,6 +34,15 @@ const getOni = cache(async (): Promise<Oni> => {
 export const getOutlook = cache(async (station: Station) => {
   const [args, oni] = await Promise.all([withUpstream(station), getOni()]);
   return outlook(...args, oni);
+});
+
+/** Horas da previsão do tempo, das últimas 24 h em diante. Uma falha aqui não derruba a página: ela só sai sem o tempo. */
+export const getWeather = cache(async (): Promise<Hour[]> => {
+  if (!hasDb()) return [];
+  try {
+    const rows = await query<Record<string, string | number>>(`SELECT round(extract(epoch FROM at) / 3600)::int AS at, span, temp, lo, hi, rain, kind FROM weather WHERE at > now() - interval '24 hours' AND updated_at > now() - interval '2 days' ORDER BY at`);
+    return rows.map((r) => ({ at: Number(r.at), span: Number(r.span), temp: Number(r.temp), lo: Number(r.lo), hi: Number(r.hi), rain: Number(r.rain), kind: r.kind as Kind }));
+  } catch (e) { console.error("tempo", e); return []; }
 });
 
 export type Reading = { at: string; cm: number };

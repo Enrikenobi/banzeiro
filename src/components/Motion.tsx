@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { placeSky } from "./sky";
 import { paintBar } from "./theme";
 
 /** Mantém o céu na hora certa e para a cena quando ela sai da tela. */
@@ -7,7 +8,7 @@ export function SceneClock() {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     // A barra de status do celular acompanha a cor do céu.
-    const tick = () => { const h = (new Date().getUTCHours() + 20) % 24; document.documentElement.dataset.sky = h < 5 || h >= 19 ? "night" : h < 7 ? "dawn" : h < 17 ? "day" : "dusk"; paintBar("--ceu-1"); };
+    const tick = () => { placeSky(); if (document.documentElement.dataset.past === undefined) paintBar("--ceu-1"); };
     tick();
     const id = setInterval(tick, 60_000);
     const box = ref.current!.parentElement!;

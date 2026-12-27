@@ -31,6 +31,11 @@ export const es: Dict = {
   loadError: "No se pudo cargar la serie. Revisa la conexión e intenta de nuevo.",
   retry: "Reintentar",
   loading: "Cargando la serie",
+  weather: {
+    title: "El tiempo en Manaos", place: "Manaos, {time}", temp: "{v} °C", wet: "lluvia a esta hora", rainAt: "lluvia prevista a las {time}", dry: "sin lluvia hasta las {time}",
+    kinds: { clear: "Cielo despejado", partly: "Sol y nubes", cloudy: "Nublado", rain: "Lluvia", storm: "Tormenta" }, today: "Hoy", noRain: "sin lluvia",
+    credit: "Pronóstico de MET Norway, actualizado cada hora. Licencia CC BY 4.0.",
+  },
   home: {
     recordHigh: "Récord de crecida", recordLow: "Récord de sequía",
     rose: "Subió {v} en 7 días", fell: "Bajó {v} en 7 días", steady: "Estable hace 7 días",
