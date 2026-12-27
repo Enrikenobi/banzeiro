@@ -270,7 +270,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .water.right .read { left: 72px; right: max(24px, calc(50vw - var(--largo) / 2 + 24px)); width: fit-content; margin-inline: auto; padding: 12px 0; }
 }
 /* No modo escuro a cena termina em água funda, que se apaga até a cor da página, em vez de um corte seco. */
-.deep { display: none; } [data-theme="dark"] .deep { --negro: #381C12; --solimoes: #C88E42; display: block; height: 120px; margin-bottom: -40px; background: linear-gradient(90deg, var(--negro) 50%, var(--solimoes) 50%); mask-image: linear-gradient(#000, transparent); }
+.deep { display: none; } [data-theme="dark"] .deep { --negro: #381C12; --solimoes: #C88E42; display: block; position: relative; height: 122px; margin: -2px 0 -40px; background: linear-gradient(90deg, var(--negro) 50%, var(--solimoes) 50%); mask-image: linear-gradient(#000, transparent); }
 [data-theme="dark"][data-sky="night"] .deep { --negro: #1E0F0A; --solimoes: #6E4C26; }
 /* À noite tudo escurece junto: a água, o barco e a casa. As luzes ficam acesas e brilham na água. */
 [data-sky="night"] .encontro { --negro: #1E0F0A; --solimoes: #6E4C26; } [data-sky="night"] .water-negro .ripples path { stroke: #4A2A1C; } [data-sky="night"] .water-solimoes .ripples path { stroke: #94693A; }
