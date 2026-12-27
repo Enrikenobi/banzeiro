@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://banzeiro-am.vercel.app"><img src="docs/capa.gif" width="880" alt="Página inicial: um barco regional atraca no Rio Negro e uma casa flutuante balança no Solimões, cada rio na altura real do dia, com a régua do porto entre os dois"></a>
+  <a href="https://banzeiro-am.vercel.app"><img src="docs/capa.gif" width="880" alt="Página inicial: cena do Encontro das Águas com o Rio Negro e o Rio Solimões na altura real do dia, embarcações atravessando os dois rios, casa flutuante com pescador e a régua do porto entre os dois"></a>
 </p>
 
 <h1 align="center">Banzeiro</h1>
@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1C5743"></a>
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1B513E"></a>
   <a href="https://github.com/Enrikenobi/banzeiro/actions/workflows/testes.yml"><img alt="Testes" src="https://github.com/Enrikenobi/banzeiro/actions/workflows/testes.yml/badge.svg"></a>
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-3A1D14">
-  <img alt="Banco no Neon" src="https://img.shields.io/badge/Postgres-Neon-174A86">
-  <img alt="Português, inglês, espanhol e chinês" src="https://img.shields.io/badge/idiomas-PT%20EN%20ES%20ZH-C8924A">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-381C12">
+  <img alt="Banco no Neon" src="https://img.shields.io/badge/Postgres-Neon-155863">
+  <img alt="Português, inglês, espanhol e chinês" src="https://img.shields.io/badge/idiomas-PT%20EN%20ES%20ZH-C88E42">
 </p>
 
 Banzeiro é a onda que o barco deixa no rio. O site mostra a cota de hoje em Manaus, Manacapuru e outras dez estações da bacia, compara com mais de um século de medições e estima os próximos 30 dias, com a conta aberta para quem quiser conferir.
@@ -31,21 +31,28 @@ O site funciona como um app:
 - ao rolar, a cota da estação vai para a barra de cima;
 - pode ser instalado na tela inicial, em **Mais → Instalar o app**;
 - avisa quando o rio chega perto da inundação, entra em seca severa ou sobe rápido demais, em **Alertas**;
-- os links de **Histórico** (`?de=…&ate=…`) e **Comparar** (`?anos=…`) guardam o recorte na URL para compartilhar;
+- os links de **Histórico** (`?p=…` ou `?de=…&ate=…`) e **Comparar** (`?anos=…`) guardam o recorte na URL para compartilhar;
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
-- tem modo escuro, que segue o aparelho ou fica fixo em **Mais → Aparência**;
-- respeita quem desativa animações no aparelho.
+- tem modo escuro (paleta amazônica *Areia de Rio & Tapajós*, contraste AA/AAA), que segue o aparelho ou fica fixo em **Mais → Aparência** e permanece preservado ao trocar de idioma;
+- respeita quem desativa animações no aparelho (`prefers-reduced-motion`) e oferece skeletons suaves enquanto séries longas carregam;
 - o link compartilhado leva uma imagem com a cota do dia.
 
-No computador, as páginas usam a largura da tela, com as estações em abas no topo e gráficos e tabelas lado a lado.
+No computador, as páginas usam a largura da tela, com as estações em abas no topo, cartões editoriais de resumo e previsão, gráficos e tabelas lado a lado.
 
-A cena da página inicial usa dados de verdade, e o barco e a casa balançam quando alguém toca no rio. A água de cada lado fica na altura do dia, entre a mínima e a máxima já registradas, e, ao abrir, sobe do recorde de seca até a cota de hoje.
+### A cena viva do Encontro das Águas
+
+A abertura da página inicial usa dados reais do dia e representa o encontro do Rio Negro com o Rio Solimões:
+
+- **Água na altura real:** cada lado fica na cota de hoje, entre a mínima e a máxima históricas, subindo do recorde de seca ao abrir junto com os números e a régua central do porto;
+- **Embarcações atravessando os dois rios:** um barco de recreio clássico (2 conveses) sobe do Negro para o Solimões, enquanto uma lancha expresso amazônica ("ajato"), um ribeirinho remando sua canoa (com cesto de açaí e lamparina) e tufos de aguapés/matupás atravessam do Solimões para o Negro — passando por trás da régua central e ajustando suavemente a altura e a velocidade conforme o porte da embarcação e a correnteza real de cada rio (Solimões mais forte, Negro mais calmo, variando conforme a variação de 7 dias);
+- **Vida ribeirinha:** na varanda da casa flutuante do Solimões, um pescador lança a linha, fisga o peixe e o puxa até o cesto sob o olhar de uma garça branca; o boto-cor-de-rosa salta no Solimões, peixes saltam no Negro e garças cruzam o céu;
+- **Interação direta:** tocar ou clicar na água levanta um banzeiro que balança a casa flutuante e as embarcações que estiverem passando naquele rio no momento.
 
 <br clear="both">
 
 ### O céu acompanha a hora e o tempo de Manaus
 
-O sol e a lua ficam no lugar certo da hora. Com nuvens ou chuva na previsão, a cena também muda. À noite, a água, o barco e a casa escurecem e as luzes brilham no rio. A água corre mais depressa quando o rio está subindo.
+O sol e a lua ficam no lugar certo da hora, e a pílula sob o letreiro mostra a hora local, a temperatura e a chance de chuva. Com nuvens, chuva ou trovoada na previsão, a cena também muda. Ao entardecer, a floresta e as embarcações ganham luz dourada; à noite, o cenário escurece e as janelas da casa, dos barcos, a lamparina da canoa e o farol da lancha acendem com reflexos acompanhando cada travessia sobre a água. A correnteza acelera quando o rio está subindo.
 
 <img src="docs/ceu.png" alt="A mesma cena ao amanhecer, de dia, ao entardecer e à noite, com lua, estrelas e janelas acesas">
 
@@ -241,11 +248,12 @@ São estimativas estatísticas, sem previsão de chuva. **Não substituem os ale
 | Previsão | `src/lib/forecast.ts`, `outlook.ts` | Regressões com as estações rio acima (30 dias, e pico ou mínima da estação) e teste do erro no histórico. |
 | Compartilhamento | `src/app/cartao/` | Desenha a imagem que aparece no WhatsApp e nas redes, com a cota do dia de cada estação. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes e anos parecidos. |
-| Alertas | `src/lib/alerts.ts`, `push.ts` | Depois de cada coleta, compara a cota com a de inundação e com as subidas do histórico, e envia notificações (Web Push) a quem se inscreveu. |
+| Alertas | `src/lib/alerts.ts`, `push.ts`, `src/app/api/alerts` | Depois de cada coleta, compara a cota com inundação, seca severa e subidas rápidas do histórico, enviando notificações (Web Push) a quem se inscreveu. |
+| Segurança e rotas | `next.config.ts`, `src/proxy.ts`, `src/lib/rateLimit.ts`, `cron.ts` | Cabeçalhos de segurança (CSP), negociação de idioma (`Accept-Language` com pesos `q=`), proteção contra abuso em `/api/alerts` e autenticação opcional via `CRON_SECRET` em `/api/refresh`. |
 | Privacidade | `src/app/[lang]/privacidade`, `src/components/Consent.tsx` | Política de privacidade e contagem de visitas (Vercel Web Analytics), carregada só depois que o visitante aceita. |
-| Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos. |
-| Desenhos | `src/components` | Cena, logo, gráficos e mapa, em SVG, CSS, canvas e Leaflet. |
-| Textos | `src/i18n` | Um arquivo por idioma. |
+| Páginas | `src/app/[lang]` | Refeitas a cada 15 minutos ou quando chegam dados novos, com cache de leitura (`unstable_cache`) invalidado por tag após a coleta. |
+| Desenhos e tema | `src/components` | Cena fluvial animada, letreiro amazônico, gráficos, mapa (Leaflet), skeletons de carregamento e tema claro/escuro persistente entre idiomas. |
+| Textos | `src/i18n` | Um arquivo por idioma (`pt`, `en`, `es`, `zh`). |
 | Modo sem internet | `public/sw.js` | Rede primeiro; o que foi salvo só entra quando ela falha. |
 
 ## Rodar no seu computador
@@ -260,11 +268,23 @@ node scripts/dev-db.mjs   # deixe rodando e abra outro terminal
 ```
 
 ```sh
+# macOS / Linux
 DATABASE_URL=postgres://u:p@localhost/db NEON_FETCH_ENDPOINT=http://localhost:4444/sql npm run dev
-npm test
+
+# Windows (PowerShell)
+$env:DATABASE_URL="postgres://u:p@localhost/db"; $env:NEON_FETCH_ENDPOINT="http://localhost:4444/sql"; npm run dev
 ```
 
-Em produção basta `DATABASE_URL`, a string de conexão do Neon. Opcionalmente, definir `CRON_SECRET` na Vercel e nos secrets do GitHub Actions protege `/api/refresh` com `Authorization: Bearer`. O esquema está em [`db/schema.sql`](db/schema.sql).
+### Verificação e testes
+
+```sh
+npm run lint        # Biome (src e tests)
+npm run typecheck   # TypeScript (tsc --noEmit)
+npm test            # Vitest (unitários + integração Postgres em memória com PGlite)
+npm run build       # Build de produção Next.js 16 (Turbopack)
+```
+
+Em produção basta `DATABASE_URL`, a string de conexão do Neon (o esquema e os índices estão em [`db/schema.sql`](db/schema.sql)). Opcionalmente, definir `CRON_SECRET` na Vercel e nos secrets do GitHub Actions protege `/api/refresh` com `Authorization: Bearer`.
 
 <details>
 <summary>Notas para quem for mexer</summary>
