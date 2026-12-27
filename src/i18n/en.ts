@@ -64,7 +64,7 @@ export const en: Dict = {
     monthsTitle: "Average, lowest and highest level by month", 
     timingTitle: "Month of the peak and of the low, by number of years", 
     floods: "10 biggest floods", droughts: "10 worst droughts", rank: "Rank", year: "Year", level: "Level", date: "Date",
-    amplitude: "Average yearly rise and fall", yearsMeasured: "Years on record", overFlood: "Years at flood level", overFloodText: "{n} of {t}", since2000: "{n} of them since 2000",
+    sumYears: "Measured since {y}, in {n} years.", sumFlood: "The river reached flood level ({v}) in {n} of them, {m} since 2000.", sumRange: "Over a year it rises and falls {v} on average.",
     peaks: "Peaks", lows: "Lows", years: "{n} years",
   },
   forecast: {
@@ -101,7 +101,7 @@ export const en: Dict = {
     title: "Data and method",
     sourceT: "Where the numbers come from", source: "From Brazil's National Water Agency (ANA): the historical series and the automatic readings. In Manaus, the Port gauge prevails. São Gabriel, Santa Isabel, Coari and Careiro also use the weekly bulletin of the Geological Survey of Brazil (SGB). The El Niño index is from NOAA. Flood levels are from ANA and SGB.",
     dailyT: "One level per day", daily: "When a day has more than one reading, the Port's or the one reviewed by ANA counts. Without them, the median of the automatic readings does. Readings with clear sensor faults are discarded.",
-    freshT: "How current it is", fresh: "The site looks for new readings every hour, or every 20 minutes when someone visits. Stations without telemetry depend on the historical series being published, which can take months.",
+    freshT: "When it updates", fresh: "The site looks for new readings every hour, or every 20 minutes when someone visits. Stations without telemetry depend on the historical series being published, which can take months.",
     cotaT: "What the level means", cota: "The height of the water on the station's gauge. It is not the river's depth or its altitude: every gauge has its own zero.",
     limitsT: "Limits", limits: "Recent data may be corrected, and the forecast is an estimate. For safety decisions, follow Civil Defense and SGB.",
     floodT: "Flood levels",
@@ -111,7 +111,7 @@ export const en: Dict = {
   alerts: {
     nav: "Alerts", title: "Phone alerts", intro: "Get a notification when the river nears flood level or rises too fast.",
     homeCta: "Get flood alerts on your phone",
-    choose: "Which stations do you want to follow?", noteFlood: "Flood from {v}.", noteRise: "Fast rise: {v} or more in 7 days.",
+    choose: "Which stations do you want to follow?", noteFlood: "Flood: {v}.", noteRise: "Rise: {v} in 7 days.",
     on: "Turn on alerts", save: "Save changes", off: "Turn off alerts", busy: "Please wait…", onState: "Alerts are on for this device",
     saved: "Changes saved.", stopped: "Alerts turned off.", welcomeHint: "Done. A confirmation notification is on its way.", pick: "Choose at least one station.", error: "That didn't work. Check your connection and try again.",
     denied: "Notifications from this site are blocked. Allow them in your browser settings and come back here.",

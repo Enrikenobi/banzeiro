@@ -63,7 +63,7 @@ export const pt = {
     monthsTitle: "Média, menor e maior cota de cada mês", 
     timingTitle: "Mês do pico e da mínima, em número de anos", 
     floods: "10 maiores cheias", droughts: "10 maiores secas", rank: "Posição", year: "Ano", level: "Cota", date: "Data",
-    amplitude: "Sobe e desce médio no ano", yearsMeasured: "Anos com medição", overFlood: "Anos com cota de inundação", overFloodText: "{n} de {t}", since2000: "{n} deles desde 2000",
+    sumYears: "Medido desde {y}, em {n} anos.", sumFlood: "O rio chegou à cota de inundação ({v}) em {n} deles, {m} desde 2000.", sumRange: "Em um ano, sobe e desce {v} em média.",
     peaks: "Picos", lows: "Mínimas", years: "{n} anos",
   },
   forecast: {
@@ -100,7 +100,7 @@ export const pt = {
     title: "Dados e método",
     sourceT: "De onde vêm os números", source: "Da Agência Nacional de Águas (ANA): a série histórica e as leituras automáticas. Em Manaus, vale a régua do Porto. São Gabriel, Santa Isabel, Coari e Careiro usam também o boletim semanal do Serviço Geológico do Brasil (SGB). O índice do El Niño é da NOAA. As cotas de inundação são da ANA e do SGB.",
     dailyT: "Uma cota por dia", daily: "Se há mais de uma leitura no dia, vale a do Porto ou a revisada pela ANA. Sem elas, vale a mediana das automáticas. Leituras com defeito evidente do sensor são descartadas.",
-    freshT: "Quão atual é", fresh: "O site procura leituras novas de hora em hora, ou a cada 20 minutos quando alguém o visita. Estações sem telemetria dependem da publicação da série histórica, que pode demorar meses.",
+    freshT: "Quando atualiza", fresh: "O site procura leituras novas de hora em hora, ou a cada 20 minutos quando alguém o visita. Estações sem telemetria dependem da publicação da série histórica, que pode demorar meses.",
     cotaT: "O que é cota", cota: "A altura da água na régua da estação. Não é a profundidade do rio nem a altitude: cada régua tem o próprio zero.",
     limitsT: "Limites", limits: "Dados recentes podem ser corrigidos, e a previsão é uma estimativa. Para decisões de segurança, siga a Defesa Civil e o SGB.",
     floodT: "Cotas de inundação",
@@ -110,7 +110,7 @@ export const pt = {
   alerts: {
     nav: "Alertas", title: "Alertas no celular", intro: "Receba um aviso quando o rio chegar perto da cota de inundação ou subir rápido demais.",
     homeCta: "Receber alertas de cheia no celular",
-    choose: "Quais estações você quer acompanhar?", noteFlood: "Inundação a partir de {v}.", noteRise: "Subida rápida: {v} ou mais em 7 dias.",
+    choose: "Quais estações você quer acompanhar?", noteFlood: "Inundação: {v}.", noteRise: "Subida: {v} em 7 dias.",
     on: "Ligar alertas", save: "Salvar mudanças", off: "Desligar alertas", busy: "Aguarde…", onState: "Alertas ligados neste aparelho",
     saved: "Mudanças salvas.", stopped: "Alertas desligados.", welcomeHint: "Pronto. Uma notificação de confirmação está chegando.", pick: "Escolha ao menos uma estação.", error: "Não deu certo agora. Confira a internet e tente de novo.",
     denied: "As notificações deste site estão bloqueadas. Libere nas configurações do navegador e volte aqui.",

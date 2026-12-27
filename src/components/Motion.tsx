@@ -62,12 +62,12 @@ export function CountUp({ texts }: { texts: string[] }) {
   return <span aria-hidden>{texts[i]}</span>;
 }
 
-/** "wait" antes de o gráfico aparecer na tela, "draw" quando ele entra. Sem JavaScript o gráfico já nasce pronto. */
+/** "wait" antes de o gráfico aparecer na tela, "draw" quando ele entra. Vale só para o primeiro da página: os outros já nascem prontos. Sem JavaScript ele também. */
 export function useDraw<T extends Element>(ref: React.RefObject<T | null>) {
   const [phase, set] = useState<"wait" | "draw" | undefined>();
   useEffect(() => {
     const el = ref.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || el !== document.querySelector(".chart-box") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (el.getBoundingClientRect().top > innerHeight) set("wait");
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { set("draw"); io.disconnect(); } }, { threshold: 0.2 });
     io.observe(el);

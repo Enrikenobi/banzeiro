@@ -192,7 +192,10 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
   for (const l of lines) if (l.name) {
     const p = l.pts.filter((q): q is [number, number] => q[1] !== null), w = wide(l.name);
     // Encosta o texto na linha: acima ou abaixo de tudo o que ela faz na largura dele.
-    settle(l.name, spots.flatMap((x) => { const near = p.filter((q) => Math.abs(X(q[0]) - x) < w / 2).map((q) => Y(q[1])); return near.length ? [[x, Math.min(...near) - 12, w], [x, Math.max(...near) + 13, w]] as Box[] : []; }), l.id);
+    // Em gráficos de pontos, o texto precisa ficar mais perto dos seus do que dos pontos de outra série.
+    const far = (o: Line, [x, y]: Box) => { const n = o.pts.filter((q) => q[1] !== null && Math.abs(X(q[0]) - x) < w / 2 + 20); return n.length ? Math.abs(n.reduce((s, q) => s + Y(q[1]!), 0) / n.length - y) : Infinity; };
+    const own = (b: Box) => !l.dots || lines.every((o) => o === l || !o.name || far(o, b) > far(l, b) * 1.5);
+    settle(l.name, spots.flatMap((x) => { const near = p.filter((q) => Math.abs(X(q[0]) - x) < w / 2).map((q) => Y(q[1])); return near.length ? [[x, Math.min(...near) - 12, w], [x, Math.max(...near) + 13, w]] as Box[] : []; }).filter(own), l.id);
   }
   for (const b of bands) if (b.name) {
     const w = wide(b.name);

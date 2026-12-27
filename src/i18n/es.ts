@@ -64,7 +64,7 @@ export const es: Dict = {
     monthsTitle: "Promedio, mínimo y máximo de cada mes", 
     timingTitle: "Mes del pico y del mínimo, en número de años", 
     floods: "10 mayores crecidas", droughts: "10 mayores sequías", rank: "Puesto", year: "Año", level: "Nivel", date: "Fecha",
-    amplitude: "Subida y bajada promedio en el año", yearsMeasured: "Años con medición", overFlood: "Años con nivel de inundación", overFloodText: "{n} de {t}", since2000: "{n} de ellos desde 2000",
+    sumYears: "Medido desde {y}, en {n} años.", sumFlood: "El río llegó al nivel de inundación ({v}) en {n} de ellos, {m} desde 2000.", sumRange: "En un año sube y baja {v} en promedio.",
     peaks: "Picos", lows: "Mínimos", years: "{n} años",
   },
   forecast: {
@@ -101,7 +101,7 @@ export const es: Dict = {
     title: "Datos y método",
     sourceT: "De dónde vienen los números", source: "De la Agencia Nacional de Aguas de Brasil (ANA): la serie histórica y las lecturas automáticas. En Manaos vale la regla del Puerto. São Gabriel, Santa Isabel, Coari y Careiro usan también el boletín semanal del Servicio Geológico de Brasil (SGB). El índice de El Niño es de la NOAA. Los niveles de inundación son de la ANA y del SGB.",
     dailyT: "Un nivel por día", daily: "Si hay más de una lectura en el día, vale la del Puerto o la revisada por la ANA. Sin ellas, vale la mediana de las automáticas. Se descartan las lecturas con fallas evidentes del sensor.",
-    freshT: "Qué tan actual es", fresh: "El sitio busca lecturas nuevas cada hora, o cada 20 minutos cuando alguien lo visita. Las estaciones sin telemetría dependen de la publicación de la serie histórica, que puede tardar meses.",
+    freshT: "Cuándo se actualiza", fresh: "El sitio busca lecturas nuevas cada hora, o cada 20 minutos cuando alguien lo visita. Las estaciones sin telemetría dependen de la publicación de la serie histórica, que puede tardar meses.",
     cotaT: "Qué es el nivel", cota: "La altura del agua en la regla de la estación. No es la profundidad del río ni la altitud: cada regla tiene su propio cero.",
     limitsT: "Límites", limits: "Los datos recientes pueden corregirse, y el pronóstico es una estimación. Para decisiones de seguridad, sigue a la Defensa Civil y al SGB.",
     floodT: "Niveles de inundación",
@@ -111,7 +111,7 @@ export const es: Dict = {
   alerts: {
     nav: "Alertas", title: "Alertas en el celular", intro: "Recibe un aviso cuando el río se acerque al nivel de inundación o suba demasiado rápido.",
     homeCta: "Recibir alertas de crecida en el celular",
-    choose: "¿Qué estaciones quieres seguir?", noteFlood: "Inundación desde {v}.", noteRise: "Subida rápida: {v} o más en 7 días.",
+    choose: "¿Qué estaciones quieres seguir?", noteFlood: "Inundación: {v}.", noteRise: "Subida: {v} en 7 días.",
     on: "Activar alertas", save: "Guardar cambios", off: "Desactivar alertas", busy: "Espera…", onState: "Alertas activadas en este dispositivo",
     saved: "Cambios guardados.", stopped: "Alertas desactivadas.", welcomeHint: "Listo. Una notificación de confirmación está en camino.", pick: "Elige al menos una estación.", error: "No funcionó. Revisa tu conexión e inténtalo de nuevo.",
     denied: "Las notificaciones de este sitio están bloqueadas. Permítelas en la configuración del navegador y vuelve aquí.",

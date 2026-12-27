@@ -220,7 +220,7 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
         <ul className="map-list">
           {list.map((s) => { const v = view(s); return (
             <li key={s.slug}><button type="button" aria-pressed={s.slug === sel} onClick={() => choose(s)}>
-              <i className={`state-dot s-${v.state}`} /><span>{s.name}{age(s) >= LATE && <small className="late">{fill(t.daysAgo, { n: f.n(age(s)) })}</small>}</span><b>{v.cm === null ? "–" : f.m(v.cm)}</b>
+              <i className={`state-dot s-${v.state}`} /><span>{s.name}{age(s) >= LATE && <small className="late">{age(s) > 7 ? f.short(s.now!.day) : fill(t.daysAgo, { n: f.n(age(s)) })}</small>}</span><b>{v.cm === null ? "–" : f.m(v.cm)}</b>
             </button></li>); })}
         </ul>
       </aside>

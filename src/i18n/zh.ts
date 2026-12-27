@@ -64,7 +64,7 @@ export const zh: Dict = {
     monthsTitle: "各月平均、最低与最高水位", 
     timingTitle: "年度最高与最低水位出现的月份（年数）", 
     floods: "十大洪水", droughts: "十大干旱", rank: "排名", year: "年份", level: "水位", date: "日期",
-    amplitude: "年均涨落幅度", yearsMeasured: "有记录的年数", overFlood: "达到洪水水位的年数", overFloodText: "{t}年中有{n}年", since2000: "其中{n}年在2000年以后",
+    sumYears: "自{y}年起共有{n}年记录。", sumFlood: "其中{n}年达到洪水水位（{v}），2000年以后有{m}年。", sumRange: "一年内水位平均涨落{v}。",
     peaks: "最高", lows: "最低", years: "{n}年",
   },
   forecast: {
@@ -111,7 +111,7 @@ export const zh: Dict = {
   alerts: {
     nav: "提醒", title: "手机提醒", intro: "当河水接近洪水水位或上涨过快时，您会收到通知。",
     homeCta: "在手机上接收洪水提醒",
-    choose: "您想关注哪些站点？", noteFlood: "洪水水位：{v}。", noteRise: "快速上涨：7天内上涨 {v} 或以上。",
+    choose: "您想关注哪些站点？", noteFlood: "洪水：{v}。", noteRise: "上涨：7天{v}。",
     on: "开启提醒", save: "保存更改", off: "关闭提醒", busy: "请稍候…", onState: "此设备已开启提醒",
     saved: "已保存。", stopped: "提醒已关闭。", welcomeHint: "完成。确认通知即将送达。", pick: "请至少选择一个站点。", error: "操作未成功。请检查网络后重试。",
     denied: "本网站的通知已被阻止。请在浏览器设置中允许后再回来。",

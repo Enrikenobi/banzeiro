@@ -37,13 +37,10 @@ export default async function Page({ params }: P) {
     <>
     {head}
     <div className="wrap">
-      <section><h2>{c.yearsTitle}</h2><p className="sub">{c.yearsText}</p>
+      <section><h2>{c.yearsTitle}</h2>
+        <p className="summary">{[fill(c.sumYears, { y: ys[0].year, n: f.n(ys.length) }), over?.length ? fill(c.sumFlood, { v: f.m(station.flood!), n: over.length, m: over.filter((y) => y.year >= 2000).length }) : "", amp !== null ? fill(c.sumRange, { v: f.m(amp) }) : ""].filter(Boolean).join(lang === "zh" ? "" : " ")}</p>
+        <p className="sub">{c.yearsText}</p>
         {shown.length > 1 && <ExtremesChart lang={lang} river={station.river} years={shown} high={high} low={low} flood={station.flood} />}</section>
-      <dl className="lines lines-row">
-        <div><dt>{c.yearsMeasured}</dt><dd>{f.n(ys.length)}</dd><dd className="sub">{ys[0].year} – {ys[ys.length - 1].year}</dd></div>
-        {amp !== null && <div><dt>{c.amplitude}</dt><dd>{f.m(amp)}</dd></div>}
-        {over && <div><dt>{c.overFlood}</dt><dd>{fill(c.overFloodText, { n: over.length, t: ys.length })}</dd><dd className="sub">{fill(c.since2000, { n: over.filter((y) => y.year >= 2000).length })}. {t.flood.flood}: {f.m(station.flood!)}</dd></div>}
-      </dl>
       <section className="duo">{rank(c.floods, [...ys].sort((a, b) => b.max - a.max), "max")}{rank(c.droughts, [...ys].filter((y) => y.complete || y.days > 200).sort((a, b) => a.min - b.min), "min")}</section>
       <div className="pair">
       <section><h2>{c.monthsTitle}</h2>
