@@ -18,17 +18,35 @@ const LOW = 38, HIGH = 63;
 const pos = (cm: number, now: Today) => LOW + ((cm - now.recordMin.min) / Math.max(1, now.recordMax.max - now.recordMin.min)) * (HIGH - LOW);
 
 /** Quanto mais o rio sobe em 7 dias, mais depressa a água corre: parado, a 60% do passo normal; subindo 1,5 m ou mais, ao dobro. */
-const pace = (d7: number) => Math.min(2, Math.max(0.6, 0.6 + d7 / 107)).toFixed(2);
+const paceNum = (d7: number) => Math.min(2, Math.max(0.6, 0.6 + d7 / 107));
+const pace = (d7: number) => paceNum(d7).toFixed(2);
 
 /** O encontro das águas: cada rio na altura real de hoje, com a régua do porto entre os dois. */
 export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f: Fmt; sides: [Side, Side]; hours: Hour[] }) {
   const levelL = sides[0].now ? pos(sides[0].now.cm, sides[0].now) : LOW + 8;
   const levelR = sides[1].now ? pos(sides[1].now.cm, sides[1].now) : LOW + 8;
+  // Correnteza de cada rio hoje: o Solimões corre bem mais depressa que o Negro, e acelera na enchente.
+  const pL = paceNum(sides[0].now?.d7 ?? 0), pR = paceNum(sides[1].now?.d7 ?? 0);
+  const flowL = 0.85 + (pL - 0.6) * 0.25;
+  const flowR = 1.45 + (pR - 0.6) * 0.55;
+  // Duração do trajeto completo (em s): cada embarcação sente o motor/remo e a correnteza a favor ou contra.
+  const tBoat = (60 * (0.84 + 0.12 * flowR) / (0.9 + 0.1 * flowL)).toFixed(1);
+  const tSmall = (44 / (0.72 + 0.18 * flowR)).toFixed(1);
+  const tCanoe = (76 / (0.72 + 0.18 * flowR)).toFixed(1);
+  const tMatupa = (96 / (0.55 + 0.3 * flowR)).toFixed(1);
+  const tMatupa2 = (114 / (0.55 + 0.3 * flowR)).toFixed(1);
+  const tStroke = (2.75 - (pR - 0.6) * 0.32).toFixed(2);
   const crossStyle = {
     "--lvl-l": `${levelL}%`,
     "--lvl-r": `${levelR}%`,
     "--dy": `${(levelL - levelR).toFixed(2)}%`,
     "--dy-rev": `${(levelR - levelL).toFixed(2)}%`,
+    "--t-boat": `${tBoat}s`,
+    "--t-small": `${tSmall}s`,
+    "--t-canoe": `${tCanoe}s`,
+    "--t-matupa": `${tMatupa}s`,
+    "--t-matupa2": `${tMatupa2}s`,
+    "--t-stroke": `${tStroke}s`,
   } as React.CSSProperties;
   return (
     <section className="encontro">
