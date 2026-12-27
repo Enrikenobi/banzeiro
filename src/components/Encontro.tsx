@@ -7,7 +7,7 @@ import type { Hour } from "@/lib/weather";
 import { daysSince, LATE } from "@/lib/late";
 import { Lettering } from "./Lettering";
 import { CountUp, RiverTouch, SceneClock } from "./Motion";
-import { Birds, Boat, BoatLights, BoatSmall, BoatSmallLights, Boto, Canoe, Clouds, Drops, Forest, Glitter, House, Jumper, Matupa, Meeting, Moon, Rain, Sun, Wake } from "./Scene";
+import { Birds, Boat, BoatLights, BoatSmall, BoatSmallLights, Boto, Canoe, Clouds, CraftGlow, Drops, Forest, Glitter, House, Jumper, Matupa, Meeting, Moon, Rain, Sun, Wake } from "./Scene";
 import { TopLevel } from "./TopLevel";
 import { SkyNow } from "./Weather";
 
@@ -22,6 +22,14 @@ const pace = (d7: number) => Math.min(2, Math.max(0.6, 0.6 + d7 / 107)).toFixed(
 
 /** O encontro das águas: cada rio na altura real de hoje, com a régua do porto entre os dois. */
 export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f: Fmt; sides: [Side, Side]; hours: Hour[] }) {
+  const levelL = sides[0].now ? pos(sides[0].now.cm, sides[0].now) : LOW + 8;
+  const levelR = sides[1].now ? pos(sides[1].now.cm, sides[1].now) : LOW + 8;
+  const crossStyle = {
+    "--lvl-l": `${levelL}%`,
+    "--lvl-r": `${levelR}%`,
+    "--dy": `${(levelL - levelR).toFixed(2)}%`,
+    "--dy-rev": `${(levelR - levelL).toFixed(2)}%`,
+  } as React.CSSProperties;
   return (
     <section className="encontro">
       <SceneClock />
@@ -37,7 +45,19 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
       <Birds />
       <Forest />
       <Rain />
-      {sides.map((s, i) => <Water key={s.station.slug} side={s} t={t} f={f} right={i === 1} />)}
+      <div className="crossing" style={crossStyle} aria-hidden>
+        <div className="lane lane-b"><div className="boat-sm"><BoatSmall /><BoatSmallLights /><Wake /></div></div>
+        <div className="lane lane-matupa"><Matupa /></div>
+        <div className="lane lane-matupa lane-matupa-2"><Matupa /></div>
+        <div className="lane lane-a"><div className="boat"><Boat /><BoatLights /><Wake /></div></div>
+        <div className="lane lane-canoe"><Canoe /></div>
+      </div>
+      {sides.map((s, i) => <Water key={s.station.slug} side={s} level={i === 0 ? levelL : levelR} t={t} f={f} right={i === 1} />)}
+      <div className="crossing crossing-glow" style={crossStyle} aria-hidden>
+        <div className="lane lane-b"><CraftGlow kind="small" /></div>
+        <div className="lane lane-a"><CraftGlow kind="big" /></div>
+        <div className="lane lane-canoe"><CraftGlow kind="canoe" /></div>
+      </div>
       <Meeting />
       <Regua sides={sides} f={f} />
       <TopLevel watch=".encontro" items={sides.flatMap((s) => (s.now ? [[t.river[s.station.river].replace(/^R[ií]o /, "").replace(" River", ""), f.m(s.now.cm)] as [string, string]] : []))} />
@@ -45,8 +65,7 @@ export function Encontro({ lang, t, f, sides, hours }: { lang: Lang; t: Dict; f:
   );
 }
 
-function Water({ side: { station, now, read }, t, f, right }: { side: Side; t: Dict; f: Fmt; right: boolean }) {
-  const level = now ? pos(now.cm, now) : LOW + 8;
+function Water({ side: { station, now, read }, level, t, f, right }: { side: Side; level: number; t: Dict; f: Fmt; right: boolean }) {
   const mean = now ? now.cm - now.dateMean : 0;
   const days = now ? daysSince(now.day) : 0;
   return (
@@ -60,22 +79,10 @@ function Water({ side: { station, now, read }, t, f, right }: { side: Side; t: D
       <div className="body">
         <div className="wave-clip wave-far" aria-hidden><Wave /></div>
         {right ? <Boto /> : <Jumper />}
-        <div className="afloat afloat-far" aria-hidden>
-          {right ? <House /> : <div className="sail sail-b"><div className="boat-sm"><BoatSmall /><BoatSmallLights /><Wake /></div></div>}
-        </div>
-        <div className="afloat" aria-hidden>
-          {right ? (
-            <>
-              <div className="sail sail-matupa"><Matupa /></div>
-              <div className="sail sail-canoe"><Canoe /></div>
-            </>
-          ) : (
-            <div className="sail sail-a"><div className="boat"><Boat /><BoatLights /><Wake /></div></div>
-          )}
-        </div>
+        {right && <div className="afloat" aria-hidden><House /></div>}
         <div className="wave-clip" aria-hidden><Wave /></div>
         <div className="flow" aria-hidden><svg className="ripples"><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
-          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg><Drops id={right ? "dr" : "dl"} /><Glitter moving={!right} /></div>
+          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg><Drops id={right ? "dr" : "dl"} /><Glitter houseGlow={right} /></div>
       </div>
       <div className="read">
         <h2>{t.river[station.river]} <span>{station.name}</span></h2>

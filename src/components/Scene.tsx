@@ -217,18 +217,23 @@ export const Matupa = () => (
   </svg>
 );
 
-/** Brilho da lua e das luzes na água. A parte fora de cada rio é cortada por ele. */
-export const Glitter = ({ moving }: { moving?: boolean }) => (
+/** Brilho da lua e das luzes da casa na água. A parte fora de cada rio é cortada por ele. */
+export const Glitter = ({ houseGlow }: { houseGlow?: boolean }) => (
   <>
     <svg className="glitter" viewBox="0 0 80 90" preserveAspectRatio="none" aria-hidden><path d="M22 6h36M12 18h30M50 18h16M26 30h40M18 42h26M52 42h10M30 54h26M24 66h14M44 66h12M34 78h14" stroke="#FBF1D2" strokeWidth="3.500" strokeLinecap="round" /></svg>
-    {moving ? (
-      <div className="sail sail-a sail-glow" aria-hidden>
-        <svg className="glow" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M14 5h9M38 5h9M16 16h6M40 16h7M13 27h8M39 27h5M17 38h4M41 38h4" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" /></svg>
-      </div>
-    ) : (
-      <svg className="glow" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden><path d="M14 5h9M38 5h9M16 16h6M40 16h7M13 27h8M39 27h5M17 38h4M41 38h4" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" /></svg>
-    )}
+    {houseGlow && <svg className="glow" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden><path d="M14 5h9M38 5h9M16 16h6M40 16h7M13 27h8M39 27h5M17 38h4M41 38h4" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" /></svg>}
   </>
+);
+
+/** Reflexo noturno na água sob cada embarcação que atravessa os dois rios. */
+export const CraftGlow = ({ kind }: { kind: "big" | "small" | "canoe" }) => (
+  <svg className={`craft-glow craft-glow-${kind}`} viewBox="0 0 60 44" preserveAspectRatio="none" aria-hidden>
+    {kind === "canoe" ? (
+      <path d="M18 6h12M20 16h8M22 26h5" stroke="#FFD86B" strokeWidth="3.2" strokeLinecap="round" />
+    ) : (
+      <path d="M10 6h12M36 6h12M14 16h8M38 16h9M11 26h9M37 26h7M16 36h6M40 36h5" stroke="#FFD86B" strokeWidth="3" strokeLinecap="round" />
+    )}
+  </svg>
 );
 
 /** Nuvens da previsão para esta hora. */
@@ -270,6 +275,20 @@ export function House() {
         <path d="M32 40H140V86H32Z" fill="#2F8C8C" /><path d="M32 48H140M32 56H140M32 64H140M32 72H140M32 80H140" stroke="#26787A" strokeWidth="1.5" />
         <path d="M44 52h18v18H44Z" fill="#F9FCF9" /><path className="lamp" d="M47 55h12v12H47Z" fill="#163F34" /><path d="M76 50h19v36H76Z" fill="#F5B82E" /><path d="M108 52h20v18h-20Z" fill="#F9FCF9" /><path className="lamp" d="M111 55h14v12h-14Z" fill="#163F34" />
         <path d="M10 86H160v6H10Z" fill="#8A5A2B" /><path d="M25 70v16M158 70v16M25 72h7M140 72h18" stroke="#8A5A2B" strokeWidth="3" />
+        {/* Garça branca pousada no corrimão direito observando a água */}
+        <g className="heron">
+          <path d="M149 65v7M152 65v7" stroke="#5A4630" strokeWidth="1.2" strokeLinecap="round" />
+          <ellipse cx="151" cy="61.5" rx="5.5" ry="3.8" fill="#FCF9F3" />
+          <path d="M155 60l4 2.5-5 1.5Z" fill="#E3E6DF" />
+          <g transform="translate(147 59)">
+            <g className="heron-head">
+              <path d="M0 0C-2 -4 0 -8 -2 -10" stroke="#FCF9F3" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+              <circle cx="-2.2" cy="-10.5" r="2.1" fill="#FCF9F3" />
+              <path d="M-4 -10.5L-9 -9.4L-4 -9.2Z" fill="#E9AA28" />
+              <circle cx="-2.7" cy="-10.8" r=".6" fill="#1E1915" />
+            </g>
+          </g>
+        </g>
         <path d="M4 98a7 7 0 0 1 7-7h148a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z" fill="#5A3518" />
         {/* Cesto de peixes e pescador na ponta da varanda */}
         <path d="M20 77H31L29.5 86H21.5Z" fill="#D8A653" /><path d="M19.5 77H31.5" stroke="#A67128" strokeWidth="1.8" strokeLinecap="round" />

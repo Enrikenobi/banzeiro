@@ -130,14 +130,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 .water .body { position: absolute; inset: auto 0 0; height: var(--level); background: var(--w); animation: encher 1.8s cubic-bezier(.215, .61, .355, 1) backwards; }
 /* A água sai da menor cota já medida e chega na de hoje, junto com o número. */
 @keyframes encher { from { transform: translateY(var(--sink)); } }
-.wave-far { bottom: calc(100% + 3px) !important; opacity: .55; } .wave-far .wave { animation-duration: 40s; animation-direction: reverse; } .right .wave { animation-duration: calc(13s / var(--pace, 1)); } .right .wave-far .wave { animation-duration: 21s; }
+.wave-far { bottom: calc(100% + 2px) !important; height: 9px; opacity: .38; } .wave-far .wave { animation-duration: 40s; animation-direction: reverse; } .right .wave { animation-duration: calc(13s / var(--pace, 1)); } .right .wave-far .wave { animation-duration: 21s; }
 .wave-clip { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 11px; overflow: hidden; transform-origin: bottom; animation: onda 3.2s 1.5s ease-in-out; } .right .wave-clip { animation: onda 3.6s 2.7s ease-in-out; }
 /* O barco chega, o banzeiro dele atravessa o rio e balança a casa. */
 @keyframes onda { 25% { transform: scaleY(2.4); } 50% { transform: scaleY(1.1); } 72% { transform: scaleY(1.7); } } @keyframes sacudir { 18% { rotate: -3deg; } 38% { rotate: 2.3deg; } 58% { rotate: -1.5deg; } 78% { rotate: .8deg; } }
 @keyframes espuma-ir { 0%, 100% { opacity: .62; transform: scaleX(.92); } 50% { opacity: .88; transform: scaleX(1.04); } }
 @keyframes espuma-ir-esq { 0%, 100% { opacity: .48; transform: scaleX(-.9); } 50% { opacity: .74; transform: scaleX(-1.03); } }
-.wake { position: absolute; right: 86%; bottom: 5px; width: 120%; height: 15%; transform-origin: right; animation: espuma-ir 2.8s ease-in-out infinite; }
-.boat-sm .wake { left: 86%; right: auto; width: 105%; bottom: 4px; transform-origin: left; animation: espuma-ir-esq 3.1s ease-in-out infinite; }
+.wake { position: absolute; right: 86%; bottom: 8px; width: 120%; height: 17%; transform-origin: right; animation: espuma-ir 2.8s ease-in-out infinite; }
+.boat-sm .wake { left: 86%; right: auto; width: 105%; bottom: 6px; transform-origin: left; animation: espuma-ir-esq 3.1s ease-in-out infinite; }
 .flow { position: absolute; inset: 14px 0 0; overflow: hidden; } .flow i { position: absolute; width: 230px; height: 84px; border: 3px solid #FFF1CF; border-radius: 50%; pointer-events: none; }
 .wave { position: absolute; left: 0; top: 0; width: 200%; height: 100%; animation: banzeiro calc(25s / var(--pace, 1)) linear infinite; }
 @keyframes banzeiro { to { transform: translateX(-50%); } }
@@ -146,28 +146,47 @@ html:has(.sheet[open]) { overflow: hidden; }
 .eddy { animation: girar 7s ease-in-out infinite alternate; } .eddy-b { animation-duration: 9s; animation-direction: alternate-reverse; } @keyframes girar { from { transform: translate(-3px, -7px); } to { transform: translate(4px, 9px); } }
 .water-negro .ripples path { stroke: #6B3B25; } .water-solimoes .ripples path { stroke: #E3B06C; } .ripples { opacity: .55; }
 .boat, .boat-sm, .house { position: absolute; animation: boiar 5s ease-in-out infinite alternate; }
-/* O que fica abaixo da linha d'água é cortado; a onda da frente cobre só a borda do casco. */
+/* O que fica abaixo da linha d'água fica atrás da água e das ondas da frente. */
 .afloat { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 240px; overflow: hidden; pointer-events: none; }
-.afloat-far { bottom: calc(100% + 2px); }
-.water.left .afloat, .water.left .afloat-far { mask-image: linear-gradient(90deg, #000 calc(100% - 62px), transparent calc(100% - 28px)); }
-.water.right .afloat, .water.right .afloat-far { mask-image: linear-gradient(270deg, #000 calc(100% - 62px), transparent calc(100% - 28px)); }
-.sail { position: absolute; inset: 0; pointer-events: none; }
-@keyframes navegar-dir { from { transform: translateX(-250px); } to { transform: translateX(calc(100% + 20px)); } }
-@keyframes navegar-esq { from { transform: translateX(calc(100% + 20px)); } to { transform: translateX(-200px); } }
-.sail-a { animation: navegar-dir 34s -10s linear infinite; }
-.sail-b { animation: navegar-esq 46s -25s linear infinite; }
-.sail-canoe { animation: navegar-esq 40s -16s linear infinite; }
-.sail-matupa { animation: navegar-esq 32s -7s linear infinite; }
-.boat { left: 0; bottom: -8px; width: clamp(100px, 15.5vw, 218px); } .boat > svg:first-child { display: block; width: 100%; }
-.boat-sm { left: 0; bottom: -4px; width: clamp(64px, 9.5vw, 134px); animation-duration: 5.6s; animation-delay: -1.4s; } .boat-sm > svg:first-child { display: block; width: 100%; }
+.crossing { position: absolute; inset: 0; pointer-events: none; overflow: hidden; animation: chegar-rio 1.4s .45s var(--sai) backwards; }
+@keyframes chegar-rio { from { opacity: 0; transform: translateY(3.5%); } }
+.crossing-glow { display: none; opacity: .48; } [data-sky="night"] .crossing-glow { display: block; }
+.lane { position: absolute; inset: 0; pointer-events: none; }
+/* Travessia completa de um rio ao outro: ajusta a altura suavemente por trás da régua central. */
+@keyframes cruzar-dir {
+  0% { transform: translate3d(-220px, 0, 0); }
+  46% { transform: translate3d(calc(46% - 110px), 0, 0); }
+  54% { transform: translate3d(calc(54% - 90px), var(--dy), 0); }
+  100% { transform: translate3d(calc(100% + 20px), var(--dy), 0); }
+}
+@keyframes cruzar-esq {
+  0% { transform: translate3d(calc(100% + 20px), 0, 0); }
+  46% { transform: translate3d(calc(54% - 63px), 0, 0); }
+  54% { transform: translate3d(calc(46% - 77px), var(--dy-rev), 0); }
+  100% { transform: translate3d(-160px, var(--dy-rev), 0); }
+}
+.lane-a { animation: cruzar-dir 58s -16s linear infinite; }
+.lane-b { animation: cruzar-esq 76s -18s linear infinite; }
+.lane-canoe { animation: cruzar-esq 66s -14s linear infinite; }
+.lane-matupa { animation: cruzar-esq 52s -11s linear infinite; }
+.lane-matupa-2 { animation-duration: 70s; animation-delay: -43s; }
+.boat { left: 0; bottom: calc(var(--lvl-l) - 3px); width: clamp(100px, 15vw, 214px); } .boat > svg:first-child { display: block; width: 100%; }
+.boat-sm { left: 0; bottom: calc(var(--lvl-r) + 1px); width: clamp(64px, 9.2vw, 132px); animation-duration: 5.6s; animation-delay: -1.4s; } .boat-sm > svg:first-child { display: block; width: 100%; }
 .house > svg:first-child { display: block; width: 100%; } .house { right: 8%; bottom: -4px; width: clamp(114px, 16.4vw, 224px); animation: boiar 5s -2s ease-in-out infinite alternate, sacudir 5s 3.2s ease-in-out; transform-origin: 65% 90%; }
-.canoe { position: absolute; left: 0; bottom: -5px; width: clamp(56px, 7.6vw, 112px); animation: boiar-canoa 2.6s ease-in-out infinite; transform-origin: 50% 85%; } .canoe > svg:first-child { display: block; width: 100%; }
+.heron-head { animation: garca 7.5s ease-in-out infinite; }
+@keyframes garca { 0%, 62%, 100% { transform: rotate(0deg); } 72% { transform: rotate(-18deg); } 78% { transform: rotate(-22deg); } 88% { transform: rotate(4deg); } }
+.canoe { position: absolute; left: 0; bottom: calc(var(--lvl-r) - 1px); width: clamp(56px, 7.6vw, 112px); animation: boiar-canoa 2.6s ease-in-out infinite; transform-origin: 50% 85%; } .canoe > svg:first-child { display: block; width: 100%; }
 @keyframes boiar-canoa { 0%, 100% { transform: translateY(-1.5px) rotate(-.8deg); } 45% { transform: translateY(2px) rotate(.9deg); } 75% { transform: translateY(-2px) rotate(-1.2deg); } }
 .paddle-arm { animation: remar 2.6s ease-in-out infinite; }
 @keyframes remar { 0%, 100% { transform: rotate(24deg) translate(-2px, -1px); } 45% { transform: rotate(-22deg) translate(2px, 1.5px); } 72% { transform: rotate(-16deg) translate(1px, -5px); } }
 .paddle-splash { animation: marola-remo 2.6s ease-out infinite; }
 @keyframes marola-remo { 0%, 18%, 74%, 100% { opacity: 0; transform: scale(.7); } 36% { opacity: .9; transform: scale(1); } 62% { opacity: 0; transform: translate(6px, -2px) scale(1.18); } }
-.matupa { position: absolute; left: 0; bottom: -4px; width: clamp(28px, 3.6vw, 52px); animation: boiar 4s -1s ease-in-out infinite alternate; }
+.matupa { position: absolute; left: 0; bottom: calc(var(--lvl-r) + 2px); width: clamp(28px, 3.6vw, 52px); animation: boiar 4s -1s ease-in-out infinite alternate; }
+.lane-matupa-2 .matupa { width: clamp(22px, 2.7vw, 38px); bottom: calc(var(--lvl-r) + 4px); opacity: .9; }
+.craft-glow { position: absolute; }
+.craft-glow-big { left: 24px; top: calc(100% - var(--lvl-l) + 4px); width: clamp(68px, 10vw, 140px); height: 42px; }
+.craft-glow-small { left: 14px; top: calc(100% - var(--lvl-r) + 4px); width: clamp(44px, 6.2vw, 90px); height: 32px; }
+.craft-glow-canoe { left: 4px; top: calc(100% - var(--lvl-r) + 4px); width: clamp(22px, 3vw, 40px); height: 22px; }
 /* Pescaria na casa flutuante: espera, beliscada, fisgada e peixe no cesto. */
 .rod { animation: vara 11s ease-in-out infinite; }
 @keyframes vara { 0%, 46%, 89%, 100% { transform: rotate(0deg); } 49% { transform: rotate(-4deg); } 52% { transform: rotate(-1deg); } 55% { transform: rotate(-5.5deg); } 61%, 80% { transform: rotate(22deg); } 85% { transform: rotate(8deg); } }
@@ -190,7 +209,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .wave path { fill: var(--w); }
 .water-negro { --w: var(--negro); } .water-solimoes { --w: var(--solimoes); }
 .water-solimoes .read, .water-solimoes .mark.low, .water-solimoes .mark.in { color: #24130A; }
-.read { position: absolute; bottom: 0; height: 37%; padding: 14px clamp(14px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; line-height: 1.35; }
+.read { position: absolute; z-index: 2; bottom: 0; height: 37%; padding: 14px clamp(14px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; line-height: 1.35; }
 .water.left .read { left: 0; right: 60px; } .water.right .read { right: 0; left: 72px; }
 .read h2 { font-family: var(--fd); font-optical-sizing: auto; font-size: clamp(1.08rem, 2.1vw, 1.45rem); font-weight: 650; line-height: 1.2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45em; }
 .read h2 span { font-family: var(--f); font-weight: 450; font-size: .88em; opacity: .78; }
@@ -227,9 +246,10 @@ html:has(.sheet[open]) { overflow: hidden; }
   .mark { font-size: .84rem; } .mark span:first-child { display: block; }
   .water.left .read { right: 30px; } .water.right .read { left: 36px; }
   .water.left .read { padding-right: 0; } .water.right .read { padding-right: 8px; padding-left: 4px; }
-  .water.left .afloat, .water.left .afloat-far { mask-image: linear-gradient(90deg, #000 calc(100% - 42px), transparent calc(100% - 18px)); }
-  .water.right .afloat, .water.right .afloat-far { mask-image: linear-gradient(270deg, #000 calc(100% - 42px), transparent calc(100% - 18px)); }
-  .wave-clip { height: 7px; } .boat { bottom: -4px; width: clamp(92px, 24vw, 136px); } .boat-sm { bottom: -2px; width: clamp(58px, 16vw, 88px); } .canoe { bottom: -3px; width: clamp(52px, 14.5vw, 76px); } .house { right: 2%; bottom: -2px; width: clamp(104px, 31vw, 136px); } .sun { left: var(--mx, 16px); top: calc(var(--my, 5px) + env(safe-area-inset-top)); width: 50px; } .birds { top: 7%; } .birds-far { top: 4.5%; }
+  .wave-clip { height: 7px; } .wave-far { height: 6px; }
+  .lane-a { animation-duration: 38s; animation-delay: -10s; } .lane-b { animation-duration: 50s; animation-delay: -14s; } .lane-canoe { animation-duration: 44s; animation-delay: -10s; } .lane-matupa { animation-duration: 36s; } .lane-matupa-2 { animation-duration: 48s; }
+  .boat { bottom: calc(var(--lvl-l) - 1px); width: clamp(92px, 24vw, 136px); } .boat-sm { bottom: calc(var(--lvl-r) + 1px); width: clamp(58px, 16vw, 88px); } .canoe { bottom: calc(var(--lvl-r) - 1px); width: clamp(52px, 14.5vw, 76px); } .house { right: 2%; bottom: -2px; width: clamp(104px, 31vw, 136px); } .sun { left: var(--mx, 16px); top: calc(var(--my, 5px) + env(safe-area-inset-top)); width: 50px; } .birds { top: 7%; } .birds-far { top: 4.5%; }
+  .craft-glow-big { height: 22px; } .craft-glow-small { height: 18px; } .craft-glow-canoe { height: 14px; }
   .read { padding: 8px 12px 12px; justify-content: flex-start; line-height: 1.28; font-size: .92rem; }
   .read h2 { display: block; } .read h2 span { display: block; font-size: .88rem; opacity: .82; }
   .level { font-size: clamp(2.35rem, 8.8vw, 3.2rem); margin: 3px 0 5px; }
@@ -252,6 +272,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* À noite tudo escurece junto: a água, o barco e a casa. As luzes ficam acesas e brilham na água. */
 [data-sky="night"] .encontro { --negro: #1E0F0A; --solimoes: #6E4C26; } [data-sky="night"] .water-negro .ripples path { stroke: #4A2A1C; } [data-sky="night"] .water-solimoes .ripples path { stroke: #94693A; }
 [data-sky="night"] .water-solimoes .read, [data-sky="night"] .water-solimoes .mark.low, [data-sky="night"] .water-solimoes .mark.in { color: #FFF4E2; }
+[data-sky="dusk"] .boat > svg:first-child, [data-sky="dusk"] .boat-sm > svg:first-child, [data-sky="dusk"] .canoe > svg:first-child, [data-sky="dusk"] .house > svg:first-child { filter: brightness(.94) sepia(.12); }
 [data-sky="night"] .boat > svg:first-child, [data-sky="night"] .boat-sm > svg:first-child, [data-sky="night"] .canoe > svg:first-child, [data-sky="night"] .house > svg:first-child { filter: brightness(.58) saturate(.85); } [data-sky="night"] .regua::before { background-color: #DCE3DE; } [data-sky="night"] .wake { opacity: 0; animation: none; } [data-sky="night"] .boto, [data-sky="night"] .jumper, [data-sky="night"] .matupa { filter: brightness(.6); }
 .lights { display: none; position: absolute; left: 0; top: 0; width: 100%; } [data-sky="night"] .lights { display: block; }
 .glitter, .glow { display: none; position: absolute; top: 4px; } [data-sky="night"] .glitter, [data-sky="night"] .glow { display: block; }
@@ -438,7 +459,7 @@ details::details-content { height: 0; overflow: clip; transition: height .24s va
 @media (min-width: 900px) { .foot-in { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .foot-links { justify-items: end; text-align: right; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color !important; }
-  .sail-a { transform: translateX(12%); } .sail-b { transform: translateX(58%); } .sail-canoe { transform: translateX(26%); } .sail-matupa { display: none; }
+  .lane-a { transform: translateX(10%); } .lane-b { transform: translateX(58%); } .lane-canoe { transform: translate(30%, var(--dy-rev)); } .lane-matupa { display: none; }
   .fish-catch, .fish-splash, .line-pull, .bobber-ring, .paddle-splash, .wake { opacity: 0; }
 }
 @media print { .top-nav, .langs, .tabs, .lang-btn, .controls, .btn { display: none; } }

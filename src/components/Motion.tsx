@@ -34,9 +34,13 @@ export function RiverTouch() {
         ring.style.left = `${e.clientX - r.left}px`; ring.style.top = `${e.clientY - r.top}px`;
         ring.animate([{ transform: "translate(-50%, -50%) scale(.12)", opacity: 0.9 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 0 }], { duration: 1100, delay: wait, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "both" }).finished.finally(() => ring.remove()).catch(() => { /* a página mudou */ });
       }
-      // Um toque novo recomeça o balanço em vez de somar.
+      // Um toque novo recomeça o balanço em vez de somar, inclusive para quem estiver atravessando esse rio.
+      const sr = side.getBoundingClientRect();
       const play = (el: Element, id: string, frames: Keyframe[], ms: number) => { el.getAnimations().filter((a) => a.id === id).forEach((a) => a.cancel()); el.animate(frames, { id, duration: ms, easing: "ease-in-out" }); };
-      side.querySelectorAll(".boat, .boat-sm, .canoe, .house").forEach((el) => play(el, "toque", [0, -3.4, 2.6, -1.7, 1, 0].map((d) => ({ rotate: `${d}deg` })), 2400));
+      box.querySelectorAll(".boat, .boat-sm, .canoe, .house").forEach((el) => {
+        const er = el.getBoundingClientRect(), mid = (er.left + er.right) / 2;
+        if (mid >= sr.left && mid <= sr.right) play(el, "toque", [0, -3.4, 2.6, -1.7, 1, 0].map((d) => ({ rotate: `${d}deg` })), 2400);
+      });
       side.querySelectorAll(".wave-clip").forEach((el) => play(el, "toque", [1, 2.3, 1.2, 1.6, 1].map((y) => ({ transform: `scaleY(${y})` })), 1900));
     };
     box.addEventListener("pointerdown", tap);
