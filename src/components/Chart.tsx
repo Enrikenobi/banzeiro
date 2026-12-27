@@ -33,6 +33,8 @@ const niceStep = (raw: number) => {
   const p = 10 ** Math.floor(Math.log10(raw));
   return [1, 2, 5, 10].find((k) => k * p >= raw)! * p;
 };
+/** Largura aproximada de um rótulo SVG, contando caracteres CJK mais largos. */
+const wide = (text: string) => [...text].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 13 : 7.2), 0);
 
 export function useWidth<T extends HTMLElement>(initial = 720) {
   const ref = useRef<T>(null);
@@ -55,7 +57,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
   const [drag, setDrag] = useState<[number, number] | null>(null);
   const H = W < 520 ? Math.round(height * 0.85) : height;
   const ends = lines.filter((l) => l.end);
-  const L = 40, R = ends.length ? 14 + Math.max(...ends.map((l) => l.end!.length)) * 7.6 : 14, T = 28, B = 28;
+  const L = 40, R = ends.length ? Math.ceil(16 + Math.max(...ends.map((l) => wide(l.end!)))) : 14, T = 28, B = 28;
 
   const maps = useMemo(() => ({
     lines: lines.map((l) => new Map(l.pts)),
@@ -132,8 +134,8 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
     // Quem tem o nome escrito no gráfico fica fora da legenda.
     const legend = [...lines.filter((l) => !l.quiet && l.end === undefined && l.name === undefined).map((l) => ({ ...l, kind: l.dash ? "dash" : "line" })), ...bands.filter((b) => b.name === undefined).map((b) => ({ ...b, kind: "band" }))];
     // Nome da cota de referência: do lado em que as linhas passam mais longe dele.
-    const refSide = (y: number, chars: number): "start" | "end" => {
-      const w = chars * 7, yy = Y(y) - 9;
+    const refSide = (y: number, w: number): "start" | "end" => {
+      const yy = Y(y) - 9;
       const room = (from: number) => {
         let best = Infinity;
         for (const l of lines) for (const [x, v] of l.pts) if (v !== null && X(x) >= from - 6 && X(x) <= from + w + 6) best = Math.min(best, Math.abs(Y(v) - yy));
@@ -146,7 +148,6 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
     endLabels.forEach((e, i) => { e.at = i ? Math.max(e.y, endLabels[i - 1].at + 15) : e.y; if (e.at > e.y) e.x = Math.max(e.x, endLabels[i - 1].x); });
     // Textos dentro do gráfico: cada um procura o lugar mais livre de linhas e de outros textos.
     type Box = [x: number, y: number, w: number];
-    const wide = (text: string) => [...text].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 13 : 7.2), 0);
     const taken: Box[] = endLabels.map((e) => [e.x + 9 + wide(e.text) / 2, e.at, wide(e.text)]);
     if (mark) taken.push([X(mark.x), T - 15, wide(mark.label)]);
     const room = ([x, y, w]: Box, skip?: string) => {
@@ -158,7 +159,7 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
       return best;
     };
     const refLabels = refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => {
-      const text = `${r.label}${r.record ? ":" : ""} ${fy(r.y)}`, side = refSide(r.y, text.length), w = wide(text);
+      const text = `${r.label}${r.record ? ":" : ""} ${fy(r.y)}`, w = wide(text), side = refSide(r.y, w);
       const ty = r.record && r.y < (dom.lo + dom.hi) / 2 && Y(r.y) + 17 < H - B ? Y(r.y) + 16 : Y(r.y) - 6;
       taken.push([side === "end" ? W - R - 4 - w / 2 : L + 4 + w / 2, ty - 4, w]);
       return { ...r, text, side, ty };
