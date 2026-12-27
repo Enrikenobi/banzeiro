@@ -34,7 +34,11 @@ export function StationHead({ lang, t, f, station, series, section, title, text 
         {now && (
           <div className="band-now">
             <p className="band-level">{f.mNum(now.cm)}<small> m</small></p>
-            <p>{t.river[station.river]}<br />{now.d7 === null ? null : Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) })}<br />{days < LATE && fill(t.updated, { date: f.short(now.day) })}{days >= LATE && <span className="late">{fill(t.updated, { date: days < 300 ? f.dayMon(now.day) : f.short(now.day) })}, {fill(t.daysAgo, { n: f.n(days) })}</span>}</p>
+            <div className="band-meta">
+              <span className="band-river">{t.river[station.river]}</span>
+              {now.d7 !== null && <span className="band-trend">{Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) })}</span>}
+              <span className="band-date">{days < LATE ? fill(t.updated, { date: f.short(now.day) }) : <span className="late">{fill(t.updated, { date: days < 300 ? f.dayMon(now.day) : f.short(now.day) })}, {fill(t.daysAgo, { n: f.n(days) })}</span>}</span>
+            </div>
           </div>
         )}
         {now && days >= LATE && station.weekly && <p className="late-why">{t.weekly}</p>}

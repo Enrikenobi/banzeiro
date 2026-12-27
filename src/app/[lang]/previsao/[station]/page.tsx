@@ -38,7 +38,11 @@ export default async function Page({ params }: P) {
     <div className="wrap">
       {old && <p className="note" role="note">{fill(t.stale, { date: f.long(lastDay(s)) })}</p>}
       <div className="fore">
-      <dl className="ahead">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd>{f.signed(p(h).cm - fc.cm)}</dd><dd className="sub">{fill(c.range, { lo: f.mNum(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
+      <dl className="ahead">{[7, 15, 30].map((h) => {
+        const diff = p(h).cm - fc.cm;
+        const dir = Math.abs(diff) < 2 ? "flat" : diff > 0 ? "up" : "down";
+        return <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd className={`ahead-diff ahead-${dir}`}>{f.signed(diff)}</dd><dd className="sub">{fill(c.range, { lo: f.mNum(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>;
+      })}</dl>
       <div className="fore-chart">
       <ForecastChart lang={lang} river={station.river} day={fc.day} past={past} points={fc.points} flood={station.flood} />
       <p className="sub">{c.bandsNote}</p>

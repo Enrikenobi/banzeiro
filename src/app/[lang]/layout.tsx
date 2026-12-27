@@ -1,4 +1,5 @@
 import { GitHub, REPO } from "@/components/GitHub";
+import { Lettering } from "@/components/Lettering";
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "@fontsource-variable/fraunces/opsz.css";
 import "../globals.css";
@@ -45,7 +46,10 @@ export default async function Layout({ children, params }: P & { children: React
         <Consent lang={lang} />
         <footer className="foot">
           <div className="foot-in">
-            <p className="foot-note">{t.footer}</p>
+            <div className="foot-brand">
+              <span className="foot-logo" aria-hidden><Lettering id="lf" mini /></span>
+              <p className="foot-note">{t.footer}</p>
+            </div>
             <div className="foot-links">
               <p className="foot-code"><a href={REPO}><GitHub />{t.app.code}</a> <span>{t.app.license}</span></p>
               <p className="foot-code"><Link href={`/${lang}/privacidade`}>{t.privacy.title}</Link></p>

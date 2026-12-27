@@ -31,7 +31,7 @@ export default async function Page({ params }: P) {
   const shown = ys.filter((y) => y.complete || y === high || y === low).map(({ year, max, min }) => ({ year, max, min }));
   const rank = (title: string, list: YearStat[], k: "max" | "min") => (
     <div><h2>{title}</h2><table className="rank"><thead><tr><th scope="col">{c.rank}</th><th scope="col">{c.year}</th><th scope="col">{c.level}</th><th scope="col">{c.date}</th></tr></thead>
-      <tbody>{list.slice(0, 10).map((y, i) => <tr key={y.year}><td>{i + 1}</td><th scope="row">{y.year}</th><td>{f.m(y[k])}</td><td>{f.dayMonth(k === "max" ? y.maxDay : y.minDay)}</td></tr>)}</tbody></table></div>
+      <tbody>{list.slice(0, 10).map((y, i) => <tr key={y.year} className={i === 0 ? "rank-top" : undefined}><td>{i + 1}</td><th scope="row">{y.year}</th><td>{f.m(y[k])}</td><td>{f.dayMonth(k === "max" ? y.maxDay : y.minDay)}</td></tr>)}</tbody></table></div>
   );
   return (
     <>

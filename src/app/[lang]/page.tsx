@@ -59,12 +59,16 @@ export default async function Home({ params }: P) {
         )}
         {days.length > 2 && <WeatherDays lang={lang} days={days} />}
         <section className="to-map">
-          <Link href={`/${lang}/mapa`}>
+          <Link href={`/${lang}/mapa`} className="map-cta">
             <span className="window" aria-hidden>
               <img src="/mapa/janela.webp" width="1600" height="653" alt="" loading="lazy" />
               {STATIONS.map((s) => { const p = onWindow(s); return <span key={s.slug} className={`spot spot-${SIDE[s.slug] ?? "right"} ${BIG.includes(s.slug) ? "" : "spot-small"}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}><b>{shortName(s)}</b></span>; })}
             </span>
-            {t.home.openMap}
+            <span className="map-cta-bar">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span>{t.home.openMap}</span>
+              <svg className="cta-arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
           </Link>
         </section>
       </div>

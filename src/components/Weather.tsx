@@ -19,7 +19,7 @@ export function SkyNow({ lang, hours }: { lang: Lang; hours: Hour[] }) {
     if (kind) d.dataset.weather = w?.wet && kind !== "storm" ? "rain" : kind === "rain" && !w?.wet ? "cloudy" : kind; else delete d.dataset.weather;
     return () => { delete d.dataset.weather; };
   }, [kind, w?.wet]);
-  if (now === null) return <p className="sky-now">{"\u00a0"}</p>;
+  if (now === null) return <p className="sky-now sky-now-empty" aria-hidden>{"\u00a0"}</p>;
   const t = dicts[lang].weather, f = formatter(lang);
   const time = (at: number) => f.time(new Date(at * 3_600_000).toISOString());
   const rain = w && (w.wet ? t.wet : w.next !== null ? fill(t.rainAt, { time: time(w.next) }) : fill(t.dry, { time: time(Math.floor(now / 3_600_000) + 12) }));
@@ -47,11 +47,11 @@ export function WeatherDays({ lang, days }: { lang: Lang; days: Day[] }) {
       <h2>{t.title}</h2>
       <ol className="w-days">
         {days.map((d, i) => (
-          <li key={d.day}>
+          <li key={d.day} className={i === 0 ? "w-today" : undefined}>
             <b>{i === 0 ? t.today : f.weekday(d.day)}</b><WeatherIcon kind={d.kind} />
             <span className="w-kind">{t.kinds[d.kind]}</span>
             <span className="w-temp"><b>{f.n(d.hi)}°</b> {f.n(d.lo)}°</span>
-            <span className="w-rain">{d.rain < 1 ? t.noRain : `${f.n(d.rain)}\u00a0mm`}</span>
+            <span className={d.rain >= 1 ? "w-rain w-wet" : "w-rain"}>{d.rain < 1 ? t.noRain : `${f.n(d.rain)}\u00a0mm`}</span>
           </li>
         ))}
       </ol>
