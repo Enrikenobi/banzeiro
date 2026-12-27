@@ -63,7 +63,7 @@ const TRUNKS = (() => {
 
 export function Forest() {
   return (
-    <svg className="forest" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden>
+    <svg className="forest" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMin slice" aria-hidden>
       <defs><linearGradient id="under" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1C5746" /><stop offset=".3" stopColor="#164737" /><stop offset="1" stopColor="#0A2A20" /></linearGradient></defs>
       <path className="f-far" d={FAR.fill + FAR.base} fill="#8DB9A4" />
       <g className="f-mid"><path d={MID.fill + MID.base} fill="#4C8A70" /><path d={MID.light} fill="#5D9A7E" /></g>
@@ -113,7 +113,7 @@ export const Boto = () => (
 export function Boat() {
   const posts = [46, 72, 98, 124, 150, 176];
   return (
-    <svg className="boat" viewBox="0 0 230 112" aria-hidden>
+    <svg viewBox="0 0 230 112" aria-hidden>
       <path d="M36 16H190q8 0 10 7H30q1-7 6-7Z" fill="#174A86" /><path d="M31 23H199v4H31Z" fill="#fff" />
       <path className="deck" d="M38 27H192V52H38ZM30 78H204V54H30Z" fill="#163F34" />
       <path d="M26 50H204v6H26Z" fill="#fff" /><path d="M26 56H204v2H26Z" fill="#D8371F" />
@@ -126,6 +126,13 @@ export function Boat() {
     </svg>
   );
 }
+
+/** Espuma que o barco deixa ao chegar. */
+export const Wake = () => (
+  <svg className="wake" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden>
+    <path d="M300 40V14Q288 6 276 18T248 20T218 25T186 27T150 31T110 33T60 36L0 40Z" fill="#fff" opacity=".85" />
+  </svg>
+);
 
 /** Casa flutuante sobre toras, comum nas margens do Solimões. */
 export function House() {
@@ -146,9 +153,9 @@ export function Meeting() {
     <svg className="meeting" viewBox="0 0 160 300" preserveAspectRatio="none" aria-hidden>
       <path d="M40 0H122V300H40Z" fill="var(--negro)" />
       <path d="M80 0C58 18 60 34 84 44S112 70 84 84C52 98 30 92 34 112C38 130 78 118 92 136C106 156 72 168 62 182C48 202 88 204 100 220C112 238 82 250 76 264C70 280 78 290 80 300H160V0Z" fill="var(--solimoes)" />
-      <path d="M118 92c-18-4-26 8-14 14 14 6 28-4 14-14ZM128 170c-12-2-20 6-10 11s22-6 10-11ZM116 262c-10-2-16 5-8 9s18-5 8-9Z" fill="var(--negro)" opacity=".75" />
-      <path d="M40 40c-14-2-20 8-10 12s24-8 10-12ZM34 158c-12-3-20 6-11 11s24-6 11-11ZM46 238c-10-2-16 5-8 9s18-5 8-9Z" fill="var(--solimoes)" opacity=".8" />
-      <path d="M96 60q14 10 6 24M70 150q-22 8-22 24M106 232q14 10 4 26" stroke="#F3DDB4" strokeWidth="2" fill="none" opacity=".6" />
+      <path className="eddy" d="M118 92c-18-4-26 8-14 14 14 6 28-4 14-14ZM128 170c-12-2-20 6-10 11s22-6 10-11ZM116 262c-10-2-16 5-8 9s18-5 8-9Z" fill="var(--negro)" opacity=".75" />
+      <path className="eddy eddy-b" d="M40 40c-14-2-20 8-10 12s24-8 10-12ZM34 158c-12-3-20 6-11 11s24-6 11-11ZM46 238c-10-2-16 5-8 9s18-5 8-9Z" fill="var(--solimoes)" opacity=".8" />
+      <path className="eddy" d="M96 60q14 10 6 24M70 150q-22 8-22 24M106 232q14 10 4 26" stroke="#F3DDB4" strokeWidth="2" fill="none" opacity=".6" />
     </svg>
   );
 }

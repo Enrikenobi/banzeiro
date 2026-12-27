@@ -18,21 +18,47 @@ export function SceneClock() {
   return <span ref={ref} hidden />;
 }
 
-/** O número sai da cota de 7 dias atrás e chega na de hoje, junto com a água. */
-export function CountUp({ from, to, texts }: { from: number; to: number; texts: string[] }) {
+/** Tocar no rio levanta um banzeiro: a onda se abre no ponto do toque e balança o que está boiando. */
+export function RiverTouch() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const box = ref.current!.parentElement!;
+    const tap = (e: PointerEvent) => {
+      if (e.button || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const side = [...box.querySelectorAll<HTMLElement>(".water")].find((w) => { const r = w.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; });
+      const flow = side?.querySelector<HTMLElement>(".flow"), r = flow?.getBoundingClientRect();
+      if (!side || !flow || !r || e.clientY < r.top) return;
+      for (const wait of [0, 140, 280]) {
+        const ring = flow.appendChild(document.createElement("i"));
+        ring.style.left = `${e.clientX - r.left}px`; ring.style.top = `${e.clientY - r.top}px`;
+        ring.animate([{ transform: "translate(-50%, -50%) scale(.12)", opacity: 0.9 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 0 }], { duration: 1100, delay: wait, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "both" }).finished.finally(() => ring.remove()).catch(() => { /* a página mudou */ });
+      }
+      // Um toque novo recomeça o balanço em vez de somar.
+      const play = (el: Element, id: string, frames: Keyframe[], ms: number) => { el.getAnimations().filter((a) => a.id === id).forEach((a) => a.cancel()); el.animate(frames, { id, duration: ms, easing: "ease-in-out" }); };
+      side.querySelectorAll(".boat, .house").forEach((el) => play(el, "toque", [0, -3.4, 2.6, -1.7, 1, 0].map((d) => ({ rotate: `${d}deg` })), 2400));
+      side.querySelectorAll(".wave-clip").forEach((el) => play(el, "toque", [1, 2.3, 1.2, 1.6, 1].map((y) => ({ transform: `scaleY(${y})` })), 1900));
+    };
+    box.addEventListener("pointerdown", tap);
+    return () => box.removeEventListener("pointerdown", tap);
+  }, []);
+  return <span ref={ref} hidden />;
+}
+
+/** O número sobe junto com a água, no mesmo tempo e na mesma curva da animação "encher" do CSS. */
+export function CountUp({ texts }: { texts: string[] }) {
   const [i, setI] = useState(texts.length - 1);
   useEffect(() => {
-    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let id = 0;
     const t0 = performance.now(), n = texts.length - 1;
     const step = (t: number) => {
-      const p = Math.min(1, (t - t0) / 1700);
+      const p = Math.min(1, (t - t0) / 1800);
       setI(Math.round((1 - (1 - p) ** 3) * n));
       if (p < 1) id = requestAnimationFrame(step);
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [from, to, texts.length]);
+  }, [texts.length]);
   return <span aria-hidden>{texts[i]}</span>;
 }
 

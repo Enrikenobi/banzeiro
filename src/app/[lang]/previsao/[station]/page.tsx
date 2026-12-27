@@ -5,6 +5,7 @@ import { Tex, texNum } from "@/components/Tex";
 import { fill } from "@/i18n/format";
 import { similarYears } from "@/lib/analysis";
 import { getForecast, getOutlook, getSeries } from "@/lib/data";
+import { getRecord } from "@/lib/record";
 import { pageStation, stationMeta } from "@/lib/page";
 import { at, lastDay, yearOf } from "@/lib/series";
 
@@ -18,7 +19,7 @@ export default async function Page({ params }: P) {
   const { lang, t, f, station } = await pageStation(params);
   const c = t.forecast;
   const s = await getSeries(station.code);
-  const fc = await getForecast(station), ol = await getOutlook(station), sim = similarYears(s);
+  const fc = await getForecast(station), ol = await getOutlook(station), sim = similarYears(s), rec = await getRecord(station.code);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
   if (!fc) return <>{head}<div className="wrap"><p className="note">{s.v.length ? t.notEnough : t.noData}</p></div></>;
   const old = Date.now() / 86_400_000 - fc.day > 10;
@@ -34,9 +35,12 @@ export default async function Page({ params }: P) {
     {head}
     <div className="wrap">
       {old && <p className="note" role="note">{fill(t.stale, { date: f.long(lastDay(s)) })}</p>}
+      <div className="fore">
       <dl className="ahead">{[7, 15, 30].map((h) => <div key={h}><dt>{fill(c.in, { n: h })}</dt><dd>{f.m(p(h).cm)}</dd><dd>{f.signed(p(h).cm - fc.cm)}</dd><dd className="sub">{fill(c.range, { lo: f.mNum(p(h).lo), hi: f.m(p(h).hi) })}</dd></div>)}</dl>
+      <div className="fore-chart">
       <ForecastChart lang={lang} river={station.river} day={fc.day} past={past} points={fc.points} flood={station.flood} />
       <p className="sub">{c.bandsNote}</p>
+      </div></div>
       <p className="note only-small">{c.intro}</p>
       {ol && (
         <section className="big"><h2>{fill(ol.kind === "peak" ? c.peakTitle : c.lowTitle, { y: ol.year })}</h2>
@@ -47,6 +51,13 @@ export default async function Page({ params }: P) {
             <p>{(station.upstream?.length ?? 0) > 0 && (ol.inputs.some((u, i) => i && u.station) ? c.outlookUp : c.outlookOwn)} {ol.inputs.some((u) => !u.station) && c.outlookOni}</p>
           <Tex block>{String.raw`\begin{aligned}\hat{y} &= a + \sum_{i=1}^{${ol.inputs.length}} b_i\,x_i \\ &= ${m(ol.a)} ${ol.inputs.map((u, i) => `${i && i % 2 === 0 ? "\\\\ &\\quad " : ""}${u.b < 0 ? "-" : "+"} ${texNum(f.n(Math.abs(u.station ? u.b : u.b / 100), 3))} \\cdot ${u.station ? m(u.value) : u.value < 0 ? `(${texNum(num(u.value))})` : texNum(num(u.value))}`).join(" ")} \\ &\approx ${m(ol.a + ol.inputs.reduce((t, u) => t + u.b * u.value, 0))}\ \text{m}\end{aligned}`}</Tex>
           <dl className="symbols">{ol.inputs.map((u, i) => <div key={i}><dt><Tex>{`x_{${i + 1}}`}</Tex></dt><dd>{u.station ? `${u.station.name}, ${f.m(u.value)} (${f.dayMon(u.day)})` : `${c.oni}, ${num(u.value)}\u00a0°C (${f.monYear(u.day)})`}</dd></div>)}</dl></details></section>
+      )}
+      {rec && (
+        <section className="record"><h2>{c.recT}</h2>
+          <p className="lead">{fill(c.recSince, { a: f.long(rec.since) })} {!rec.scores.length && fill(c.recFirst, { b: f.long(rec.since + 2) })}</p>
+          {rec.scores.length > 0 && <div className="table-scroll fit"><table><thead><tr>{[c.horizon, c.recDays, c.err, c.naive, c.recIn].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
+            <tbody>{rec.scores.map((r) => <tr key={r.h}><th scope="row">{r.h === 1 ? c.in1 : fill(c.in, { n: r.h })}</th><td>{f.n(r.n)}</td><td>{f.diff(r.err)}</td><td>{f.diff(r.naive)}</td><td>{fill(c.recOf, { n: r.inside, t: r.n })}</td></tr>)}</tbody></table></div>}
+        </section>
       )}
       <section className="how"><h2>{c.howTitle}</h2>
         <ol>

@@ -1,13 +1,14 @@
 import type { Dict } from "@/i18n";
 import { fill, type Fmt } from "@/i18n/format";
 import type { Today } from "@/lib/analysis";
-import { lastDay, yearOf, type Series } from "@/lib/series";
+import { yearOf } from "@/lib/series";
 import type { Station } from "@/lib/stations";
+import { daysSince, LATE } from "@/lib/late";
 import { Lettering } from "./Lettering";
-import { CountUp, SceneClock } from "./Motion";
-import { Birds, Boat, Boto, Forest, House, Meeting, Moon, Sun } from "./Scene";
+import { CountUp, RiverTouch, SceneClock } from "./Motion";
+import { Birds, Boat, Boto, Forest, House, Meeting, Moon, Sun, Wake } from "./Scene";
 
-export type Side = { station: Station; now: Today | null; series: Series; read?: { day: number; time: string } };
+export type Side = { station: Station; now: Today | null; read?: { day: number; time: string } };
 
 // Alturas da cena, em % a partir do fundo: a mínima histórica e a cheia histórica.
 const LOW = 38, HIGH = 63;
@@ -18,6 +19,7 @@ export function Encontro({ t, f, sides }: { t: Dict; f: Fmt; sides: [Side, Side]
   return (
     <section className="encontro">
       <SceneClock />
+      <RiverTouch />
       <div className="sky">
         <h1><Lettering id="lt" /><span className="vh">{t.title}</span></h1>
         <p>{t.tagline}</p>
@@ -33,12 +35,12 @@ export function Encontro({ t, f, sides }: { t: Dict; f: Fmt; sides: [Side, Side]
   );
 }
 
-function Water({ side: { station, now, series, read }, t, f, right }: { side: Side; t: Dict; f: Fmt; right: boolean }) {
+function Water({ side: { station, now, read }, t, f, right }: { side: Side; t: Dict; f: Fmt; right: boolean }) {
   const level = now ? pos(now.cm, now) : LOW + 8;
   const mean = now ? now.cm - now.dateMean : 0;
-  const old = now && Date.now() / 86_400_000 - lastDay(series) > 10;
+  const days = now ? daysSince(now.day) : 0;
   return (
-    <div className={`water water-${station.river} ${right ? "right" : "left"}`} style={{ "--level": `${level}%` } as React.CSSProperties}>
+    <div className={`water water-${station.river} ${right ? "right" : "left"}`} style={{ "--level": `${level}%`, "--sink": `${((1 - LOW / level) * 100).toFixed(1)}%` } as React.CSSProperties}>
       {now && (
         <>
           <p className={`mark high ${now.cm >= now.recordMax.max ? "in" : ""}`} style={{ bottom: `${HIGH}%` }}><span>{t.home.recordHigh}</span> {f.m(now.recordMax.max)} <span className="yr">{yearOf(now.recordMax.maxDay)}</span></p>
@@ -48,19 +50,19 @@ function Water({ side: { station, now, series, read }, t, f, right }: { side: Si
       <div className="body">
         <div className="wave-clip wave-far" aria-hidden><Wave /></div>
         {right && <Boto />}
-        <div className="afloat" aria-hidden>{right ? <House /> : <Boat />}</div>
+        <div className="afloat" aria-hidden>{right ? <House /> : <div className="boat"><Boat /><Wake /></div>}</div>
         <div className="wave-clip" aria-hidden><Wave /></div>
-        <svg className="ripples" aria-hidden><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
-          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg>
+        <div className="flow" aria-hidden><svg className="ripples"><defs><pattern id={right ? "rp-r" : "rp-l"} width="260" height="96" patternUnits="userSpaceOnUse">
+          <path d="M14 20q14-9 28 0t28 0M150 44q12-8 24 0t24 0M54 74q12-8 24 0t24 0 24 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${right ? "rp-r" : "rp-l"})`} /></svg></div>
       </div>
       <div className="read">
         <h2>{t.river[station.river]} <span>{station.name}</span></h2>
         {now ? (
           <>
-            <p className="level"><span className="vh">{f.mNum(now.cm)}</span><CountUp from={now.cm - (now.d7 ?? 0)} to={now.cm} texts={steps(now, f)} /><small> m</small></p>
+            <p className="level"><span className="vh">{f.mNum(now.cm)}</span><CountUp texts={steps(now, f)} /><small> m</small></p>
             <p className="trend">{now.d7 === null ? null : Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) })}</p>
             <p>{Math.abs(mean) < 3 ? t.home.onMean : fill(mean > 0 ? t.home.aboveMean : t.home.belowMean, { v: f.diff(mean) })}</p>
-            <p className="when">{old ? fill(t.stale, { date: f.long(now.day) }) : read ? fill(t.updatedAt, { date: f.dayMonth(read.day), time: read.time }) : fill(t.updated, { date: f.long(now.day) })}</p>
+            <p className="when">{days >= LATE ? <span className="late">{fill(t.updated, { date: f.long(now.day) })}, {fill(t.daysAgo, { n: f.n(days) })}</span> : read ? fill(t.updatedAt, { date: f.dayMonth(read.day), time: read.time }) : fill(t.updated, { date: f.long(now.day) })}</p>
           </>
         ) : <p>{t.noData}</p>}
       </div>
@@ -70,8 +72,8 @@ function Water({ side: { station, now, series, read }, t, f, right }: { side: Si
 
 const Wave = () => <svg className="wave" viewBox="0 0 800 14" preserveAspectRatio="none"><path d="M0 14V8q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V14Z" /></svg>;
 
-/** De 7 dias atrás até hoje, já formatado no servidor. */
-const steps = (now: Today, f: Fmt) => { const a = now.cm - (now.d7 ?? 0); return Array.from({ length: 41 }, (_, i) => f.mNum(a + ((now.cm - a) * i) / 40)); };
+/** Da menor cota já medida até a de hoje, já formatado no servidor. É o mesmo caminho que a água faz na cena. */
+const steps = (now: Today, f: Fmt) => { const a = now.recordMin.min; return Array.from({ length: 41 }, (_, i) => f.mNum(a + ((now.cm - a) * i) / 40)); };
 
 function Regua({ sides, f }: { sides: [Side, Side]; f: Fmt }) {
   return (

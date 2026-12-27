@@ -1,18 +1,21 @@
+import Link from "next/link";
 import type { Dict, Lang } from "@/i18n";
 import { fill, type Fmt } from "@/i18n/format";
 import { today, type Today } from "@/lib/analysis";
 import { yearOf, type Series } from "@/lib/series";
-import type { Station } from "@/lib/stations";
+import { shortName, STATIONS, type Station } from "@/lib/stations";
+import { daysSince, LATE } from "@/lib/late";
 import { StationNav } from "./StationNav";
 
 /** Topo das páginas internas. Nas de estação, a água do rio e a régua com o nível de hoje. */
-export function PageHead({ title, text, river, rule, children }: { title: string; text?: React.ReactNode; river?: string; rule?: React.ReactNode; children?: React.ReactNode }) {
+export function PageHead({ title, text, river, rule, foot, children }: { title: string; text?: React.ReactNode; river?: string; rule?: React.ReactNode; foot?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className={`band band-${river ?? "mata"} ${children ? "band-st" : ""}`}>
       <div className="band-in">
         <div className="band-title"><h1>{title}</h1>{text && <p>{text}</p>}</div>
         {children}
       </div>
+      {foot}
       {rule}
     </div>
   );
@@ -21,19 +24,29 @@ export function PageHead({ title, text, river, rule, children }: { title: string
 export function StationHead({ lang, t, f, station, series, section, title, text }: {
   lang: Lang; t: Dict; f: Fmt; station: Station; series: Series; section: string; title: string; text?: string;
 }) {
-  const now = today(series);
+  const now = today(series), days = now ? daysSince(now.day) : 0;
   return (
-    <PageHead title={title} text={text} river={station.river} rule={now && <Rule now={now} t={t} f={f} />}>
+    <PageHead title={title} text={text} river={station.river} rule={now && <Rule now={now} t={t} f={f} />} foot={<StationRow lang={lang} t={t} section={section} slug={station.slug} />}>
       <div className="band-station">
         <StationNav lang={lang} section={section} slug={station.slug} />
         {now && (
           <div className="band-now">
             <p className="band-level">{f.mNum(now.cm)}<small> m</small></p>
-            <p>{t.river[station.river]}<br />{now.d7 === null ? null : Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) })}<br />{fill(t.updated, { date: f.short(now.day) })}</p>
+            <p>{t.river[station.river]}<br />{now.d7 === null ? null : Math.abs(now.d7) < 2 ? t.home.steady : fill(now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(now.d7) })}<br />{days < LATE && fill(t.updated, { date: f.short(now.day) })}{days >= LATE && <span className="late">{fill(t.updated, { date: days < 300 ? f.dayMon(now.day) : f.short(now.day) })}, {fill(t.daysAgo, { n: f.n(days) })}</span>}</p>
           </div>
         )}
+        {now && days >= LATE && station.weekly && <p className="late-why">{t.weekly}</p>}
       </div>
     </PageHead>
+  );
+}
+
+/** Todas as estações à mão, no computador. Nas telas menores fica a lista de escolha. */
+function StationRow({ lang, t, section, slug }: { lang: Lang; t: Dict; section: string; slug: string }) {
+  return (
+    <nav className="station-row" aria-label={t.station}>
+      {STATIONS.map((s) => <Link key={s.slug} href={`/${lang}/${section}/${s.slug}`} prefetch={false} title={s.name} aria-current={s.slug === slug ? "page" : undefined}>{shortName(s)}</Link>)}
+    </nav>
   );
 }
 

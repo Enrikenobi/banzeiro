@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forecast } from "../src/lib/forecast";
+import { CHECKED, forecast, rowsToLog } from "../src/lib/forecast";
 import { dayOf, toDay, type Series } from "../src/lib/series";
 
 const start = dayOf(1980, 0, 1), end = toDay("2026-12-24"), DELAY = 12;
@@ -21,6 +21,11 @@ describe("Previsão com estações rio acima", () => {
   it("as parcelas somam a previsão", () => {
     for (const h of [0, 6, 29]) expect(both.cm + both.base[h] + both.inputs.reduce((a, u) => a + u.effect[h], 0)).toBeCloseTo(both.points[h].cm);
     expect(both.inputs.map((u) => u.station)).toEqual(["baixo", "cima"]);
+  });
+  it("guarda a previsão de cada prazo como foi publicada", () => {
+    const rows = rowsToLog(both);
+    expect(rows.map((r) => r.horizon)).toEqual(CHECKED);
+    expect(rows[2]).toEqual({ horizon: 7, base: both.cm, cm: both.points[6].cm, lo: both.points[6].lo, hi: both.points[6].hi });
   });
   it("aceita leitura atrasada e deixa de fora a que parou", () => {
     const late = forecast("baixo", make(down), [{ station: "cima", series: make(up, end - 5) }])!;

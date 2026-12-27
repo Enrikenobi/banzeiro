@@ -49,11 +49,11 @@ export function Header({ lang }: { lang: Lang }) {
   useEffect(() => { sheet.current?.close(); }, [path]);
   // A tela nova entra pelo lado para onde a aba fica.
   const aim = (k: Key) => { document.documentElement.dataset.dir = ORDER.indexOf(k) < ORDER.indexOf(here) ? "back" : "next"; };
-  const show = () => { sheet.current?.showModal(); setOpen(true); };
+  const show = () => { sheet.current!.style.translate = ""; sheet.current?.showModal(); setOpen(true); };
 
   // Arrastar o menu para baixo fecha.
   const drag = useRef<{ y: number; d: number } | null>(null);
-  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, d: 0 }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, d: 0 }; sheet.current!.style.transition = "none"; e.currentTarget.setPointerCapture(e.pointerId); };
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current || !sheet.current) return;
     drag.current.d = Math.max(0, e.clientY - drag.current.y);
@@ -61,8 +61,9 @@ export function Header({ lang }: { lang: Lang }) {
   };
   const onUp = () => {
     if (!drag.current || !sheet.current) return;
-    if (drag.current.d > 90) sheet.current.close();
-    sheet.current.style.translate = "";
+    sheet.current.style.transition = "";
+    // Se fechou, o menu continua descendo de onde o dedo soltou.
+    if (drag.current.d > 90) sheet.current.close(); else sheet.current.style.translate = "";
     drag.current = null;
   };
 

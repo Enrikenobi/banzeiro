@@ -3,10 +3,10 @@ import { Encontro } from "@/components/Encontro";
 import { YearChart } from "@/components/YearChart";
 import { JsonLd, website } from "@/components/JsonLd";
 import { today } from "@/lib/analysis";
-import { getAll, getLatestReadings, getForecast } from "@/lib/data";
-import { meta, pageLang } from "@/lib/page";
+import { getAll, getForecast, getLatestReadings, getSeries } from "@/lib/data";
+import { card, meta, pageLang } from "@/lib/page";
 import { isoDay } from "@/lib/series";
-import { STATIONS, type Station } from "@/lib/stations";
+import { NEGRO, shortName, STATIONS, type Station } from "@/lib/stations";
 import { yearData } from "@/lib/view";
 
 export const revalidate = 900;
@@ -21,7 +21,7 @@ const BIG = ["manaus", "tabatinga", "sao-gabriel", "obidos"];
 type P = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: P) {
   const { lang, t } = await pageLang(params);
-  const m = meta(`/${lang}`, t.seo.home.title, t.seo.home.text);
+  const m = meta(`/${lang}`, t.seo.home.title, t.seo.home.text, card(lang, "inicio", await getSeries(NEGRO.code)));
   return { ...m, title: { absolute: `${t.seo.home.title} | ${t.title}` } };
 }
 
@@ -52,7 +52,7 @@ export default async function Home({ params }: P) {
           <Link href={`/${lang}/mapa`}>
             <span className="window" aria-hidden>
               <img src="/mapa/janela.webp" width="1600" height="653" alt="" loading="lazy" />
-              {STATIONS.map((s) => { const p = onWindow(s); return <span key={s.slug} className={`spot spot-${SIDE[s.slug] ?? "right"} ${BIG.includes(s.slug) ? "" : "spot-small"}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}><b>{s.name.replace(/ (da|do|\().*/, "")}</b></span>; })}
+              {STATIONS.map((s) => { const p = onWindow(s); return <span key={s.slug} className={`spot spot-${SIDE[s.slug] ?? "right"} ${BIG.includes(s.slug) ? "" : "spot-small"}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}><b>{shortName(s)}</b></span>; })}
             </span>
             {t.home.openMap}
           </Link>

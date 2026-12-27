@@ -144,3 +144,10 @@ export function forecast<T>(station: T, s: Series, upstream: { station: T; serie
     }),
   };
 }
+
+/** Prazos guardados e conferidos, em dias. */
+export const CHECKED = [1, 3, 7, 15, 30];
+
+export type LogRow = { horizon: number; base: number; cm: number; lo: number; hi: number };
+export const rowsToLog = (fc: Forecast<unknown>): LogRow[] =>
+  CHECKED.map((h) => { const p = fc.points[h - 1]; return { horizon: h, base: fc.cm, cm: p.cm, lo: p.lo, hi: p.hi }; });

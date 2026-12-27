@@ -33,8 +33,11 @@ O site funciona como um app:
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
 - tem modo escuro, que segue o aparelho ou fica fixo em **Mais → Aparência**;
 - respeita quem desativa animações no aparelho.
+- o link compartilhado leva uma imagem com a cota do dia.
 
-A cena da página inicial usa dados de verdade. A água de cada lado fica na altura do dia, entre a mínima e a máxima já registradas, e o número sobe ou desce a partir da cota de sete dias atrás.
+No computador, as páginas usam a largura da tela, com as estações em abas no topo e gráficos e tabelas lado a lado.
+
+A cena da página inicial usa dados de verdade, e o barco e a casa balançam quando alguém toca no rio. A água de cada lado fica na altura do dia, entre a mínima e a máxima já registradas, e, ao abrir, sobe do recorde de seca até a cota de hoje.
 
 <br clear="both">
 
@@ -131,6 +134,10 @@ O esperado nesta época é uma subida de <i>α</i><sub>7</sub> = 0,42 m. Então:
 
 Em 210 testes, o erro médio desse prazo foi de 10 cm, e a faixa provável ficou entre 19,38 e 19,68 m. Supor que o rio ficaria parado teria errado 53 cm. A página [Previsão](https://banzeiro-am.vercel.app/pt/previsao/manaus) mostra a mesma conta com os números do dia.
 
+### Previsto e acontecido
+
+O teste acima usa o passado. Desde 27 de dezembro de 2026, o site também guarda no banco a primeira previsão de cada dia, para 1, 3, 7, 15 e 30 dias, sem refazer depois. Quando o dia chega, a página [Previsão](https://banzeiro-am.vercel.app/pt/previsao/manaus) mostra o erro médio, quantas vezes a cota caiu dentro da faixa provável e o quanto erraria quem supusesse o rio parado. O código está em `src/lib/record.ts`.
+
 ### Vale a pena usar as estações rio acima?
 
 Em testes de 1990 a 2025, em todas as épocas do ano, elas reduziram o erro médio em Manaus:
@@ -223,6 +230,7 @@ São estimativas estatísticas, sem previsão de chuva. **Não substituem os ale
 | Coleta | `src/lib/ana.ts`, `porto.ts`, `sgb.ts`, `sync.ts` | Lê as fontes e grava no banco. Roda de hora em hora pela Vercel e quando alguém abre o site, no máximo a cada 20 minutos por estação. |
 | Aviso de falha | `src/lib/health.ts`, `watch.ts`, `.github/workflows/coleta.yml` | A cada coleta, o site confere se está tudo em dia. Se não estiver, manda uma notificação só ao celular de quem cuida do site, e outra quando normalizar. Quando o agendamento do GitHub roda, ele também abre uma issue. |
 | Previsão | `src/lib/forecast.ts`, `outlook.ts` | Regressões com as estações rio acima (30 dias, e pico ou mínima da estação) e teste do erro no histórico. |
+| Compartilhamento | `src/app/cartao/` | Desenha a imagem que aparece no WhatsApp e nas redes, com a cota do dia de cada estação. |
 | Contas | `src/lib/analysis.ts` | Faixa normal, recordes e anos parecidos. |
 | Alertas | `src/lib/alerts.ts`, `push.ts` | Depois de cada coleta, compara a cota com a de inundação e com as subidas do histórico, e envia notificações (Web Push) a quem se inscreveu. |
 | Privacidade | `src/app/[lang]/privacidade`, `src/components/Consent.tsx` | Política de privacidade e contagem de visitas (Vercel Web Analytics), carregada só depois que o visitante aceita. |
@@ -262,7 +270,7 @@ Em produção basta `DATABASE_URL`, a string de conexão do Neon. O esquema est�
 
 ## Dados e créditos
 
-- **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br). São Gabriel da Cachoeira, Santa Isabel e Coari usam também o [boletim semanal do SGB](https://sace.sgb.gov.br), quando a ANA atrasa.
+- **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br). São Gabriel da Cachoeira, Santa Isabel, Coari e Careiro usam também o [boletim semanal do SGB](https://sace.sgb.gov.br), quando a ANA atrasa.
 - **Cotas de inundação:** boletins da ANA e do Serviço Geológico do Brasil (SGB).
 - **Contorno dos rios:** fonte EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021).
 - **Relevo:** Terrain Tiles, na AWS. **Fronteiras:** Natural Earth, domínio público.

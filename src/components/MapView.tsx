@@ -8,6 +8,7 @@ import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import type { State } from "@/lib/analysis";
 import type { River } from "@/lib/stations";
+import { daysSince, LATE } from "@/lib/late";
 import { RIVER } from "./ticks";
 
 export type MapStation = {
@@ -93,13 +94,32 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
       for (const [name, lat, lng, deg, k] of RIVERS)
         L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: `river-name rn-${k}`, iconSize: [0, 0], html: `<span style="transform:translate(-50%,-50%) rotate(${deg}deg)">${name}</span>` }) }).addTo(m);
       for (const s of stations) {
-        const icon = L.divIcon({ className: "pin-wrap", iconSize: [44, 48], iconAnchor: [22, 44], html: `<span class="pin"><i style="background:${RIVER[s.river]}"></i></span>` });
+        const icon = L.divIcon({ className: "pin-wrap", iconSize: [44, 48], iconAnchor: [22, 44], html: `<svg class="pin-stem" width="1" height="1"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg><span class="pin"><i style="background:${RIVER[s.river]}"></i></span>` });
         const mk = L.marker([s.lat, s.lng], { icon, title: s.name, alt: s.name, keyboard: true }).addTo(m).on("click", () => setSel(s.slug));
         const [direction, offset] = LABEL[s.slug] ?? ["right", [6, -22]];
         mk.bindTooltip("", { permanent: true, direction, offset, className: "pin-label" });
         markers.current.set(s.slug, mk);
       }
-      const zoomed = () => el.current?.classList.toggle("far", m.getZoom() < 6.25);
+      // De longe, Manacapuru e Careiro caem em cima de Manaus: descem para o lado, com um fio até o lugar certo.
+      const spread = () => {
+        const at = (slug: string) => m.latLngToContainerPoint(markers.current.get(slug)!.getLatLng());
+        const hub = at("manaus");
+        for (const [slug, dx] of [["manacapuru", -23], ["careiro", 23]] as const) {
+          const mk = markers.current.get(slug)!, p = at(slug), node = mk.getElement()!;
+          const [x, y] = Math.abs(p.x - hub.x) < 46 ? [hub.x + dx - p.x, hub.y + 50 - p.y] : [0, 0];
+          node.style.marginLeft = `${x - 22}px`; node.style.marginTop = `${y - 44}px`;
+          node.classList.toggle("moved", x !== 0);
+          const line = node.querySelector("line")!, dot = node.querySelector("circle")!;
+          line.setAttribute("x1", "22"); line.setAttribute("y1", "8"); line.setAttribute("x2", `${22 - x}`); line.setAttribute("y2", `${44 - y}`);
+          dot.setAttribute("cx", `${22 - x}`); dot.setAttribute("cy", `${44 - y}`);
+          const tip = mk.getTooltip()!, [, [ox, oy]] = LABEL[slug];
+          tip.options.offset = L.point(ox + x, oy + y); tip.update();
+        }
+      };
+      const zoomed = () => { el.current?.classList.toggle("far", m.getZoom() < 6.25); if (!markers.current.get("manaus")?.getElement()) return; spread(); markers.current.forEach((mk) => mk.getTooltip()!.update()); };
+      // No computador, a roda do mouse só aproxima depois de um clique no mapa, para não prender a rolagem da página.
+      m.on("click", () => m.scrollWheelZoom.enable());
+      m.on("mouseout", () => m.scrollWheelZoom.disable());
       m.on("zoomend", zoomed);
       m.fitBounds(FULL, { padding: [12, 12] });
       zoomed();
@@ -109,7 +129,8 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
     return () => { dead = true; map.current?.remove(); map.current = null; all.clear(); setReady(false); };
   }, [stations, t]);
 
-  // Leitura com mais de 10 dias: o marcador fica apagado e a lista mostra a data.
+  // Leitura com mais de 10 dias: o marcador fica apagado. A partir de 3, a lista e a ficha avisam a idade.
+  const age = (s: MapStation) => (i === null && s.now ? daysSince(s.now.day) : 0);
   const old = (s: MapStation) => i === null && !!s.now && end - s.now.day > 10;
   const view = (s: MapStation) => {
     if (old(s)) return { cm: s.now!.cm, state: "none" as State, h: (s.now!.cm - s.lo) / Math.max(1, s.hi - s.lo) };
@@ -124,11 +145,13 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
       const v = view(s);
       node.classList.toggle("on", s.slug === sel);
       pin.className = `pin pin-${v.state}${v.cm === null || old(s) ? " pin-empty" : ""}`;
-      pin.querySelector("i")!.style.height = `${Math.round((v.h ?? 0) * 100)}%`;
+      pin.querySelector("i")!.style.transform = `scaleY(${Math.min(1, Math.max(0, v.h ?? 0)).toFixed(3)})`;
       const tip = mk.getTooltip()!;
       const html = `${s.name}<b>${v.cm === null ? "" : f.m(v.cm)}</b>`;
       if (tip.getContent() !== html) mk.setTooltipContent(html);
       tip.getElement()?.classList.toggle("on", s.slug === sel);
+      // Escondido, o nome não tem tamanho: ao aparecer, precisa ser medido e centrado de novo.
+      if (s.slug === sel) tip.update();
     }
   });
 
@@ -189,7 +212,7 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
               {old(cur) ? <p>{fill(t.stale, { date: f.long(cur.now.day) })}</p> : <p><span className="state"><i className={`state-dot s-${cv.state}`} />{cur.now.state !== "none" && cv.state === "none" ? t.chart.noReading : t.state[cv.state]}</span></p>}
               {i === null && !old(cur) && cur.now.d7 !== null && <p>{Math.abs(cur.now.d7) < 2 ? t.home.steady : fill(cur.now.d7 > 0 ? t.home.rose : t.home.fell, { v: f.diff(cur.now.d7) })}</p>}
               <Spark s={cur} i={i} label={t.map.timeline} />
-              {!old(cur) && <p className="sub">{i === null ? fill(t.updated, { date: f.long(cur.now.day) }) : f.long(day)}</p>}
+              {!old(cur) && <p className="sub">{age(cur) >= LATE ? <span className="late">{fill(t.updated, { date: f.long(cur.now.day) })}, {fill(t.daysAgo, { n: f.n(age(cur)) })}</span> : i === null ? fill(t.updated, { date: f.long(cur.now.day) }) : f.long(day)}</p>}
               <Link className="btn" href={`/${lang}/historico/${cur.slug}`}>{t.map.details}</Link>
             </>
           ) : <p>{t.map.nodata}</p>}
@@ -197,7 +220,7 @@ export function MapView({ lang, stations, end }: { lang: Lang; stations: MapStat
         <ul className="map-list">
           {list.map((s) => { const v = view(s); return (
             <li key={s.slug}><button type="button" aria-pressed={s.slug === sel} onClick={() => choose(s)}>
-              <i className={`state-dot s-${v.state}`} /><span>{s.name}{old(s) && <small className="block sub">{f.short(s.now!.day)}</small>}</span><b>{v.cm === null ? "–" : f.m(v.cm)}</b>
+              <i className={`state-dot s-${v.state}`} /><span>{s.name}{age(s) >= LATE && <small className="late">{fill(t.daysAgo, { n: f.n(age(s)) })}</small>}</span><b>{v.cm === null ? "–" : f.m(v.cm)}</b>
             </button></li>); })}
         </ul>
       </aside>
