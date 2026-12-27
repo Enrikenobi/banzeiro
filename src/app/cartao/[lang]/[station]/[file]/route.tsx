@@ -10,9 +10,9 @@ import { NEGRO, SOLIMOES, stationBySlug, type River, type Station } from "@/lib/
 
 const W = 1200, H = 630;
 const TONE: Record<River, { bg: string; ink: string; line: string }> = {
-  negro: { bg: "#3A1D13", ink: "#FFFFFF", line: "#6B3B25" },
-  solimoes: { bg: "#C9924A", ink: "#24130A", line: "#E3B06C" },
-  amazonas: { bg: "#A8834C", ink: "#1C0E06", line: "#C5A26C" },
+  negro: { bg: "#381C12", ink: "#FFFFFF", line: "#6B3B25" },
+  solimoes: { bg: "#C88E42", ink: "#24130A", line: "#E3B06C" },
+  amazonas: { bg: "#AA834B", ink: "#1C0E06", line: "#C5A26C" },
 };
 const load = (name: string) => readFile(join(process.cwd(), "assets", name));
 let kept: Promise<[Buffer, Buffer, Buffer, Buffer, string]> | undefined;
@@ -46,14 +46,14 @@ function Gauge({ now, river, f }: { now: Today; river: River; f: Fmt }) {
   return (
     <div style={{ position: "absolute", right: 0, top: 0, width: 420, height: H, display: "flex" }}>
       {mark(now.recordMax.max, yearOf(now.recordMax.maxDay))}{mark(now.recordMin.min, yearOf(now.recordMin.minDay))}
-      <div style={{ position: "absolute", right: 48, top: 40, width: 82, height: h + 16, display: "flex", background: "#fff", border: "8px solid #174A86", borderRadius: 10, overflow: "hidden" }}>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: h - y(now.cm), background: TONE[river].bg === "#3A1D13" ? "#7A3A1E" : "#C98A1E", display: "flex" }} />
+      <div style={{ position: "absolute", right: 48, top: 40, width: 82, height: h + 16, display: "flex", background: "#FCF9F3", border: "8px solid #155863", borderRadius: 10, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: h - y(now.cm), background: TONE[river].bg === "#381C12" ? "#723418" : "#B87B1B", display: "flex" }} />
         <svg width="66" height={h} viewBox={`0 0 66 ${h}`} style={{ position: "absolute", left: 0, top: 0 }}>
-          {Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((m) => <rect key={m} x="0" y={y(m * 100) - 1.5} width={m % 5 === 0 ? 34 : 18} height="3" fill="#12291F" />)}
-          {[now.recordMax.max, now.recordMin.min].map((cm) => <rect key={cm} x="0" y={y(cm) - 3} width="66" height="6" fill="#C2331D" />)}
+          {Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((m) => <rect key={m} x="0" y={y(m * 100) - 1.5} width={m % 5 === 0 ? 34 : 18} height="3" fill="#1E1915" />)}
+          {[now.recordMax.max, now.recordMin.min].map((cm) => <rect key={cm} x="0" y={y(cm) - 3} width="66" height="6" fill="#B8331B" />)}
         </svg>
       </div>
-      <svg width="46" height="52" viewBox="0 0 46 52" style={{ position: "absolute", right: 6, top: 48 + y(now.cm) - 26 }}><path d="M2 26 44 2V50Z" fill="#F5B82E" stroke="#12291F" strokeWidth="3" /></svg>
+      <svg width="46" height="52" viewBox="0 0 46 52" style={{ position: "absolute", right: 6, top: 48 + y(now.cm) - 26 }}><path d="M2 26 44 2V50Z" fill="#E9AA28" stroke="#1E1915" strokeWidth="3" /></svg>
     </div>
   );
 }
@@ -72,8 +72,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ lang: stri
   const [a4, a7, n4, n7, sign] = await assets();
   const one = sides.length === 1;
   return new ImageResponse(
-    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#CBE2DC", fontFamily: "Atkinson, Noto", position: "relative" }}>
-      <div style={{ display: "flex", alignItems: "center", height: 144, padding: "0 56px" }}><img src={sign} width={300} height={80} alt="" /><span style={{ fontSize: 30, color: "#0E3529", marginLeft: 28 }}>banzeiro-am.vercel.app</span></div>
+    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#EAE3D5", fontFamily: "Atkinson, Noto", position: "relative" }}>
+      <div style={{ display: "flex", alignItems: "center", height: 144, padding: "0 56px" }}><img src={sign} width={300} height={80} alt="" /><span style={{ fontSize: 30, color: "#133B2E", marginLeft: 28 }}>banzeiro-am.vercel.app</span></div>
       <div style={{ display: "flex", flexGrow: 1 }}>{sides.map((s) => <Water key={s.station.slug} side={s} t={t} f={f} width={W / sides.length} big={one} />)}</div>
       {one && <Gauge now={sides[0].now} river={sides[0].station.river} f={f} />}
     </div>,

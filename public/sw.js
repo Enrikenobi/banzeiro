@@ -1,5 +1,5 @@
 // Modo sem internet: a rede vem sempre primeiro para páginas e cotas; o que foi salvo só entra quando ela falha.
-const PAGES = "banzeiro-paginas-2", FILES = "banzeiro-arquivos-2", MAX_FILES = 260, MAX_PAGES = 60;
+const PAGES = "banzeiro-paginas-3", FILES = "banzeiro-arquivos-3", MAX_FILES = 260, MAX_PAGES = 60;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("banzeiro-") && k !== PAGES && k !== FILES) await caches.delete(k);
@@ -43,7 +43,7 @@ async function fresh(req) {
     const lang = await c.match("/__idioma").then((r) => r && r.text());
     const home = lang && `/${lang}`;
     if (home && new URL(key).pathname !== home && (await c.match(new URL(home, location.origin).href))) return Response.redirect(home);
-    return new Response("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Banzeiro</title><body style='font:18px system-ui;padding:40px;background:#CBE2DC;color:#12291F'><h1>Banzeiro</h1><p>Sem internet. Offline. Sin conexión. 当前离线。", { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+    return new Response("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Banzeiro</title><body style='font:18px system-ui;padding:40px;background:#F6F2EA;color:#1E1915'><h1>Banzeiro</h1><p>Sem internet. Offline. Sin conexión. 当前离线。", { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
   }
 }
 self.addEventListener("fetch", (e) => {

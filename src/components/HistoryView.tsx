@@ -114,7 +114,7 @@ function Explorer({ lang, s, slug, river, flood }: { lang: Lang; s: Series; slug
         xTicks={dayTicks(a, b, f)} fx={f.long} fy={f.m} fyTick={(y) => f.n(y / 100, Math.abs(y % 100) > 0.01 ? 1 : 0)} unit={t.chart.meters} height={470} notes={notes} onZoom={zoom} dotLast={b === end ? ["o"] : []} />
       <Navigator s={s} a={a} b={b} onChange={zoom} f={f} label={h.window} color={RIVER[river]} />
       <p className="note small"><span className="mouse">{h.hint} </span>{view.n > 1 && `${fill(h.grouped, { n: view.n })} `}{view.avg !== null && `${h.average}: ${f.m(view.avg)}.`}</p>
-      <button type="button" className="btn" onClick={csv}>{h.download}</button>
+      <button type="button" className="btn btn-outline" onClick={csv}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>{h.download}</button>
     </>
   );
 }

@@ -284,7 +284,7 @@ Em produção basta `DATABASE_URL`, a string de conexão do Neon. Opcionalmente,
 - **Cotas de inundação:** boletins da ANA e do Serviço Geológico do Brasil (SGB).
 - **Contorno dos rios:** fonte EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021).
 - **Relevo:** Terrain Tiles, na AWS. **Fronteiras:** Natural Earth, domínio público.
-- **Letras:** o logo parte da fonte Rye e os textos usam Atkinson Hyperlegible Next, as duas com licença OFL.
+- **Letras:** o logo parte da fonte Rye, os títulos usam Fraunces e os textos e números usam Atkinson Hyperlegible Next, todas com licença OFL.
 
 Cada estação mede a partir de um zero próprio, então cotas de cidades diferentes não se comparam diretamente. O site é independente e não tem vínculo com esses órgãos.
 

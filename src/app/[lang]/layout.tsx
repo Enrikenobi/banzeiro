@@ -1,5 +1,6 @@
 import { GitHub, REPO } from "@/components/GitHub";
 import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/fraunces/opsz.css";
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { SITE } from "@/lib/site";
 
 type P = { params: Promise<{ lang: string }> };
 
-export const viewport: Viewport = { themeColor: "#CBE2DC", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#EAE3D5", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params;
@@ -42,7 +43,15 @@ export default async function Layout({ children, params }: P & { children: React
         <Offline lang={lang} text={t.app.offline} />
         <Refresher label={t.checking} />
         <Consent lang={lang} />
-        <footer className="foot"><p>{t.footer}</p><p className="foot-code"><a href={REPO}><GitHub />{t.app.code}</a> {t.app.license}</p><p className="foot-code"><Link href={`/${lang}/privacidade`}>{t.privacy.title}</Link></p></footer>
+        <footer className="foot">
+          <div className="foot-in">
+            <p className="foot-note">{t.footer}</p>
+            <div className="foot-links">
+              <p className="foot-code"><a href={REPO}><GitHub />{t.app.code}</a> <span>{t.app.license}</span></p>
+              <p className="foot-code"><Link href={`/${lang}/privacidade`}>{t.privacy.title}</Link></p>
+            </div>
+          </div>
+        </footer>
       </body>
     </html>
   );
