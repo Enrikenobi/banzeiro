@@ -5,8 +5,11 @@ import { YearChart } from "@/components/YearChart";
 import { JsonLd, website } from "@/components/JsonLd";
 import { today } from "@/lib/analysis";
 import { getAll, getForecast, getLatestReadings, getSeries, getWeather } from "@/lib/data";
+import { BULLETIN, counts, HOME_DAYS } from "@/lib/emergency";
+import { fill } from "@/i18n/format";
+import { daysSince } from "@/lib/late";
 import { card, meta, pageLang } from "@/lib/page";
-import { isoDay } from "@/lib/series";
+import { isoDay, toDay } from "@/lib/series";
 import { NEGRO, SOLIMOES, shortName, STATIONS, type Station } from "@/lib/stations";
 import { yearData } from "@/lib/view";
 import { byDay } from "@/lib/weather";
@@ -45,6 +48,7 @@ export default async function Home({ params }: P) {
     const sameDay = now && r && new Date(Date.parse(r.at) - 3 * 3_600_000).toISOString().slice(0, 10) === isoDay(now.day);
     return { station, series, now, fc: forecasts[idx], read: sameDay ? { day: Math.floor((Date.parse(r.at) - 4 * 3_600_000) / 86_400_000), time: f.time(r.at) } : undefined };
   });
+  const urgent = counts().emergency + counts().calamity, bulletin = toDay(BULLETIN.day);
   const next = main.filter((m) => m.now);
   return (
     <>
@@ -52,6 +56,9 @@ export default async function Home({ params }: P) {
       <Encontro lang={lang} t={t} f={f} sides={[main[0], main[1]]} hours={hours.slice(0, 72)} />
       <div className="deep" aria-hidden />
       <div className="wrap wrap-home">
+        {urgent > 0 && daysSince(bulletin) <= HOME_DAYS && (
+          <p className="home-cities"><i className="city-dot c-emergency" /><span>{fill(t.cities.home, { e: f.n(urgent), date: f.dayMonth(bulletin) })}. <Link href={`/${lang}/cidades`}>{t.cities.homeCta}</Link></span></p>
+        )}
         {next.length > 0 && (
           <section>
             <h2>{t.home.yearTitle}</h2>

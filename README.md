@@ -33,6 +33,7 @@ O site funciona como um app:
 - avisa quando o rio chega perto da inundação, entra em seca severa, sobe rápido demais ou cruza **cotas personalizadas** escolhidas por você (para a roça, o igarapé ou o calado do porto), em **Alertas**;
 - gera **boletim pronto para WhatsApp e rádio comunitária** e oferece um **simulador de cenários & dias até cota crítica** (usando a previsão atual, a média histórica e o ritmo de anos marcantes como 2021, 2023 e 2024), em **Previsão**;
 - oferece **API pública em JSON (`v1`)** com CORS aberto (`/api/v1/stations` e `/api/v1/forecast/:station`) para integração com Power BI, ERPs, Defesa Civil e pesquisas;
+- mostra a **situação das cidades** do Amazonas (emergência ou alerta), com o boletim do estado e as portarias federais lado a lado, datas e documentos. As listas ficam em `src/lib/emergency.ts` e são conferidas à mão;
 - os links de **Histórico** (`?p=…` ou `?de=…&ate=…`) e **Comparar** (`?anos=…`) guardam o recorte na URL para compartilhar;
 - as páginas principais abrem sem internet, com as últimas leituras salvas;
 - tem modo escuro (paleta amazônica *Areia de Rio & Tapajós*, contraste AA/AAA), que segue o aparelho ou fica fixo em **Mais → Aparência** e permanece preservado ao trocar de idioma;

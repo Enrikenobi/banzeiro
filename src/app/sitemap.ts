@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LANGS } from "@/i18n";
 import { hasDb, query } from "@/lib/db";
+import { BULLETIN } from "@/lib/emergency";
 import { SECTIONS, SITE } from "@/lib/site";
 import { STATIONS } from "@/lib/stations";
 
@@ -13,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const last = new Map(rows.map((r) => [r.code, r.day]));
   const newest = rows.map((r) => r.day).sort().at(-1);
   const pages: { path: string; day?: string }[] = [
-    { path: "", day: newest }, { path: "/mapa", day: newest }, { path: "/alertas" }, { path: "/sobre" }, { path: "/privacidade" },
+    { path: "", day: newest }, { path: "/mapa", day: newest }, { path: "/alertas" }, { path: "/cidades", day: BULLETIN.day }, { path: "/sobre" }, { path: "/privacidade" },
     ...STATIONS.flatMap((s) => SECTIONS.map((x) => ({ path: `/${x}/${s.slug}`, day: last.get(s.code) }))),
   ];
   return pages.flatMap(({ path, day }) => LANGS.map((l) => ({
