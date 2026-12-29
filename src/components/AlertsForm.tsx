@@ -17,6 +17,8 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
   const t = dicts[lang].alerts;
   const f = useMemo(() => formatter(lang), [lang]);
   const [state, setState] = useState<State>("loading");
+  // Um rio só com régua anotada não tem estação para avisar.
+  const shown = RIVERS.filter((river) => rows.some((r) => r.river === river));
   const [pick, setPick] = useState<string[]>(["manaus"]);
   // Rios abertos na lista: os que já têm estação marcada.
   const [open, setOpen] = useState<River[]>(["negro"]);
@@ -94,7 +96,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
       {!can && <p className="alerts-no" role="status">{t[state as "unsupported" | "ios" | "denied"]}</p>}
       <fieldset disabled={!can || busy}>
         <legend>{t.choose}</legend>
-        {RIVERS.map((river) => { const own = rows.filter((r) => r.river === river), n = own.filter((r) => pick.includes(r.slug)).length; return (
+        {shown.map((river) => { const own = rows.filter((r) => r.river === river), n = own.filter((r) => pick.includes(r.slug)).length; return (
           <details key={river} className="alert-river" open={open.includes(river)} onToggle={(e) => { const on = e.currentTarget.open; setOpen((o) => (on === o.includes(river) ? o : on ? [...o, river] : o.filter((x) => x !== river))); }}>
             <summary><h3>{dicts[lang].river[river]}</h3><span className={n ? "picked" : "sub"}>{n}/{own.length}</span></summary>
             <ul>{own.map((r) => (
@@ -110,7 +112,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
         <p className="sub">{t.customLead}</p>
         <div className="custom-add">
           <select aria-label={dicts[lang].station} value={rSlug} onChange={(e) => setRSlug(e.target.value)}>
-            {RIVERS.map((river) => <optgroup key={river} label={dicts[lang].river[river]}>{rows.filter((r) => r.river === river).map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}</optgroup>)}
+            {shown.map((river) => <optgroup key={river} label={dicts[lang].river[river]}>{rows.filter((r) => r.river === river).map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}</optgroup>)}
           </select>
           <select aria-label={t.customT} value={rDir} onChange={(e) => setRDir(e.target.value as CustomDir)}>
             <option value="above">{t.customDir.above}</option>
