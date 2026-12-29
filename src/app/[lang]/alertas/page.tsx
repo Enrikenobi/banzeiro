@@ -22,7 +22,7 @@ export default async function Page({ params }: P) {
   const [all, past] = await Promise.all([getAll(), hasDb() ? recent() : []]);
   const rows = all.map(({ station: s, series }) => {
     const limit = riseLimit(series), drought = droughtLimit(series), nowCm = series.v.length ? at(series, lastDay(series)) : null;
-    return { slug: s.slug, name: s.name, nowCm, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
+    return { slug: s.slug, name: s.name, river: s.river, nowCm, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
   });
   return (
     <>

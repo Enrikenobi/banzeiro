@@ -1,4 +1,7 @@
-export type River = "negro" | "solimoes" | "amazonas";
+/** Na ordem em que aparecem nas listas. */
+export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua"] as const;
+export type River = (typeof RIVERS)[number];
+export const MAIN_RIVERS: River[] = ["negro", "solimoes", "amazonas"];
 export type Station = {
   code: string; slug: string; name: string; river: River; lat: number; lng: number;
   /** Cotas de referência em cm (boletins da ANA e do SGB). */
@@ -9,6 +12,8 @@ export type Station = {
   sgb?: string;
   /** Só tem leitura uma vez por semana, no boletim do SGB. */
   weekly?: boolean;
+  /** Sem leitura automática que sirva: só a série histórica, que a ANA publica com meses de atraso. */
+  manual?: boolean;
   /** Estações rio acima usadas na previsão, da mais perto à mais longe. */
   upstream?: string[];
 };
@@ -26,10 +31,28 @@ export const STATIONS: Station[] = [
   { code: "16030000", slug: "itacoatiara", name: "Itacoatiara", river: "amazonas", lat: -3.1536, lng: -58.4114, flood: 1400, severeFlood: 1420, since: "2009-01-01", upstream: ["manaus", "manacapuru", "fonte-boa", "tabatinga"] },
   { code: "16350002", slug: "parintins", name: "Parintins", river: "amazonas", lat: -2.6306, lng: -56.7517, flood: 843, severeFlood: 930, since: "1975-01-01", upstream: ["manaus", "manacapuru", "fonte-boa"] },
   { code: "17050001", slug: "obidos", name: "Óbidos", river: "amazonas", lat: -1.9192, lng: -55.5131, upstream: ["manaus", "manacapuru", "fonte-boa"] },
+  // Madeira, Purus e Juruá. "since" vem das mudanças de zero vistas na série da ANA: Humaitá e Lábrea antes de 1967,
+  // Carauari em 25/06/2017 (salto de 15,78 m) e, em Arumã, os códigos de erro gravados como cota em 1989.
+  { code: "15400000", slug: "porto-velho", name: "Porto Velho (RO)", river: "madeira", lat: -8.7483, lng: -63.9169 },
+  { code: "15630000", slug: "humaita", name: "Humaitá", river: "madeira", lat: -7.5028, lng: -63.0183, since: "1967-01-01", sgb: "Humaitá (Madeira)", upstream: ["porto-velho"] },
+  { code: "15700000", slug: "manicore", name: "Manicoré", river: "madeira", lat: -5.8167, lng: -61.3019, manual: true, upstream: ["humaita", "porto-velho"] },
+  { code: "15860000", slug: "novo-aripuana", name: "Novo Aripuanã (Vista Alegre)", river: "madeira", lat: -4.8972, lng: -60.0253, upstream: ["humaita", "porto-velho"] },
+  { code: "15900000", slug: "borba", name: "Borba", river: "madeira", lat: -4.3892, lng: -59.5986, manual: true, upstream: ["novo-aripuana", "humaita", "porto-velho"] },
+  { code: "13710001", slug: "boca-do-acre", name: "Boca do Acre (Valparaíso)", river: "purus", lat: -8.6533, lng: -67.375 },
+  { code: "13870000", slug: "labrea", name: "Lábrea", river: "purus", lat: -7.2581, lng: -64.7975, since: "1967-01-01", upstream: ["boca-do-acre"] },
+  { code: "13880000", slug: "canutama", name: "Canutama", river: "purus", lat: -6.5389, lng: -64.3858, manual: true, upstream: ["labrea", "boca-do-acre"] },
+  { code: "13962000", slug: "aruma", name: "Arumã (Beruri)", river: "purus", lat: -4.7286, lng: -62.1453, since: "1991-01-01", upstream: ["labrea", "boca-do-acre"] },
+  { code: "13990000", slug: "beruri", name: "Beruri", river: "purus", lat: -3.8989, lng: -61.3742, sgb: "Beruri (Purus)", upstream: ["aruma", "labrea", "manacapuru"] },
+  { code: "12520000", slug: "ipixuna", name: "Ipixuna", river: "jurua", lat: -7.0556, lng: -71.6892 },
+  { code: "12550000", slug: "eirunepe", name: "Eirunepé", river: "jurua", lat: -6.6844, lng: -69.8811, manual: true, upstream: ["ipixuna"] },
+  { code: "12700000", slug: "itamarati", name: "Itamarati (Santos Dumont)", river: "jurua", lat: -6.4403, lng: -68.2461, upstream: ["ipixuna"] },
+  { code: "12840000", slug: "carauari", name: "Carauari (Gavião)", river: "jurua", lat: -4.8392, lng: -66.8506, since: "2017-06-25", upstream: ["itamarati", "ipixuna"] },
+  { code: "12842000", slug: "jurua", name: "Juruá (Forte das Graças)", river: "jurua", lat: -3.6414, lng: -66.1031, upstream: ["itamarati", "ipixuna"] },
 ];
 
 /** Nome curto, para listas e mapas apertados. */
-export const shortName = (s: Station) => s.name.replace(/ (da|do|\().*/, "");
+export const shortName = (s: Station) => s.name.replace(/ (da Cachoeira|do Rio Negro|\().*/, "");
+export const stationsOf = (r: River) => STATIONS.filter((s) => s.river === r);
 export const stationBySlug = (slug: string) => STATIONS.find((s) => s.slug === slug);
 export const NEGRO = STATIONS[0];
 export const SOLIMOES = STATIONS[1];

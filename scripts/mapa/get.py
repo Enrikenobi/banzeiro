@@ -21,6 +21,7 @@ def go(j):
     except Exception:pass
     time.sleep(1+k)
   return j
-os.makedirs("raw",exist_ok=True)
-with c.ThreadPoolExecutor(24) as p: bad=[r for r in p.map(go,jobs) if r]
-print(len(jobs),"missing",len(bad),bad[:3])
+if __name__=="__main__":
+  os.makedirs("raw",exist_ok=True)
+  with c.ThreadPoolExecutor(24) as p: bad=[r for r in p.map(go,jobs) if r]
+  print(len(jobs),"missing",len(bad),bad[:3])

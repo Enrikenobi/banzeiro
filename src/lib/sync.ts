@@ -88,16 +88,17 @@ async function syncHistory(st: Station) {
   return saveDaily(st.code, rows);
 }
 
-async function rangeOf(code: string) {
+/** Faixa das cotas da régua atual. Ignora os extremos de 1 em 2 mil, onde ficam erros como 77,33 m em Arumã. */
+async function rangeOf({ code, since }: Station) {
   const [r] = await query<{ min: number | null; max: number | null; n: string; last: string | null }>(
-    `SELECT min(level_cm) AS min, max(level_cm) AS max, count(*) AS n, max(day)::text AS last
-     FROM daily_levels WHERE station_code = $1 AND source IN ('bruta', 'consistida')`, [code]);
+    `SELECT percentile_disc(0.0005) WITHIN GROUP (ORDER BY level_cm) AS min, percentile_disc(0.9995) WITHIN GROUP (ORDER BY level_cm) AS max, count(*) AS n, max(day)::text AS last
+     FROM daily_levels WHERE station_code = $1 AND source IN ('bruta', 'consistida') AND day >= $2::date`, [code, since ?? "1900-01-01"]);
   return { last: r.last, range: Number(r.n) > 365 ? { min: Number(r.min), max: Number(r.max) } : null };
 }
 
 async function syncLive(st: Station) {
   const now = todayBr();
-  const { range } = await rangeOf(st.code);
+  const { range } = await rangeOf(st);
   const clean = cleanReadings(await fetchTelemetry(st.code, isoDay(now - 14), isoDay(now)), range);
   await saveReadings(st.code, clean);
   const porto = await query<{ day: string; cm: number }>(
@@ -113,7 +114,7 @@ async function syncLive(st: Station) {
 async function syncGap(st: Station, paused: () => boolean) {
   const key = `gap:${st.code}`;
   const end = todayBr() - 14;
-  const { last, range } = await rangeOf(st.code);
+  const { last, range } = await rangeOf(st);
   const [job] = await query<{ c: string | null }>(`SELECT cursor_day::text AS c FROM sync_jobs WHERE key = $1`, [key]);
   let from = Math.max(job?.c ? toDay(job.c) : 0, last ? toDay(last) + 1 : end - 730);
   let written = 0;
@@ -199,7 +200,7 @@ export async function syncAll(budgetMs = 200_000): Promise<SyncResult[]> {
   await step("sgb:amazonas", 360, 60, syncSgb);
   await step("oni:noaa", 1440, 60, syncOni);
   await step("weather:manaus", 55, 10, syncWeather);
-  for (const st of STATIONS) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
-  for (const st of STATIONS) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
+  for (const st of STATIONS) if (!st.manual) await step(`live:${st.code}`, 20, 10, () => syncLive(st));
+  for (const st of STATIONS) if (!st.manual) await step(`gap:${st.code}`, 7 * 1440, 1, () => syncGap(st, paused));
   return out;
 }

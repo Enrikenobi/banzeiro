@@ -23,6 +23,9 @@ export type MapStation = {
 const DAYS = 365;
 const ORDER = ["sao-gabriel", "tapuruquara", "barcelos", "manaus", "tabatinga", "fonte-boa", "itapeua", "manacapuru", "careiro", "itacoatiara", "parintins", "obidos"];
 
+/** Primeiro as calhas principais; as outras vêm na ordem de stations.ts. */
+const place = (slug: string) => { const i = ORDER.indexOf(slug); return i < 0 ? ORDER.length : i; };
+
 /** Posição dos rótulos onde as estações ficam juntas. */
 const LABEL: Record<string, ["left" | "top" | "bottom" | "right", [number, number]]> = {
   manaus: ["top", [0, -42]], manacapuru: ["left", [-8, -20]], careiro: ["bottom", [14, 4]], barcelos: ["top", [10, -42]],
@@ -34,7 +37,7 @@ const RIVERS: [string, number, number, number, string][] = [
   ["Rio Madeira", -5.75, -61.0, -48, "b"], ["Rio Purus", -5.45, -63.3, -62, "b"], ["Rio Japurá", -1.65, -67.8, 14, "b"],
   ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
 ];
-const FULL: [[number, number], [number, number]] = [[-4.5, -70], [0, -55.4]];
+const FULL: [[number, number], [number, number]] = [[-8.9, -71.9], [0.2, -55.4]];
 const MEETING: [[number, number], [number, number]] = [[-3.4, -60.7], [-2.85, -59.6]];
 
 const stateAt = (s: MapStation, i: number): State => {
@@ -60,7 +63,7 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
   // null: mostra a última leitura de cada estação. Número: um dia da linha do tempo.
   const [i, setI] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const list = useMemo(() => [...stations].sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug)), [stations]);
+  const list = useMemo(() => [...stations].sort((a, b) => place(a.slug) - place(b.slug)), [stations]);
   const cur = stations.find((s) => s.slug === sel) ?? stations[0];
 
   useEffect(() => {
@@ -86,6 +89,8 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
       }
       const near = { bounds: [[-5.9, -71], [1.3, -54.1]] as [[number, number], [number, number]], minZoom: 7, maxZoom: 12, minNativeZoom: 8, maxNativeZoom: 9, zIndex: 2 };
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", near).addTo(m);
+      // Faixa sul, com o Madeira, o Purus e o Juruá (scripts/mapa/sul.py).
+      L.tileLayer("/mapa/{z}/{x}/{y}.webp", { ...near, bounds: [[-9.7, -73.8], [-6.4, -57]] }).addTo(m);
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", { bounds: [[-3.864, -61.523], [-2.4602, -59.063]], minZoom: 10, maxZoom: 12, maxNativeZoom: 11, zIndex: 3 }).addTo(m);
       lines.then((geo) => geo && map.current === m && L.geoJSON(geo, {
         interactive: false,

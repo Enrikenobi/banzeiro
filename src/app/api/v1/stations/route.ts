@@ -15,7 +15,7 @@ export function OPTIONS() {
   return new Response(null, { status: 204, headers: HEADERS });
 }
 
-/** API pública v1: resumo de todas as 12 estações para painéis, ERPs, Defesa Civil e pesquisas. */
+/** API pública v1: resumo de todas as estações para painéis, ERPs, Defesa Civil e pesquisas. */
 export async function GET() {
   const [all, readings] = await Promise.all([getAll(), getLatestReadings()]);
   const stations = all.map(({ station: s, series }) => {

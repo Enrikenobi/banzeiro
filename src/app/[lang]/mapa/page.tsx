@@ -2,6 +2,8 @@ import { MapView } from "@/components/MapView";
 import { StationTable } from "@/components/StationTable";
 import { today } from "@/lib/analysis";
 import { getAll } from "@/lib/data";
+import { fill } from "@/i18n/format";
+import { STATIONS } from "@/lib/stations";
 import { todayBr } from "@/lib/late";
 import { meta, pageLang } from "@/lib/page";
 import { PageHead } from "@/components/PageHead";
@@ -11,7 +13,7 @@ export const revalidate = 900;
 type P = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: P) {
   const { lang, t } = await pageLang(params);
-  return meta(`/${lang}/mapa`, t.seo.mapa.title, t.seo.mapa.text);
+  return meta(`/${lang}/mapa`, t.seo.mapa.title, fill(t.seo.mapa.text, { n: STATIONS.length }));
 }
 export default async function Page({ params }: P) {
   const { lang, t, f } = await pageLang(params);

@@ -10,6 +10,8 @@ export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 let lastWatch = 0;
+/** Uma prévia pode ter uma cópia dos aparelhos inscritos: ela nunca avisa ninguém. */
+const quiet = process.env.VERCEL_ENV === "preview" || Boolean(process.env.SEM_AVISOS);
 
 /**
  * Busca cotas novas na ANA. Chamado de hora em hora pela Vercel e por quem abre o site.
@@ -35,8 +37,8 @@ export async function GET(req: Request) {
     }
     // Confere mesmo sem cota nova, para recuperar uma rodada interrompida. Um defeito aqui não derruba a coleta.
     let alerts = 0;
-    try { if (jobs.length) await checkAlerts(); alerts = await deliver(); } catch (e) { console.error("alertas", e); }
-    if (jobs.length || cron || process.env.CRON_SECRET || Date.now() - lastWatch > 5 * 60_000) {
+    try { if (jobs.length && !quiet) await checkAlerts(); if (!quiet) alerts = await deliver(); } catch (e) { console.error("alertas", e); }
+    if (!quiet && (jobs.length || cron || process.env.CRON_SECRET || Date.now() - lastWatch > 5 * 60_000)) {
       try { await watch(); lastWatch = Date.now(); } catch (e) { console.error("aviso da coleta", e); }
     }
     return Response.json({ updated, jobs, alerts }, { headers: { "Cache-Control": "no-store" } });

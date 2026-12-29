@@ -13,6 +13,9 @@ const TONE: Record<River, { bg: string; ink: string; line: string }> = {
   negro: { bg: "#381C12", ink: "#FFFFFF", line: "#6B3B25" },
   solimoes: { bg: "#C88E42", ink: "#24130A", line: "#E3B06C" },
   amazonas: { bg: "#AA834B", ink: "#1C0E06", line: "#C5A26C" },
+  madeira: { bg: "#B9794B", ink: "#1C0E06", line: "#D39C72" },
+  purus: { bg: "#A98F4E", ink: "#1C0E06", line: "#C6AE72" },
+  jurua: { bg: "#B08560", ink: "#1C0E06", line: "#CBA583" },
 };
 const load = (name: string) => readFile(join(process.cwd(), "assets", name));
 let kept: Promise<[Buffer, Buffer, Buffer, Buffer, string]> | undefined;
@@ -47,7 +50,7 @@ function Gauge({ now, river, f }: { now: Today; river: River; f: Fmt }) {
     <div style={{ position: "absolute", right: 0, top: 0, width: 420, height: H, display: "flex" }}>
       {mark(now.recordMax.max, yearOf(now.recordMax.maxDay))}{mark(now.recordMin.min, yearOf(now.recordMin.minDay))}
       <div style={{ position: "absolute", right: 48, top: 40, width: 82, height: h + 16, display: "flex", background: "#FCF9F3", border: "8px solid #155863", borderRadius: 10, overflow: "hidden" }}>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: h - y(now.cm), background: TONE[river].bg === "#381C12" ? "#723418" : "#B87B1B", display: "flex" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: h - y(now.cm), background: river === "negro" ? "#723418" : "#B87B1B", display: "flex" }} />
         <svg width="66" height={h} viewBox={`0 0 66 ${h}`} style={{ position: "absolute", left: 0, top: 0 }}>
           {Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((m) => <rect key={m} x="0" y={y(m * 100) - 1.5} width={m % 5 === 0 ? 34 : 18} height="3" fill="#1E1915" />)}
           {[now.recordMax.max, now.recordMin.min].map((cm) => <rect key={cm} x="0" y={y(cm) - 3} width="66" height="6" fill="#B8331B" />)}
