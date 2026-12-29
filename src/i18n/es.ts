@@ -16,7 +16,7 @@ export const es: Dict = {
   nav: { home: "Hoy", history: "Historial", compare: "Comparar", stats: "Estadísticas", forecast: "Pronóstico", map: "Mapa", about: "Datos y método", menu: "Menú", language: "Idioma", skip: "Ir al contenido" },
   app: { look: "Apariencia", looks: { auto: "Automática", light: "Clara", dark: "Oscura" }, darkMode: "Modo oscuro", code: "Código en GitHub", license: "Libre para usar y modificar, con licencia MIT.", more: "Más", install: "Instalar la app", installText: "Queda en la pantalla de inicio y abre incluso sin internet.", installIos: "Toca Compartir y luego “Añadir a pantalla de inicio”.", share: "Compartir", copied: "Enlace copiado", offline: "Sin internet. Estas son las últimas lecturas guardadas.", close: "Cerrar" },
   river: { negro: "Río Negro", solimoes: "Río Solimões", amazonas: "Río Amazonas", madeira: "Río Madeira", purus: "Río Purus", jurua: "Río Juruá", japura: "Río Japurá", javari: "Río Yavarí" },
-  station: "Estación",
+  station: "Estación", changeStation: "Cambiar estación",
   state: { low: "Por debajo de lo normal", normal: "Dentro de lo normal", high: "Por encima de lo normal", none: "Historial corto" },
   flood: { flood: "Nivel de inundación", severe: "Inundación severa", above: "Por encima del nivel de inundación", aboveSevere: "Por encima del nivel de inundación severa" },
   updated: "Lectura del {date}",

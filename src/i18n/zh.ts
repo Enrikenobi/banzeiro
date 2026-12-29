@@ -16,7 +16,7 @@ export const zh: Dict = {
   nav: { home: "今日", history: "历史", compare: "对比", stats: "统计", forecast: "预测", map: "地图", about: "数据与方法", menu: "菜单", language: "语言", skip: "跳到正文" },
   app: { look: "外观", looks: { auto: "自动", light: "浅色", dark: "深色" }, darkMode: "深色模式", code: "GitHub 上的源代码", license: "采用 MIT 许可证，可自由使用和修改。", more: "更多", install: "安装应用", installText: "添加到主屏幕，离线也能打开。", installIos: "点按“分享”，再选择“添加到主屏幕”。", share: "分享", copied: "链接已复制", offline: "当前离线，显示的是上次保存的读数。", close: "关闭" },
   river: { negro: "内格罗河", solimoes: "索利蒙伊斯河", amazonas: "亚马孙河", madeira: "马代拉河", purus: "普鲁斯河", jurua: "茹鲁阿河", japura: "雅普拉河", javari: "雅瓦里河" },
-  station: "水文站",
+  station: "水文站", changeStation: "切换站点",
   state: { low: "低于正常", normal: "正常范围内", high: "高于正常", none: "记录较短" },
   flood: { flood: "洪水水位", severe: "严重洪水水位", above: "已超过洪水水位", aboveSevere: "已超过严重洪水水位" },
   updated: "{date}读数",
