@@ -16,6 +16,8 @@ const TONE: Record<River, { bg: string; ink: string; line: string }> = {
   madeira: { bg: "#B9794B", ink: "#1C0E06", line: "#D39C72" },
   purus: { bg: "#A98F4E", ink: "#1C0E06", line: "#C6AE72" },
   jurua: { bg: "#B08560", ink: "#1C0E06", line: "#CBA583" },
+  japura: { bg: "#BE8750", ink: "#1C0E06", line: "#D8AA7C" },
+  javari: { bg: "#A18A5C", ink: "#1C0E06", line: "#C0AB80" },
 };
 const load = (name: string) => readFile(join(process.cwd(), "assets", name));
 let kept: Promise<[Buffer, Buffer, Buffer, Buffer, string]> | undefined;

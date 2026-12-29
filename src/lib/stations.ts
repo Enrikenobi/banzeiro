@@ -1,5 +1,5 @@
 /** Na ordem em que aparecem nas listas. */
-export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua"] as const;
+export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua", "japura", "javari"] as const;
 export type River = (typeof RIVERS)[number];
 export const MAIN_RIVERS: River[] = ["negro", "solimoes", "amazonas"];
 export type Station = {
@@ -48,6 +48,12 @@ export const STATIONS: Station[] = [
   { code: "12700000", slug: "itamarati", name: "Itamarati (Santos Dumont)", river: "jurua", lat: -6.4403, lng: -68.2461, upstream: ["ipixuna"] },
   { code: "12840000", slug: "carauari", name: "Carauari (Gavião)", river: "jurua", lat: -4.8392, lng: -66.8506, since: "2017-06-25", upstream: ["itamarati", "ipixuna"] },
   { code: "12842000", slug: "jurua", name: "Juruá (Forte das Graças)", river: "jurua", lat: -3.6414, lng: -66.1031, upstream: ["itamarati", "ipixuna"] },
+  // Japurá e Javari. Vila Bittencourt tem um mês gravado 80 m acima em 1974; Estirão do Repouso, leituras 3 m abaixo no meio de 1998.
+  { code: "12845000", slug: "vila-bittencourt", name: "Vila Bittencourt", river: "japura", lat: -1.3947, lng: -69.4283, since: "1980-01-01" },
+  { code: "12850000", slug: "acanaui", name: "Acanauí", river: "japura", lat: -1.8211, lng: -66.6092, upstream: ["vila-bittencourt"] },
+  { code: "12872000", slug: "maraa", name: "Maraã", river: "japura", lat: -1.8611, lng: -65.5989, manual: true, upstream: ["acanaui", "vila-bittencourt"] },
+  { code: "10200000", slug: "palmeiras-do-javari", name: "Palmeiras do Javari", river: "javari", lat: -5.1389, lng: -72.8136 },
+  { code: "10500000", slug: "estirao-do-repouso", name: "Estirão do Repouso", river: "javari", lat: -4.3408, lng: -70.9056, since: "1998-10-01", upstream: ["palmeiras-do-javari"] },
 ];
 
 /** Nome curto, para listas e mapas apertados. */

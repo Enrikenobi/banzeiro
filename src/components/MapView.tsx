@@ -35,9 +35,9 @@ const LABEL: Record<string, ["left" | "top" | "bottom" | "right", [number, numbe
 const NAMES: [string, number, number, number, string][] = [
   ["Rio Negro", -1.95, -62.35, 36, "n"], ["Rio Solimões", -3.05, -64.2, 24, "b"], ["Rio Amazonas", -2.05, -55.2, -12, "b"],
   ["Rio Madeira", -5.75, -61.0, -48, "b"], ["Rio Purus", -5.45, -63.3, -62, "b"], ["Rio Japurá", -1.65, -67.8, 14, "b"],
-  ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
+  ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Javari", -4.6, -72.15, -24, "b"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
 ];
-const FULL: [[number, number], [number, number]] = [[-8.9, -71.9], [0.2, -55.4]];
+const FULL: [[number, number], [number, number]] = [[-8.9, -73.1], [0.2, -55.4]];
 const MEETING: [[number, number], [number, number]] = [[-3.4, -60.7], [-2.85, -59.6]];
 
 const stateAt = (s: MapStation, i: number): State => {
@@ -91,6 +91,8 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", near).addTo(m);
       // Faixa sul, com o Madeira, o Purus e o Juruá (scripts/mapa/sul.py).
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", { ...near, bounds: [[-9.7, -73.8], [-6.4, -57]] }).addTo(m);
+      // Faixa oeste, com o Javari.
+      L.tileLayer("/mapa/{z}/{x}/{y}.webp", { ...near, bounds: [[-6.3, -73.8], [-2.85, -71.1]] }).addTo(m);
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", { bounds: [[-3.864, -61.523], [-2.4602, -59.063]], minZoom: 10, maxZoom: 12, maxNativeZoom: 11, zIndex: 3 }).addTo(m);
       lines.then((geo) => geo && map.current === m && L.geoJSON(geo, {
         interactive: false,

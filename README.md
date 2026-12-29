@@ -17,7 +17,7 @@
   <img alt="Português, inglês, espanhol e chinês" src="https://img.shields.io/badge/idiomas-PT%20EN%20ES%20ZH-C88E42">
 </p>
 
-Banzeiro é a onda que o barco deixa no rio. O site mostra a cota de hoje em Manaus, Manacapuru e outras 25 estações dos rios Negro, Solimões, Amazonas, Madeira, Purus e Juruá, compara com mais de um século de medições e estima os próximos 30 dias, com a conta aberta para quem quiser conferir.
+Banzeiro é a onda que o barco deixa no rio. O site mostra a cota de hoje em Manaus, Manacapuru e outras 30 estações dos rios Negro, Solimões, Amazonas, Madeira, Purus, Juruá, Japurá e Javari, compara com mais de um século de medições e estima os próximos 30 dias, com a conta aberta para quem quiser conferir.
 
 *English: daily water levels of the Negro and Solimões rivers in the Amazon, with history since 1902, statistics, an open forecast method and an interactive map. The site is available in English.*
 
