@@ -29,7 +29,7 @@ export const en: Dict = {
   checking: "Checking for new readings",
   noData: "There are no levels for this station yet. Data is being collected from ANA; come back in a few minutes.",
   notEnough: "This station's record is still too short for this calculation.",
-  gapRecent: "The station stopped sending readings a few weeks ago. The forecast returns once there are 20 days of levels in a row.",
+  gapRecent: "This station is missing readings from the last three weeks. The forecast returns once there are enough levels.",
   loadError: "The series could not be loaded. Check your connection and try again.",
   retry: "Try again",
   loading: "Loading the series",

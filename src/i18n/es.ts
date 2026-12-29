@@ -29,7 +29,7 @@ export const es: Dict = {
   checking: "Buscando lecturas nuevas",
   noData: "Aún no hay niveles de esta estación. Los datos se están recopilando de la ANA; vuelve en unos minutos.",
   notEnough: "El historial de esta estación todavía es corto para este cálculo.",
-  gapRecent: "La estación dejó de enviar lecturas hace unas semanas. El pronóstico vuelve cuando haya 20 días seguidos de cotas.",
+  gapRecent: "A esta estación le faltan lecturas de las últimas tres semanas. El pronóstico vuelve cuando haya suficientes cotas.",
   loadError: "No se pudo cargar la serie. Revisa la conexión e intenta de nuevo.",
   retry: "Reintentar",
   loading: "Cargando la serie",
