@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { formatter } from "@/i18n/format";
-import { RIVERS, type River } from "@/lib/stations";
+import { RIVERS, stationBySlug, type River } from "@/lib/stations";
 import { MAX_CUSTOM_RULES, type CustomDir, type CustomRule } from "@/lib/alerts";
 import { clearAlerts, claim, currentSub, readAlerts, readRules, saveSub } from "./alertsClient";
 
@@ -29,7 +29,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
   const [msg, setMsg] = useState("");
   useEffect(() => {
     const saved = readAlerts(), savedRules = readRules();
-    if (saved) { setPick(saved); setOpen(RIVERS.filter((r) => rows.some((x) => x.river === r && saved.includes(x.slug)))); }
+    if (saved) { setPick(saved); setOpen(RIVERS.filter((r) => saved.some((slug) => stationBySlug(slug)?.river === r))); }
     if (savedRules.length) setRules(savedRules);
     if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -41,7 +41,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
       setState(on ? "on" : "off");
       if (code) setMsg(on ? await claim(code).then(() => OWNER.ok, () => OWNER.bad) : OWNER.first);
     }).catch(() => setState("off"));
-  }, [rows]);
+  }, []);
 
   const addRule = () => {
     setRErr(""); setMsg("");
