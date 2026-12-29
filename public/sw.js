@@ -1,5 +1,5 @@
 // Modo sem internet: a rede vem sempre primeiro para páginas e cotas; o que foi salvo só entra quando ela falha.
-const PAGES = "banzeiro-paginas-3", FILES = "banzeiro-arquivos-3", MAX_FILES = 260, MAX_PAGES = 60;
+const PAGES = "banzeiro-paginas-3", FILES = "banzeiro-arquivos-4", MAX_FILES = 260, MAX_PAGES = 60;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("banzeiro-") && k !== PAGES && k !== FILES) await caches.delete(k);

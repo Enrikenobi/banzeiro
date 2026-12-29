@@ -1,5 +1,5 @@
 /** Na ordem em que aparecem nas listas. */
-export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua", "japura", "javari", "uaupes"] as const;
+export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua", "japura", "javari", "uaupes", "sucunduri"] as const;
 export type River = (typeof RIVERS)[number];
 export const MAIN_RIVERS: River[] = ["negro", "solimoes", "amazonas"];
 export type Station = {
@@ -59,6 +59,8 @@ export const STATIONS: Station[] = [
   { code: "10500000", slug: "estirao-do-repouso", name: "Estirão do Repouso", river: "javari", lat: -4.3408, lng: -70.9056, since: "1998-10-01", upstream: ["palmeiras-do-javari"] },
   { code: "14260000", slug: "uaracu", name: "Uaraçu", river: "uaupes", lat: 0.4769, lng: -69.1281, manual: true },
   { code: "14280001", slug: "taraqua", name: "Taraquá", river: "uaupes", lat: 0.1303, lng: -68.5386, upstream: ["uaracu"] },
+  // Na ANA, "Santarém Sucunduri". Fica no município de Apuí, longe da sede.
+  { code: "15910000", slug: "sucunduri", name: "Sucunduri (Apuí)", river: "sucunduri", lat: -6.7956, lng: -59.0422 },
 ];
 
 /** Nome curto, para listas e mapas apertados. */
