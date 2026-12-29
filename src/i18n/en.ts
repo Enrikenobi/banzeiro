@@ -16,7 +16,7 @@ export const en: Dict = {
   nav: { home: "Today", history: "History", compare: "Compare", stats: "Statistics", forecast: "Forecast", map: "Map", about: "Data and method", menu: "Menu", language: "Language", skip: "Skip to content" },
   app: { look: "Appearance", looks: { auto: "Automatic", light: "Light", dark: "Dark" }, darkMode: "Dark mode", code: "Code on GitHub", license: "Free to use and change under the MIT license.", more: "More", install: "Install the app", installText: "It sits on your home screen and opens even offline.", installIos: "Tap Share, then “Add to Home Screen”.", share: "Share", copied: "Link copied", offline: "You're offline. These are the last saved readings.", close: "Close" },
   river: { negro: "Negro River", solimoes: "Solimões River", amazonas: "Amazon River", madeira: "Madeira River", purus: "Purus River", jurua: "Juruá River" },
-  station: "Station",
+  station: "Station", changeStation: "Change station",
   state: { low: "Below normal", normal: "Within normal", high: "Above normal", none: "Short record" },
   flood: { flood: "Flood level", severe: "Severe flood", above: "Above flood level", aboveSevere: "Above severe flood level" },
   updated: "Reading from {date}",

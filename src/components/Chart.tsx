@@ -133,16 +133,6 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
     const every = Math.ceil(ticksX.length / maxT);
     // Quem tem o nome escrito no gráfico fica fora da legenda.
     const legend = [...lines.filter((l) => !l.quiet && l.end === undefined && l.name === undefined).map((l) => ({ ...l, kind: l.dash ? "dash" : "line" })), ...bands.filter((b) => b.name === undefined).map((b) => ({ ...b, kind: "band" }))];
-    // Nome da cota de referência: do lado em que as linhas passam mais longe dele.
-    const refSide = (y: number, w: number): "start" | "end" => {
-      const yy = Y(y) - 9;
-      const room = (from: number) => {
-        let best = Infinity;
-        for (const l of lines) for (const [x, v] of l.pts) if (v !== null && X(x) >= from - 6 && X(x) <= from + w + 6) best = Math.min(best, Math.abs(Y(v) - yy));
-        return best;
-      };
-      return room(L + 4) >= room(W - R - w - 4) ? "start" : "end";
-    };
     // Rótulos no fim das linhas, afastados para não se sobrepor.
     const endLabels = ends.flatMap((l) => { const p = [...l.pts].reverse().find((q) => q[1] !== null); return p ? [{ id: l.id, text: l.end!, x: X(p[0]), y: Y(p[1]!), at: 0 }] : []; }).sort((a, b) => a.y - b.y);
     endLabels.forEach((e, i) => { e.at = i ? Math.max(e.y, endLabels[i - 1].at + 15) : e.y; if (e.at > e.y) e.x = Math.max(e.x, endLabels[i - 1].x); });
@@ -158,16 +148,28 @@ export function Chart({ title, t, lines, bands = [], refs = [], xTicks, fx, fy, 
       for (const l of lines) if (l.id !== skip) for (const [a, v] of l.pts) if (v !== null && Math.abs(X(a) - x) < w / 2 + 4) best = Math.min(best, Math.abs(Y(v) - y) - 7);
       return best;
     };
-    const refLabels = refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => {
-      const text = `${r.label}${r.record ? ":" : ""} ${fy(r.y)}`, w = wide(text), side = refSide(r.y, w);
-      const ty = r.record && r.y < (dom.lo + dom.hi) / 2 && Y(r.y) + 17 < H - B ? Y(r.y) + 16 : Y(r.y) - 6;
-      taken.push([side === "end" ? W - R - 4 - w / 2 : L + 4 + w / 2, ty - 4, w]);
-      return { ...r, text, side, ty };
-    });
+    // Quanto um texto invade os que já têm lugar. Zero: não encosta em nenhum.
+    const clash = ([x, y, w]: Box) => taken.reduce((sum, [a, b, c]) => sum + Math.max(0, (w + c) / 2 + 6 - Math.abs(a - x)) * Math.max(0, 16 - Math.abs(b - y)), 0);
+    const clear = ([x, y, w]: Box) => { let best = 40; for (const l of lines) for (const [a, v] of l.pts) if (v !== null && Math.abs(X(a) - x) < w / 2 + 6) best = Math.min(best, Math.abs(Y(v) - y)); return best; };
+    const inside = (y: number) => y > T - 4 && y < H - B - 2;
+    const crossed = (y: number) => refs.some((r) => Math.abs(Y(r.y) - y) < 9);
+    const free = <P extends { box: Box }>(options: P[]) => options.map((o, i) => ({ o, s: clash(o.box) * 100 + (crossed(o.box[1]) ? 60 : 0) - clear(o.box) + i * 6 })).sort((a, b) => a.s - b.s)[0].o;
+    // O ponto marcado escolhe antes, porque não pode sair de perto do seu lugar.
     const noteLabels = notes.filter((n) => n.x >= x0 && n.x <= x1).map((n) => {
-      const w = wide(n.text), tx = Math.min(W - 2 - w / 2, Math.max(L + w / 2, X(n.x))), ty = Y(n.y) + (n.below ? 18 : -9);
-      taken.push([tx, ty - 4, w]);
-      return { ...n, tx, ty };
+      const w = wide(n.text), tx = Math.min(W - 2 - w / 2, Math.max(L + w / 2, X(n.x))), ys = [Y(n.y) - 9, Y(n.y) + 18];
+      if (n.below) ys.reverse();
+      const pick = free((ys.some(inside) ? ys.filter(inside) : ys).map((ty) => ({ ty, box: [tx, ty - 4, w] as Box })));
+      taken.push(pick.box);
+      return { ...n, tx, ty: pick.ty };
+    });
+    for (const n of notes) taken.push([X(n.x), Y(n.y), 8]);
+    // Nome da cota de referência: acima ou abaixo da linha, no lado mais livre.
+    const refLabels = refs.filter((r) => r.y >= dom.lo && r.y <= dom.hi).map((r) => {
+      const text = `${r.label}${r.record ? ":" : ""} ${fy(r.y)}`, w = wide(text), ys = [Y(r.y) - 6, Y(r.y) + 16];
+      if (r.record && r.y < (dom.lo + dom.hi) / 2) ys.reverse();
+      const pick = free((ys.some(inside) ? ys.filter(inside) : ys).flatMap((ty) => (["start", "end"] as const).map((side) => ({ ty, side, box: [side === "end" ? W - R - 4 - w / 2 : L + 4 + w / 2, ty - 4, w] as Box }))));
+      taken.push(pick.box);
+      return { ...r, text, side: pick.side, ty: pick.ty };
     });
     const spots = Array.from({ length: 33 }, (_, i) => L + ((i + 1) / 34) * (W - L - R));
     const names: { text: string; x: number; y: number }[] = [];

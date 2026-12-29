@@ -2,6 +2,7 @@ import { GitHub, REPO } from "@/components/GitHub";
 import { Lettering } from "@/components/Lettering";
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "../globals.css";
+import "../mobile.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Offline } from "@/components/AppActions";

@@ -1,0 +1,84 @@
+/* Celular e tablet: escolha da estação, páginas da estação, ficha no mapa e listas. */
+
+/* Páginas da mesma estação */
+.section-tabs { display: none; }
+@media (max-width: 1099.98px) {
+  .section-tabs { display: flex; background: var(--nevoa); border-bottom: 1px solid var(--linha); overflow-x: auto; scrollbar-width: none; padding: 0 clamp(6px, 3vw, 22px); }
+  .section-tabs::-webkit-scrollbar { display: none; }
+  .section-tabs a { position: relative; flex: 1 0 auto; display: grid; place-items: center; min-height: 48px; padding: 0 9px; color: var(--tinta-2); font-weight: 600; font-size: .97rem; text-decoration: none; white-space: nowrap; }
+  .section-tabs a[aria-current] { color: var(--tinta); font-weight: 700; box-shadow: inset 0 -3px var(--urucum); }
+  .section-tabs a:focus-visible { outline-offset: -4px; }
+  .section-tabs .tab-load { top: auto; bottom: 0; left: 0; right: 0; }
+}
+@media (min-width: 641px) and (max-width: 1099.98px) { .section-tabs a { flex: 0 0 auto; padding-inline: 14px; } }
+
+/* Botão e lista de estações */
+.station-btn { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 240px; max-width: 100%; min-height: 48px; padding: 6px 12px 6px 16px; border: 0; border-radius: var(--r-g); background: var(--folha); color: var(--tinta); font-family: var(--fd); font-size: 1.22rem; font-weight: 640; line-height: 1.2; text-align: left; cursor: pointer; transition: transform .12s var(--sai); }
+.station-btn svg { flex: none; color: var(--azul); } .station-btn:active { transform: scale(.98); }
+.sheet-stations .sheet-in { display: flex; flex-direction: column; height: min(88svh, 760px); padding: 0; }
+.sheet-stations .grip { flex: none; }
+.river-jump { flex: none; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 16px 12px; border-bottom: 1px solid var(--linha); } .river-jump::-webkit-scrollbar { display: none; }
+.river-jump button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--tom); color: var(--tinta); font-weight: 600; font-size: .95rem; cursor: pointer; } .river-jump button:active { background: var(--tom-2); }
+.river-jump i { width: 10px; height: 10px; border-radius: 50%; }
+.station-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+.station-list h2 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 14px 8px 8px; background: var(--folha); font-size: 1.12rem; }
+.station-list ul { list-style: none; }
+.station-list li button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 52px; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--linha); background: none; color: var(--tinta); font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+.station-list li button:active, .station-list li button[aria-current] { background: var(--tom); }
+.sl-now { flex: none; display: grid; grid-template-columns: auto 4.6em; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; text-align: right; } .sl-now b { font-weight: 700; } .sl-now small { color: var(--tinta-2); font-size: .88rem; font-weight: 450; white-space: nowrap; }
+
+/* Alertas: um bloco por rio */
+.alert-river { border-bottom: 1px solid var(--linha); }
+.alert-river summary { display: flex; align-items: center; gap: 12px; min-height: 56px; cursor: pointer; list-style: none; } .alert-river summary::-webkit-details-marker { display: none; }
+.alert-river summary h3 { margin: 0; flex: 1; } .alert-river .picked { color: var(--azul); font-weight: 700; font-size: .92rem; } .alert-river summary span { font-variant-numeric: tabular-nums; }
+.alert-river summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -4px 6px 0 4px; border: solid var(--azul); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .2s; }
+.alert-river[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.alert-river li:last-child .alert-row { border-bottom: 0; }
+.alerts > .alerts-no { margin: 0 0 24px; }
+
+/* Ficha da estação sobre o mapa */
+.map-peek { display: none; }
+@media (max-width: 860px) {
+  .map-peek { position: absolute; left: 10px; right: 10px; bottom: 30px; z-index: 2; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 9px 10px 9px 16px; border-radius: var(--r-g); background: var(--folha); color: var(--tinta); text-decoration: none; box-shadow: 0 3px 14px #0e352952; transition: transform .12s var(--sai); }
+  .map-peek:active { transform: scale(.985); } .map-peek > svg { flex: none; color: var(--azul); }
+  .map-peek small { display: flex; align-items: center; gap: 6px; font-size: .88rem; line-height: 1.3; color: var(--tinta-2); } .map-peek .state-dot { width: 11px; height: 11px; }
+  .peek-name { flex: 1; min-width: 0; } .peek-name b { display: block; font-family: var(--fd); font-size: 1.16rem; font-weight: 640; line-height: 1.2; }
+  .peek-now { display: grid; justify-items: end; font-variant-numeric: tabular-nums; } .peek-now b { font-size: 1.3rem; font-weight: 750; line-height: 1.2; white-space: nowrap; }
+  .map-jump { right: 64px; margin: 0; padding-bottom: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .map-jump::-webkit-scrollbar { display: none; } .map-jump > * { flex: none; } .map-jump select { order: -1; }
+  .map .leaflet-bottom.leaflet-left { bottom: 94px; } .map .leaflet-control-scale { margin: 0 0 6px 10px; }
+}
+
+@media (max-width: 960px) {
+  a, button, summary, select, input, label { touch-action: manipulation; }
+}
+
+@media (max-width: 640px) {
+  /* Topo da estação: o nome dela ocupa a linha toda, e as abas dizem em que página se está. */
+  .band-st .band-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .band-st .band-in { grid-template-columns: minmax(0, 1fr); padding-top: 10px; }
+  .station-nav, .station-btn { width: 100%; }
+  .band-st { margin-bottom: 0; }
+  .wrap > .controls:first-child { margin-top: 4px; }
+  .alerts { margin-top: 8px; }
+
+  /* A linha inteira leva à estação. */
+  .stations tbody tr { position: relative; } .stations tbody th a::after { content: ""; position: absolute; inset: 0; } .stations tbody tr:active { background: var(--tom); }
+
+  .record tbody th, .record tbody td { white-space: nowrap; }
+  .scenario-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; max-width: 100vw; } .scenario-presets::-webkit-scrollbar { display: none; } .chip-btn { flex: none; min-height: 44px; }
+  .custom-add select:first-child { grid-column: 1 / -1; } .custom-list button { width: 44px; height: 44px; margin: -5px -8px -5px 0; }
+  .plain a, .foot-code a { padding-block: 6px; }
+
+  /* Tempo: um dia por linha, com letra que se lê. */
+  .w-days { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .w-days li { grid-template-columns: 3.2em 34px minmax(0, 1fr) auto auto; justify-items: start; align-items: center; gap: 0 10px; min-height: 52px; padding: 4px 0; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linha); border-radius: 0; }
+  .w-kind { min-height: 0; font-size: .97rem; } .w-rain { order: 1; justify-self: end; font-size: .9rem; } .w-temp { order: 2; min-width: 4.4em; text-align: right; } .w-temp b { font-size: 1.12rem; }
+  .read .when { font-size: .84rem; }
+}
+
+/* Telas bem estreitas: a faixa provável desce para a linha de baixo, em vez de ser cortada. */
+@media (max-width: 374.98px) {
+  .ahead > div { grid-template-columns: auto auto 1fr; gap: 2px 9px; } .ahead .sub { grid-column: 1 / -1; text-align: left; font-size: .86rem; }
+  .w-days li { grid-template-columns: 2.5em 28px minmax(0, 1fr) auto auto; gap: 0 8px; } .w-days .w-icon { width: 28px; height: 28px; } .w-kind { font-size: .88rem; } .w-rain { font-size: .84rem; } .w-temp { min-width: 3.8em; }
+  .play { padding-inline: 11px; } .timeline output { font-size: .88rem; }
+}
