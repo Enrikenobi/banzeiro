@@ -126,7 +126,7 @@ export const en: Dict = {
       note: "Historical scenarios apply the change observed at this time of year in past seasons to today's level. Useful for logistics, supply, and floodplain planning — not a weather forecast.",
     },
   },
-  map: { title: "Map", text: "Every gauge has its own zero. Between towns, compare how full the marker is, from the lowest to the highest level ever measured there, not the number.", details: "See history", legend: "Status for the date", nodata: "No data", zoomIn: "Zoom in", zoomOut: "Zoom out", timeline: "Last 12 months", play: "Play the river's pulse", pause: "Pause", basin: "Whole basin", meeting: "Meeting of the Waters", waters: "Water color", black: "Black", white: "White, silty", clear: "Clear", dayShown: "Day shown on the map" },
+  map: { title: "Map", text: "Every gauge has its own zero. Between towns, compare how full the marker is, from the lowest to the highest level ever measured there, not the number.", details: "See history", legend: "Status for the date", nodata: "No data", zoomIn: "Zoom in", zoomOut: "Zoom out", timeline: "Last 12 months", play: "Play the river's pulse", pause: "Pause", basin: "Whole basin", meeting: "Meeting of the Waters", pick: "Go to a river", waters: "Water color", black: "Black", white: "White, silty", clear: "Clear", dayShown: "Day shown on the map" },
   about: {
     mapT: "The map", map: "River outlines come from 37 years of satellite images. From afar, rivers are drawn wider than they are so you can see them. Colors separate black, white and clear waters, after Harald Sioli.",
     title: "Data and method",

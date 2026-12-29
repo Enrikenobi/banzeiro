@@ -126,7 +126,7 @@ export const zh: Dict = {
       note: "历史情景是将往年同期变幅叠加到今日水位，用于物流、补给与洪泛区规划，并非天气预报。",
     },
   },
-  map: { title: "地图", text: "每个水尺的零点不同。比较不同城市时，请看标记的填充程度（从该站历史最低到最高），而不是数字。", details: "查看历史", legend: "该日期的状态", nodata: "无数据", zoomIn: "放大", zoomOut: "缩小", timeline: "过去12个月", play: "播放河流的涨落", pause: "暂停", basin: "整个流域", meeting: "两河交汇处", waters: "水色", black: "黑水", white: "白水（浑浊）", clear: "清水", dayShown: "地图显示的日期" },
+  map: { title: "地图", text: "每个水尺的零点不同。比较不同城市时，请看标记的填充程度（从该站历史最低到最高），而不是数字。", details: "查看历史", legend: "该日期的状态", nodata: "无数据", zoomIn: "放大", zoomOut: "缩小", timeline: "过去12个月", play: "播放河流的涨落", pause: "暂停", basin: "整个流域", meeting: "两河交汇处", pick: "前往河流", waters: "水色", black: "黑水", white: "白水（浑浊）", clear: "清水", dayShown: "地图显示的日期" },
   about: {
     mapT: "地图", map: "河流轮廓来自37年的卫星影像。缩小查看时，河流画得比实际更宽，以便辨认。颜色按 Harald Sioli 的分类区分黑水、白水和清水。",
     title: "数据与方法",

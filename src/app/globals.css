@@ -452,7 +452,7 @@ details::details-content { height: 0; overflow: clip; transition: height .24s va
 .map-canvas.leaflet-container, .map-canvas { background: #8DB890; }
 .map-canvas { height: clamp(460px, 70svh, 720px); background: #8DB890; border-radius: var(--r-g); z-index: 0; font-family: var(--f); }
 .map-jump { position: absolute; left: 12px; top: 12px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-right: 56px; }
-.map-jump button { background: var(--folha); border: 0; border-radius: var(--r); min-height: 40px; padding: 6px 14px; font-weight: 600; font-size: .95rem; cursor: pointer; box-shadow: 0 1px 6px #0e352940; } @media (hover: hover) and (pointer: fine) { .map-jump button:hover { background: var(--folha); color: var(--azul); } }
+.map-jump button, .map-jump select { background: var(--folha); border: 0; border-radius: var(--r); min-height: 40px; padding: 6px 14px; font-weight: 600; font-size: .95rem; cursor: pointer; box-shadow: 0 1px 6px #0e352940; } .map-jump select { color: inherit; font-family: inherit; } @media (hover: hover) and (pointer: fine) { .map-jump button:hover { background: var(--folha); color: var(--azul); } }
 .timeline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; margin: 14px 0 10px; }
 .play { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; } .play { white-space: nowrap; } .timeline output { font-weight: 650; font-variant-numeric: tabular-nums; min-width: 7em; white-space: nowrap; text-align: right; }
 .timeline input { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: linear-gradient(90deg, var(--azul) var(--p), var(--trilho) var(--p)) center / 100% 6px no-repeat; cursor: pointer; }
@@ -469,7 +469,7 @@ details::details-content { height: 0; overflow: clip; transition: height .24s va
 .pin-wrap.on { z-index: 900 !important; } .pin-wrap.on .pin { transform: scale(1.35); }
 .leaflet-tooltip.pin-label { background: var(--folha-v); border: 0; box-shadow: 0 1px 4px #0e352940; border-radius: var(--r); padding: 3px 7px; font: 550 12.5px/1.25 var(--f); color: var(--tinta); text-align: center; } .pin-label b { display: block; font-size: 13.5px; font-weight: 750; font-variant-numeric: tabular-nums; } .pin-label::before { display: none; } .pin-label.on { background: var(--tinta); color: #fff; z-index: 5; }
 .river-name span { position: absolute; white-space: nowrap; font: italic 600 14px var(--f); letter-spacing: .04em; paint-order: stroke; -webkit-text-stroke: 3px #A9CBA9; } .river-name.rn-n span { color: #4A2214; } .river-name.rn-b span { color: #7A4A0C; } .river-name.rn-c span { color: #1F5561; }
-.far .pin-label:not(.on), .far .river-name { display: none; }
+.far .pin-label:not(.on), .farther .river-name { display: none; }
 .leaflet-control-scale-line { background: var(--folha-v); border-color: var(--tinta-2); color: var(--tinta); }
 @media (max-width: 860px) { .map { grid-template-columns: minmax(0, 1fr); } .map-canvas { height: 420px; } .timeline { grid-template-columns: 1fr auto; } .timeline input { grid-column: 1 / -1; grid-row: 1; } .timeline output { min-width: 0; } .map-list button { min-height: 44px; } .map-list { display: none; } }
 
@@ -513,7 +513,7 @@ html[data-sky="night"]:not([data-past]) .top-home .lang-btn { background: #fffff
 .btn-plain { min-height: 44px; border: 0; background: none; color: var(--azul); font-weight: 650; text-decoration: underline; cursor: pointer; }
 .alerts-on { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 8px 14px; border-radius: var(--r-g); background: var(--tom-2); color: var(--mata-escura); font-weight: 650; }
 .alerts-no { margin-top: 18px; padding: 14px 16px; border-radius: var(--r-g); background: #FBE7B5; color: #24130A; } .alerts-msg { flex: 1 0 100%; font-weight: 600; } .alerts-msg:empty { display: none; }
-.custom-alerts { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--linha); }
+.custom-alerts { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--linha); } .alerts .custom-alerts { margin-top: 36px; }
 .custom-alerts .sub { margin-bottom: 12px; }
 .custom-add { display: grid; grid-template-columns: minmax(140px, 1.4fr) minmax(110px, 1fr) minmax(88px, .7fr) auto; gap: 8px; align-items: stretch; }
 .custom-add input { background: var(--folha); border: 1.5px solid var(--borda); border-radius: var(--r); padding: 9px 11px; min-height: 44px; min-width: 0; font-variant-numeric: tabular-nums; }
@@ -548,7 +548,7 @@ html[data-sky="night"]:not([data-past]) .top-home .lang-btn { background: #fffff
 /* Dedo no lugar do mouse */
 @media (pointer: coarse), (max-width: 640px) {
   .map .leaflet-bar.leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; font-size: 24px; }
-  .map-jump button, .seg button, .chips button { min-height: 44px; } .timeline input { height: 44px; } .link { min-height: 44px; padding-right: 12px; }
+  .map-jump button, .map-jump select, .seg button, .chips button { min-height: 44px; } .timeline input { height: 44px; } .link { min-height: 44px; padding-right: 12px; }
   .top .brand, header .brand { padding: 10px 0; }
 }
 
@@ -624,3 +624,6 @@ html[data-theme="dark"]:not([data-past]) .top-home { box-shadow: none; }
 @media (max-width: 379.98px) { .top .brand { width: 88px; } .top-now { font-size: .76rem; } .top .lang-btn { padding-inline: 9px; } }
 @media (max-width: 339.98px) { .top-now { display: none; } }
 @media (max-width: 389.98px) { .sky { padding-inline: 8px; } .sky .sky-now { font-size: .82rem; padding-inline: 10px; } }
+
+/* Em zoom fracionado sobra um fio claro entre os blocos: cada um avança um pouco sobre o vizinho. */
+.leaflet-container .leaflet-tile { width: 257px !important; height: 257px !important; mix-blend-mode: normal !important; }

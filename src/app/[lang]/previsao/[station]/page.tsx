@@ -6,7 +6,7 @@ import { ScenarioTool } from "@/components/ScenarioTool";
 import { Tex, texNum } from "@/components/Tex";
 import { fill } from "@/i18n/format";
 import { droughtLimit } from "@/lib/alerts";
-import { similarYears, today } from "@/lib/analysis";
+import { HORIZON, similarYears, today } from "@/lib/analysis";
 import { getForecast, getOutlook, getSeries } from "@/lib/data";
 import { daysSince } from "@/lib/late";
 import { getRecord } from "@/lib/record";
@@ -31,6 +31,8 @@ export default async function Page({ params }: P) {
   const drought = droughtLimit(s);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
   if (!fc) return <>{head}<div className="wrap"><p className="note">{s.v.length ? t.notEnough : t.noData}</p></div></>;
+  // Com a última leitura há mais de 30 dias, todos os prazos da previsão já passaram.
+  if (daysSince(fc.day) > HORIZON) return <>{head}<div className="wrap"><p className="note" role="note">{fill(t.stale, { date: f.long(fc.day) })} {station.manual && t.manual}</p></div></>;
   const curves = historicalTrajectories(s, fc.day);
   const old = daysSince(fc.day) > 10;
   const p = (h: number) => fc.points[h - 1];

@@ -126,7 +126,7 @@ export const es: Dict = {
       note: "Los escenarios históricos aplican al nivel de hoy la variación observada en esa misma época del año. Sirven para planificación logística, de abastecimiento y ribereña — no son pronóstico meteorológico.",
     },
   },
-  map: { title: "Mapa", text: "Cada regla tiene su propio cero. Entre ciudades, compara lo lleno que está el marcador, del nivel más bajo al más alto medido allí, y no el número.", details: "Ver historial", legend: "Situación para la fecha", nodata: "Sin datos", zoomIn: "Acercar", zoomOut: "Alejar", timeline: "Últimos 12 meses", play: "Ver el pulso del río", pause: "Pausar", basin: "Toda la cuenca", meeting: "Encuentro de las Aguas", waters: "Color del agua", black: "Negras", white: "Blancas, turbias", clear: "Claras", dayShown: "Día mostrado en el mapa" },
+  map: { title: "Mapa", text: "Cada regla tiene su propio cero. Entre ciudades, compara lo lleno que está el marcador, del nivel más bajo al más alto medido allí, y no el número.", details: "Ver historial", legend: "Situación para la fecha", nodata: "Sin datos", zoomIn: "Acercar", zoomOut: "Alejar", timeline: "Últimos 12 meses", play: "Ver el pulso del río", pause: "Pausar", basin: "Toda la cuenca", meeting: "Encuentro de las Aguas", pick: "Ir a un río", waters: "Color del agua", black: "Negras", white: "Blancas, turbias", clear: "Claras", dayShown: "Día mostrado en el mapa" },
   about: {
     mapT: "El mapa", map: "El contorno de los ríos viene de 37 años de imágenes de satélite. De lejos aparecen más anchos de lo que son, para que se puedan ver. Los colores separan aguas negras, blancas y claras, según la clasificación de Harald Sioli.",
     title: "Datos y método",

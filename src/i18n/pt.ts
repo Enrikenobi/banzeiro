@@ -125,7 +125,7 @@ export const pt = {
       note: "Os cenários históricos aplicam à cota de hoje a variação observada naquela mesma época do ano. Servem para planejamento de logística, abastecimento e várzea — não são previsão meteorológica.",
     },
   },
-  map: { title: "Mapa", text: "Cada régua tem seu próprio zero. Entre cidades, compare o quanto o marcador está cheio, da menor à maior cota já medida ali, e não o número.", details: "Ver histórico", legend: "Situação para a data", nodata: "Sem dados", zoomIn: "Aproximar", zoomOut: "Afastar", timeline: "Últimos 12 meses", play: "Ver o pulso do rio", pause: "Pausar", basin: "Toda a bacia", meeting: "Encontro das Águas", waters: "Cor da água", black: "Pretas", white: "Brancas, barrentas", clear: "Claras", dayShown: "Dia mostrado no mapa" },
+  map: { title: "Mapa", text: "Cada régua tem seu próprio zero. Entre cidades, compare o quanto o marcador está cheio, da menor à maior cota já medida ali, e não o número.", details: "Ver histórico", legend: "Situação para a data", nodata: "Sem dados", zoomIn: "Aproximar", zoomOut: "Afastar", timeline: "Últimos 12 meses", play: "Ver o pulso do rio", pause: "Pausar", basin: "Toda a bacia", meeting: "Encontro das Águas", pick: "Ir para um rio", waters: "Cor da água", black: "Pretas", white: "Brancas, barrentas", clear: "Claras", dayShown: "Dia mostrado no mapa" },
   about: {
     mapT: "O mapa", map: "O contorno dos rios vem de 37 anos de imagens de satélite. De longe, eles aparecem mais largos do que são, para que se possa vê-los. As cores separam águas pretas, brancas e claras, na classificação de Harald Sioli.",
     title: "Dados e método",
