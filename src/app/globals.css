@@ -4,7 +4,7 @@
 :root, .encontro, html:not([data-past]) .top-home {
   --ceu: #EAE3D5; --nevoa: #F6F2EA; --folha: #FCF9F3; --mata: #1B513E; --mata-escura: #133B2E;
   --tinta: #1E1915; --tinta-2: #595046; --linha: #DDD4C3; --negro: #381C12; --solimoes: #C88E42; --amazonas: #AA834B;
-  --madeira: #B9794B; --purus: #A98F4E; --jurua: #B08560; --japura: #BE8750; --javari: #A18A5C;
+  --madeira: #B9794B; --purus: #A98F4E; --jurua: #B08560; --japura: #BE8750; --javari: #A18A5C; --uaupes: #4B2B1D;
   --azul: #155863; --urucum: #B8331B; --amarelo: #E9AA28; --botao: #155863; --botao-h: #0E424B;
   --tom: #EDE6D9; --tom-2: #E2D9C7; --borda: #A89E8B; --trilho: #DDD4C3; --sobre: #1e19150f; --folha-v: #FCF9F3EB; --ceu-v: #EAE3D5F2;
 }
@@ -17,7 +17,7 @@ html:not([data-past]) .top-home { --sobre: #ffffff66; }
 :root { --sai: cubic-bezier(.23, 1, .32, 1); --vai: cubic-bezier(.77, 0, .175, 1); --gaveta: cubic-bezier(.32, .72, 0, 1); interpolate-size: allow-keywords; }
 :root {
   --c-main: #155863; --c-red: #B8331B; --c-green: #1B6B50; --c-ochre: #B57514; --c-negro: #7E3A1B; --c-solimoes: #C1821B; --c-band: #3D7A68;
-  --r-negro: #723418; --r-solimoes: #B87B1B; --r-amazonas: #9A692C; --r-madeira: #A85B25; --r-purus: #85701F; --r-jurua: #96643C; --r-japura: #9C6420; --r-javari: #7C6838; --turn-s: #945B12;
+  --r-negro: #723418; --r-solimoes: #B87B1B; --r-amazonas: #9A692C; --r-madeira: #A85B25; --r-purus: #85701F; --r-jurua: #96643C; --r-japura: #9C6420; --r-javari: #7C6838; --r-uaupes: #5F3522; --turn-s: #945B12;
   --f: "Atkinson Hyperlegible Next Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --fd: "Fraunces Variable", Georgia, "Noto Serif SC", "Songti SC", serif;
 }
@@ -28,7 +28,7 @@ html:not([data-past]) .top-home { --sobre: #ffffff66; }
   --azul: #75CBD7; --urucum: #EC6850; --botao: #1B6E7B; --botao-h: #207C8A;
   --tom: #1B2923; --tom-2: #243830; --borda: #576E63; --trilho: #2C3E36; --sobre: #ffffff14; --folha-v: #15211CEB; --ceu-v: #121D19F2;
   --c-main: #4CB6C6; --c-red: #E35D44; --c-green: #2AB085; --c-ochre: #C88D2A; --c-negro: #BC6B4A; --c-solimoes: #D59B38; --c-band: #68AC96;
-  --r-negro: #B66948; --r-solimoes: #CE9336; --r-amazonas: #B48B54; --r-madeira: #CB7F49; --r-purus: #B09C48; --r-jurua: #BD9068; --r-japura: #CC9350; --r-javari: #B5A26E; --turn-s: #E2B364;
+  --r-negro: #B66948; --r-solimoes: #CE9336; --r-amazonas: #B48B54; --r-madeira: #CB7F49; --r-purus: #B09C48; --r-jurua: #BD9068; --r-japura: #CC9350; --r-javari: #B5A26E; --r-uaupes: #B27C62; --turn-s: #E2B364;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
@@ -301,7 +301,7 @@ h3 { font-size: 1.12rem; line-height: 1.3; font-weight: 680; }
 .lead { max-width: 68ch; margin: 8px 0 22px; color: var(--tinta-2); }
 /* Topo das páginas internas */
 .band { --w: var(--mata); position: relative; background: var(--w); background-image: linear-gradient(180deg, #ffffff0a 0%, transparent 48%, #00000014 100%); color: #fff; margin-bottom: 28px; }
-.band-negro { --w: var(--negro); } .band-solimoes { --w: var(--solimoes); color: #24130A; } .band-amazonas { --w: var(--amazonas); color: #24130A; } .band-madeira { --w: var(--madeira); color: #1C0E06; } .band-purus { --w: var(--purus); color: #1C0E06; } .band-jurua { --w: var(--jurua); color: #1C0E06; } .band-japura { --w: var(--japura); color: #1C0E06; } .band-javari { --w: var(--javari); color: #1C0E06; }
+.band-negro { --w: var(--negro); } .band-solimoes { --w: var(--solimoes); color: #24130A; } .band-amazonas { --w: var(--amazonas); color: #24130A; } .band-madeira { --w: var(--madeira); color: #1C0E06; } .band-purus { --w: var(--purus); color: #1C0E06; } .band-jurua { --w: var(--jurua); color: #1C0E06; } .band-japura { --w: var(--japura); color: #1C0E06; } .band-javari { --w: var(--javari); color: #1C0E06; } .band-uaupes { --w: var(--uaupes); }
 .band-in { max-width: var(--largo); margin: 0 auto; padding: 36px clamp(16px, 4vw, 32px) 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 48px; }
 .band-title { flex: 1 1 340px; } .band-title p { max-width: 62ch; margin-top: 10px; opacity: .94; }
 .rule { background: var(--nevoa); color: var(--tinta); padding-bottom: 12px; border-bottom: 1px solid var(--linha); } .rule-board { height: 48px; background: #FCF9F3; border-block: 2.5px solid #155863; color: #1E1915; box-shadow: inset 0 2px 6px #1e19150d; } .rule-in { position: relative; height: 100%; max-width: calc(var(--largo) - 64px); margin: 0 max(24px, calc(50vw - var(--largo) / 2 + 32px)); }
@@ -418,7 +418,7 @@ thead th { font-weight: 650; color: var(--tinta-2); font-size: .92rem; } tbody t
 .rank-top { background: var(--tom); } .rank-top > :first-child { padding-left: 10px; } .rank-top td:nth-child(3) { font-weight: 700; }
 .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; }
 .meter { position: relative; display: block; width: 104px; height: 12px; border-radius: 6px; background: var(--trilho); overflow: hidden; } .meter i { display: block; height: 100%; }
-.w-negro { background: var(--r-negro); } .w-solimoes { background: var(--solimoes); } .w-amazonas { background: var(--amazonas); } .w-madeira { background: var(--madeira); } .w-purus { background: var(--purus); } .w-jurua { background: var(--jurua); } .w-japura { background: var(--japura); } .w-javari { background: var(--javari); }
+.w-negro { background: var(--r-negro); } .w-solimoes { background: var(--solimoes); } .w-amazonas { background: var(--amazonas); } .w-madeira { background: var(--madeira); } .w-purus { background: var(--purus); } .w-jurua { background: var(--jurua); } .w-japura { background: var(--japura); } .w-javari { background: var(--javari); } .w-uaupes { background: var(--r-uaupes); }
 .state { display: inline-flex; align-items: center; gap: 8px; }
 .state-dot { width: 13px; height: 13px; display: inline-block; flex: none; }
 .s-low { background: var(--urucum); clip-path: polygon(0 10%, 100% 10%, 50% 100%); } .s-normal { background: var(--c-green); border-radius: 50%; } .s-none { border: 2px solid var(--tinta-2); border-radius: 50%; } .s-high { background: var(--azul); clip-path: polygon(50% 0, 100% 90%, 0 90%); }

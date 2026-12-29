@@ -1,4 +1,4 @@
--- Estações do Madeira, do Purus, do Juruá, do Japurá e do Javari. Rodar no Neon antes de publicar a versão que as mostra; pode repetir.
+-- Estações do Madeira, do Purus, do Juruá, do Japurá, do Javari e do Uaupés, e as novas de Tefé e Coari. Rodar no Neon antes de publicar a versão que as mostra; pode repetir.
 INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
  ('15400000','porto-velho','Porto Velho (RO)','madeira',-8.7483,-63.9169,13),
  ('15630000','humaita','Humaitá','madeira',-7.5028,-63.0183,14),
@@ -19,5 +19,9 @@ INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
  ('12850000','acanaui','Acanauí','japura',-1.8211,-66.6092,29),
  ('12872000','maraa','Maraã','japura',-1.8611,-65.5989,30),
  ('10200000','palmeiras-do-javari','Palmeiras do Javari','javari',-5.1389,-72.8136,31),
- ('10500000','estirao-do-repouso','Estirão do Repouso','javari',-4.3408,-70.9056,32)
+ ('10500000','estirao-do-repouso','Estirão do Repouso','javari',-4.3408,-70.9056,32),
+ ('12900001','tefe','Tefé (Missões)','solimoes',-3.3758,-64.6547,33),
+ ('13150003','coari','Coari','solimoes',-4.0856,-63.0833,34),
+ ('14260000','uaracu','Uaraçu','uaupes',0.4769,-69.1281,35),
+ ('14280001','taraqua','Taraquá','uaupes',0.1303,-68.5386,36)
 ON CONFLICT (code) DO NOTHING;

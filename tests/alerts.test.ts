@@ -37,7 +37,7 @@ describe("Regras dos alertas", () => {
     // Estação diária com 1 dia sem leitura (gap=2) não dispara sem a leitura anterior confirmar.
     const end = [...ramp(1800, 1800, 10), null, 1800 + limit + 5];
     expect(run(end).fire).toEqual([]);
-    const weekly = stationBySlug("itapeua")!;
+    const weekly = stationBySlug("sao-gabriel")!;
     const s = serie(end);
     expect(evaluate(weekly, s, new Set(), s.v.length - 1).fire).toMatchObject([{ kind: "rise" }]);
   });

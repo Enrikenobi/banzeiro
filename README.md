@@ -17,7 +17,7 @@
   <img alt="Português, inglês, espanhol e chinês" src="https://img.shields.io/badge/idiomas-PT%20EN%20ES%20ZH-C88E42">
 </p>
 
-Banzeiro é a onda que o barco deixa no rio. O site mostra a cota de hoje em Manaus, Manacapuru e outras 30 estações dos rios Negro, Solimões, Amazonas, Madeira, Purus, Juruá, Japurá e Javari, compara com mais de um século de medições e estima os próximos 30 dias, com a conta aberta para quem quiser conferir.
+Banzeiro é a onda que o barco deixa no rio. O site mostra a cota de hoje em Manaus, Manacapuru e outras 33 estações dos rios Negro, Solimões, Amazonas, Madeira, Purus, Juruá, Japurá, Javari e Uaupés, compara com mais de um século de medições e estima os próximos 30 dias, com a conta aberta para quem quiser conferir.
 
 *English: daily water levels of the Negro and Solimões rivers in the Amazon, with history since 1902, statistics, an open forecast method and an interactive map. The site is available in English.*
 
@@ -129,7 +129,7 @@ A faixa mais escura do gráfico usa os percentis 25 e 75, que contêm metade dos
 
 ### Exemplo: Manaus, tarde de 25 de dezembro de 2026
 
-Cotas e variações em metros. As leituras são de 25/12, menos as de Coari e São Gabriel, de 22/12. A última coluna é o que cada estação soma à previsão de 7 dias, ou seja, a soma dos três pesos × <i>z</i> dela.
+Cotas e variações em metros. As leituras são de 25/12, menos as de Coari e São Gabriel, de 22/12. A leitura de Coari era da estação Itapéua, que o site usava até então. A última coluna é o que cada estação soma à previsão de 7 dias, ou seja, a soma dos três pesos × <i>z</i> dela.
 
 | Estação | Cota | Em 7 dias | Em 20 dias | Soma |
 |---|---:|---:|---:|---:|
@@ -303,7 +303,7 @@ Em produção basta `DATABASE_URL`, a string de conexão do Neon (o esquema e os
 
 ## Dados e créditos
 
-- **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br). São Gabriel da Cachoeira, Santa Isabel, Coari e Careiro usam também o [boletim semanal do SGB](https://sace.sgb.gov.br), quando a ANA atrasa.
+- **Cotas:** [Agência Nacional de Águas e Saneamento Básico (ANA)](https://www.gov.br/ana) e [Porto de Manaus](https://www.portodemanaus.com.br). São Gabriel da Cachoeira, Santa Isabel e Careiro usam também o [boletim semanal do SGB](https://sace.sgb.gov.br), quando a ANA atrasa.
 - **Tempo:** [MET Norway](https://api.met.no/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Cotas de inundação:** boletins da ANA e do Serviço Geológico do Brasil (SGB).
 - **Contorno dos rios:** fonte EC JRC/Google, Global Surface Water (Landsat, 1984 a 2021).

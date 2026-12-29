@@ -19,7 +19,7 @@ const [W, E, N, S] = [-70.95, -54.5, 0.95, -5.75];
 const mercator = (lat: number) => Math.asinh(Math.tan((lat * Math.PI) / 180));
 const onWindow = ({ lat, lng }: Station) => ({ x: ((lng - W) / (E - W)) * 100, y: ((mercator(N) - mercator(lat)) / (mercator(N) - mercator(S))) * 100 });
 /** Lado do nome, para não cobrir o vizinho, e as estações com nome também no celular. */
-const SIDE: Record<string, string> = { manaus: "up", manacapuru: "left", careiro: "down", itacoatiara: "up", parintins: "down", obidos: "up-left", "fonte-boa": "up", itapeua: "down", tapuruquara: "down", barcelos: "up" };
+const SIDE: Record<string, string> = { manaus: "up", manacapuru: "left", careiro: "down", itacoatiara: "up", parintins: "down", obidos: "up-left", "fonte-boa": "up", coari: "down", tefe: "up", tapuruquara: "down", barcelos: "up" };
 const BIG = ["manaus", "tabatinga", "sao-gabriel", "obidos"];
 /** A imagem não chega ao sul do estado: nela ficam só as estações das calhas principais. */
 const ON_WINDOW = STATIONS.filter((s) => MAIN_RIVERS.includes(s.river));

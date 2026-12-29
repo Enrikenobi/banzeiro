@@ -21,7 +21,7 @@ export type MapStation = {
 };
 
 const DAYS = 365;
-const ORDER = ["sao-gabriel", "tapuruquara", "barcelos", "manaus", "tabatinga", "fonte-boa", "itapeua", "manacapuru", "careiro", "itacoatiara", "parintins", "obidos"];
+const ORDER = ["sao-gabriel", "tapuruquara", "barcelos", "manaus", "tabatinga", "fonte-boa", "tefe", "coari", "manacapuru", "careiro", "itacoatiara", "parintins", "obidos"];
 
 /** Primeiro as calhas principais; as outras vêm na ordem de stations.ts. */
 const place = (slug: string) => { const i = ORDER.indexOf(slug); return i < 0 ? ORDER.length : i; };
@@ -29,15 +29,15 @@ const place = (slug: string) => { const i = ORDER.indexOf(slug); return i < 0 ? 
 /** Posição dos rótulos onde as estações ficam juntas. */
 const LABEL: Record<string, ["left" | "top" | "bottom" | "right", [number, number]]> = {
   manaus: ["top", [0, -42]], manacapuru: ["left", [-8, -20]], careiro: ["bottom", [14, 4]], barcelos: ["top", [10, -42]],
-  tapuruquara: ["bottom", [0, 4]], "sao-gabriel": ["top", [0, -42]], itapeua: ["bottom", [0, 4]], tabatinga: ["bottom", [14, 4]],
+  tapuruquara: ["bottom", [0, 4]], "sao-gabriel": ["top", [0, -42]], coari: ["bottom", [0, 4]], tefe: ["top", [0, -42]], tabatinga: ["bottom", [14, 4]],
   parintins: ["bottom", [0, 4]], obidos: ["top", [0, -42]], itacoatiara: ["bottom", [16, 4]], "fonte-boa": ["left", [-10, -22]],
 };
 const NAMES: [string, number, number, number, string][] = [
   ["Rio Negro", -1.95, -62.35, 36, "n"], ["Rio Solimões", -3.05, -64.2, 24, "b"], ["Rio Amazonas", -2.05, -55.2, -12, "b"],
   ["Rio Madeira", -5.75, -61.0, -48, "b"], ["Rio Purus", -5.45, -63.3, -62, "b"], ["Rio Japurá", -1.65, -67.8, 14, "b"],
-  ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Javari", -4.6, -72.15, -24, "b"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
+  ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Javari", -4.78, -71.75, -20, "b"], ["Rio Uaupés", 1.0, -70.3, 20, "n"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
 ];
-const FULL: [[number, number], [number, number]] = [[-8.9, -73.1], [0.2, -55.4]];
+const FULL: [[number, number], [number, number]] = [[-8.9, -73.1], [0.9, -55.4]];
 const MEETING: [[number, number], [number, number]] = [[-3.4, -60.7], [-2.85, -59.6]];
 
 const stateAt = (s: MapStation, i: number): State => {

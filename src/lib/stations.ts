@@ -1,5 +1,5 @@
 /** Na ordem em que aparecem nas listas. */
-export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua", "japura", "javari"] as const;
+export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua", "japura", "javari", "uaupes"] as const;
 export type River = (typeof RIVERS)[number];
 export const MAIN_RIVERS: River[] = ["negro", "solimoes", "amazonas"];
 export type Station = {
@@ -19,14 +19,17 @@ export type Station = {
 };
 
 export const STATIONS: Station[] = [
-  { code: "14990000", slug: "manaus", name: "Manaus", river: "negro", lat: -3.1383, lng: -60.0272, flood: 2750, severeFlood: 2900, upstream: ["manacapuru", "itapeua", "fonte-boa", "tabatinga", "barcelos", "sao-gabriel"] },
-  { code: "14100000", slug: "manacapuru", name: "Manacapuru", river: "solimoes", lat: -3.3106, lng: -60.6094, flood: 1820, severeFlood: 1960, upstream: ["itapeua", "fonte-boa", "tabatinga"] },
+  { code: "14990000", slug: "manaus", name: "Manaus", river: "negro", lat: -3.1383, lng: -60.0272, flood: 2750, severeFlood: 2900, upstream: ["manacapuru", "coari", "fonte-boa", "tabatinga", "barcelos", "sao-gabriel"] },
+  { code: "14100000", slug: "manacapuru", name: "Manacapuru", river: "solimoes", lat: -3.3106, lng: -60.6094, flood: 1820, severeFlood: 1960, upstream: ["coari", "fonte-boa", "tabatinga"] },
   { code: "14480002", slug: "barcelos", name: "Barcelos", river: "negro", lat: -0.9658, lng: -62.9314, upstream: ["tapuruquara", "sao-gabriel"] },
   { code: "14400000", slug: "tapuruquara", name: "Santa Isabel do Rio Negro", river: "negro", lat: -0.4219, lng: -65.0192, sgb: "S.I.N.Tapuruquara (Negro)", weekly: true, upstream: ["sao-gabriel"] },
   { code: "14320001", slug: "sao-gabriel", name: "São Gabriel da Cachoeira", river: "negro", lat: -0.1361, lng: -67.0847, sgb: "S. G. C. (Negro)", weekly: true },
   { code: "10100000", slug: "tabatinga", name: "Tabatinga", river: "solimoes", lat: -4.2347, lng: -69.9447 },
   { code: "12351000", slug: "fonte-boa", name: "Fonte Boa", river: "solimoes", lat: -2.4914, lng: -66.0619, upstream: ["tabatinga"] },
-  { code: "13150000", slug: "itapeua", name: "Coari (Itapéua)", river: "solimoes", lat: -4.058, lng: -63.0278, sgb: "Itapeuá (Solimões)", weekly: true, upstream: ["fonte-boa", "tabatinga"] },
+  // A régua de Tefé mudou de zero em setembro de 2024 (cerca de 5 m): só vale o que veio depois.
+  { code: "12900001", slug: "tefe", name: "Tefé (Missões)", river: "solimoes", lat: -3.3758, lng: -64.6547, since: "2024-09-06", upstream: ["fonte-boa", "tabatinga"] },
+  // Até 2026 o site usava Itapéua (13150000), a cerca de 7 km, que só tem leitura semanal. As duas marcam quase a mesma cota.
+  { code: "13150003", slug: "coari", name: "Coari", river: "solimoes", lat: -4.0856, lng: -63.0833, upstream: ["fonte-boa", "tabatinga"] },
   { code: "15040000", slug: "careiro", name: "Careiro", river: "amazonas", lat: -3.1964, lng: -59.8347, sgb: "Careiro (P. Careiro)", upstream: ["manaus", "manacapuru", "fonte-boa", "tabatinga"] },
   { code: "16030000", slug: "itacoatiara", name: "Itacoatiara", river: "amazonas", lat: -3.1536, lng: -58.4114, flood: 1400, severeFlood: 1420, since: "2009-01-01", upstream: ["manaus", "manacapuru", "fonte-boa", "tabatinga"] },
   { code: "16350002", slug: "parintins", name: "Parintins", river: "amazonas", lat: -2.6306, lng: -56.7517, flood: 843, severeFlood: 930, since: "1975-01-01", upstream: ["manaus", "manacapuru", "fonte-boa"] },
@@ -54,6 +57,8 @@ export const STATIONS: Station[] = [
   { code: "12872000", slug: "maraa", name: "Maraã", river: "japura", lat: -1.8611, lng: -65.5989, manual: true, upstream: ["acanaui", "vila-bittencourt"] },
   { code: "10200000", slug: "palmeiras-do-javari", name: "Palmeiras do Javari", river: "javari", lat: -5.1389, lng: -72.8136 },
   { code: "10500000", slug: "estirao-do-repouso", name: "Estirão do Repouso", river: "javari", lat: -4.3408, lng: -70.9056, since: "1998-10-01", upstream: ["palmeiras-do-javari"] },
+  { code: "14260000", slug: "uaracu", name: "Uaraçu", river: "uaupes", lat: 0.4769, lng: -69.1281, manual: true },
+  { code: "14280001", slug: "taraqua", name: "Taraquá", river: "uaupes", lat: 0.1303, lng: -68.5386, upstream: ["uaracu"] },
 ];
 
 /** Nome curto, para listas e mapas apertados. */

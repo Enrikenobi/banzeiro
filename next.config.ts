@@ -19,6 +19,8 @@ const csp = [
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Coari trocou de estação em dezembro de 2026; os endereços antigos continuam valendo.
+  redirects: async () => [{ source: "/:lang/:section/itapeua", destination: "/:lang/:section/coari", permanent: true }],
   headers: async () => [
     {
       source: "/:path*",
