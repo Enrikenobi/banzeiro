@@ -28,6 +28,7 @@ export const pt = {
   checking: "Buscando leituras novas",
   noData: "Ainda não há cotas desta estação. Os dados estão sendo coletados na ANA; volte em alguns minutos.",
   notEnough: "O histórico desta estação ainda é curto para esta conta.",
+  gapRecent: "A estação ficou sem enviar leituras há poucas semanas. A previsão volta quando houver 20 dias seguidos de cotas.",
   loadError: "Não foi possível carregar a série. Verifique a conexão e tente de novo.",
   retry: "Tentar de novo",
   loading: "Carregando a série",

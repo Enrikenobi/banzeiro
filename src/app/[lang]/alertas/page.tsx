@@ -24,7 +24,8 @@ export default async function Page({ params }: P) {
   const rows = all.filter((x) => !x.station.manual).map(({ station: s, series }) => {
     const limit = riseLimit(series), drought = droughtLimit(series), nowCm = series.v.length ? at(series, lastDay(series)) : null;
     return { slug: s.slug, name: s.name, river: s.river, nowCm, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
-  });
+    // Histórico curto demais para qualquer limite: a estação não teria o que avisar.
+  }).filter((x) => x.note);
   return (
     <>
       <PageHead title={a.title} text={a.intro} />

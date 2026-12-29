@@ -29,6 +29,7 @@ export const zh: Dict = {
   checking: "正在获取新读数",
   noData: "该站暂无水位数据。正在从巴西国家水务局（ANA）采集，请几分钟后再来。",
   notEnough: "该站的历史记录还太短，无法进行此项计算。",
+  gapRecent: "该站几周前曾中断传输读数。有连续20天的水位后，预测会恢复。",
   loadError: "无法加载数据。请检查网络后重试。",
   retry: "重试",
   loading: "正在加载数据",
