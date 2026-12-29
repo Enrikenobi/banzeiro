@@ -25,8 +25,8 @@ const ALERT = ["beruri", "canutama", "fonte-boa", "guajara", "manaus", "sao-seba
 
 /** Boletim da Operação Estiagem, da Defesa Civil do Amazonas: o último com o nome de cada cidade. */
 export const BULLETIN = {
-  day: "2026-12-06",
-  url: "https://revistacenarium.com.br/wp-content/uploads/2026/12/BOLETIM-6.12-1.pdf",
+  day: "2026-12-19",
+  url: "https://fatoamazonico.com.br/wp-content/uploads/2026/12/BOLETIM-ESTIAGEM-20.12.26.pdf",
   status: Object.fromEntries(geo.cities.map((c) => [c.slug, ALERT.includes(c.slug) ? "alert" : "emergency"])) as Record<string, Status>,
   /** Boletim mais novo de que só temos os totais. */
   totals: { day: "2026-12-26", emergency: 55, alert: 7, url: "https://amazonas1.com.br/estiagem-atinge-205-mil-familias-no-amazonas/" },
@@ -36,32 +36,46 @@ export const BULLETIN = {
 export const FEDERAL_TOTAL = { day: "2026-12-03", n: 57, url: "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-12/amazonas-tem57-municipios-com-situacao-de-emergencia-decretada" };
 
 const FIRE = ["apui", "autazes", "barreirinha", "boa-vista-do-ramos", "boca-do-acre", "borba", "caapiranga", "canutama", "careiro", "careiro-da-varzea", "coari", "eirunepe", "envira", "guajara", "humaita", "ipixuna", "iranduba", "itacoatiara", "itapiranga", "labrea", "manacapuru", "manaquiri", "manaus", "manicore", "maues", "nova-olinda-do-norte", "novo-airao", "novo-aripuana", "parintins", "pauini", "presidente-figueiredo", "rio-preto-da-eva", "silves", "tapaua", "tefe", "urucurituba"];
-const DOU = "https://www.in.gov.br/web/dou/-/portaria-n-";
-const AAM = "https://aam.org.br/estiagem-no-amazonas-uniao-publica-novo-reconhecimento-de-emergencia-e-prefeituras-podem-solicitar-recursos/";
+const MIDR = "https://www.gov.br/mdr/pt-br/noticias/";
 
 export const STATE_ACTS: Act[] = [
   { no: "55.486", day: "2026-09-21", hazards: ["drought"], days: 180, cities: "all", url: "https://wattsandwild.com/wwr-amazonas-decreto-estiagem-2026" },
   { no: "55.751", day: "2026-10-10", hazards: ["fire"], days: 180, cities: FIRE, url: "https://datavenia.info/2026/10/13/amazonas-emergencia-36-municipios-incendios-forca-tarefa/" },
 ];
 
-/** Portarias da Defesa Civil Nacional, pelo dia no Diário Oficial da União. */
+/**
+ * Portarias da Defesa Civil Nacional, pelo dia no Diário Oficial da União, conferidas nas notícias do ministério (MIDR).
+ * Cuidado com xarás ao ler essas notícias: Humaitá também é cidade do Rio Grande do Sul.
+ */
 export const FEDERAL_ACTS: Act[] = [
   { day: "2026-08-28", hazards: ["flood"], cities: ["iranduba"], url: "https://www.gov.br/mdr/pt-br/noticias-midr/reconhecida-emergencia-em-16-cidades-afetadas-por-desastres-1" },
-  { day: "2026-09-25", hazards: ["drought"], cities: ["atalaia-do-norte", "eirunepe"], url: "https://www.terra.com.br/noticias/amazonas-governo-reconhece-emergencia-por-estiagem-em-duas-cidades,659de33b921e93bbbc6fe5b9cc1e08f9pq2emrou.html" },
-  { no: "3.350", day: "2026-10-02", hazards: ["drought"], cities: ["envira"], url: `${DOU}3.350-de-1-de-outubro-de-2026-736019180` },
-  { no: "3.486", day: "2026-10-11", hazards: ["fire"], cities: FIRE, url: `${DOU}3.486-de-10-de-outubro-de-2026-737757182` },
-  { no: "3.489", day: "2026-10-14", hazards: ["drought"], cities: ["alvaraes", "carauari", "jutai", "novo-aripuana", "rio-preto-da-eva", "santo-antonio-do-ica", "silves"], url: `${DOU}3.489-de-13-de-outubro-de-2026-738049371` },
-  { no: "3.489", day: "2026-10-14", hazards: ["wind"], cities: ["labrea"], url: `${DOU}3.489-de-13-de-outubro-de-2026-738049371` },
-  { day: "2026-10-15", hazards: ["drought"], cities: ["parintins"], url: "https://www.gov.br/mdr/pt-br/noticias-midr/reconhecida-emergencia-em-28-cidades-afetadas-por-desastres" },
-  { no: "3.655", day: "2026-10-23", hazards: ["drought"], cities: ["beruri", "manaquiri", "maraa"], url: `${DOU}3.655-de-22-de-outubro-de-2026-739954560` },
-  { no: "3.882", day: "2026-11-10", hazards: ["drought"], cities: ["labrea", "manicore", "uarini"], url: `${DOU}3.882-de-9-de-novembro-de-2026-743274438` },
-  { day: "2026-11-16", hazards: ["drought"], cities: ["novo-airao"], url: AAM },
-  { no: "4.032", day: "2026-11-18", hazards: ["fire"], cities: ["beruri"], url: `${DOU}4.032-de-17-de-novembro-de-2026-744975471` },
-  { day: "2026-11-26", hazards: ["drought"], cities: ["pauini", "urucurituba"], url: AAM },
-  { no: "4.218", day: "2026-12-02", hazards: ["drought"], cities: ["anama", "apui", "boa-vista-do-ramos", "codajas", "itacoatiara", "japura", "santa-isabel-do-rio-negro", "sao-gabriel-da-cachoeira", "tonantins"], url: `${DOU}4-218-de-1-de-dezembro-de-2026-747692078` },
-  { no: "4.296", day: "2026-12-07", hazards: ["drought"], cities: ["autazes", "jurua"], url: "https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=07/12/2026&jornal=515&pagina=118" },
-  { day: "2026-12-07", hazards: ["drought"], cities: ["humaita"], url: "https://minutomt.com.br/geral/reconhecida-emergencia-em-tres-cidades-amazonenses-afetadas-pela-estiagem/" },
-  { no: "4.591", day: "2026-12-21", hazards: ["fire", "drought"], cities: ["urucara"], url: `${DOU}4.591-de-18-de-dezembro-de-2026-751676020` },
+  { day: "2026-09-18", hazards: ["drought"], cities: ["benjamin-constant"], url: `${MIDR}reconhecida-emergencia-em-26-cidades-afetadas-por-desastres` },
+  { no: "3.151", day: "2026-09-22", hazards: ["drought"], cities: ["itamarati"], url: `${MIDR}reconhecida-emergencia-na-cidade-amazonense-de-itamarati-afetada-pela-estiagem` },
+  { day: "2026-09-25", hazards: ["drought"], cities: ["atalaia-do-norte", "eirunepe"], url: `${MIDR}reconhecida-emergencia-em-12-cidades-afetadas-por-desastres-1` },
+  { no: "3.350", day: "2026-10-02", hazards: ["drought"], cities: ["envira"], url: `${MIDR}reconhecida-emergencia-em-19-cidades-afetadas-por-desastres-1` },
+  { day: "2026-10-07", hazards: ["drought"], cities: ["barreirinha", "manacapuru", "tefe"], url: `${MIDR}reconhecida-emergencia-em-13-cidades-afetadas-por-desastres-4` },
+  { day: "2026-10-09", hazards: ["drought"], cities: ["caapiranga", "careiro", "nhamunda"], url: `${MIDR}reconhecida-emergencia-em-17-cidades-afetadas-por-desastres-1` },
+  { no: "3.486", day: "2026-10-11", hazards: ["fire"], cities: FIRE, url: "https://atlaspublico.com.br/noticias/defesa-civil-nacional-reconhece-emergencia-por-incendios-91598" },
+  { day: "2026-10-13", hazards: ["drought"], cities: ["amatura", "presidente-figueiredo"], url: `${MIDR}reconhecida-emergencia-em-duas-cidades-amazonenses-afetadas-pela-estiagem` },
+  { no: "3.489", day: "2026-10-14", hazards: ["drought"], cities: ["alvaraes", "carauari", "jutai", "novo-aripuana", "rio-preto-da-eva", "santo-antonio-do-ica", "silves"], url: `${MIDR}reconhecida-emergencia-em-oito-cidades-amazonenses-afetadas-por-desastres` },
+  { no: "3.489", day: "2026-10-14", hazards: ["wind"], cities: ["labrea"], url: `${MIDR}reconhecida-emergencia-em-oito-cidades-amazonenses-afetadas-por-desastres` },
+  { day: "2026-10-16", hazards: ["drought"], cities: ["parintins"], url: `${MIDR}reconhecida-emergencia-em-28-cidades-afetadas-por-desastres` },
+  { no: "3.584", day: "2026-10-19", hazards: ["drought"], cities: ["sao-paulo-de-olivenca"], url: `${MIDR}reconhecida-emergencia-na-cidade-amazonense-de-sao-paulo-de-olivenca-afetada-pela-estiagem` },
+  { day: "2026-10-22", hazards: ["drought"], cities: ["careiro-da-varzea", "ipixuna", "nova-olinda-do-norte", "tapaua"], url: `${MIDR}reconhecida-emergencia-em-21-cidades-afetadas-por-desastres-2` },
+  { no: "3.655", day: "2026-10-23", hazards: ["drought"], cities: ["beruri", "manaquiri", "maraa"], url: `${MIDR}reconhecida-emergencia-em-26-cidades-afetadas-por-desastres-1` },
+  { no: "3.700", day: "2026-10-26", hazards: ["fire"], cities: ["nhamunda"], url: `${MIDR}reconhecida-emergencia-na-cidade-amazonense-de-nhamunda-atingida-por-incendio-florestal` },
+  { no: "3.882", day: "2026-11-10", hazards: ["drought"], cities: ["labrea", "manicore", "uarini"], url: `${MIDR}reconhecida-emergencia-em-tres-cidades-amazonenses` },
+  { no: "3.999", day: "2026-11-16", hazards: ["drought"], cities: ["novo-airao"], url: `${MIDR}reconhecida-emergencia-na-cidade-amazonense-de-novo-airao-afetada-pela-estiagem` },
+  { no: "4.032", day: "2026-11-18", hazards: ["fire"], cities: ["beruri"], url: `${MIDR}reconhecida-emergencia-na-cidade-amazonense-de-beruri-atingida-por-incendio-florestal` },
+  { no: "4.104", day: "2026-11-26", hazards: ["drought"], cities: ["pauini", "urucurituba"], url: `${MIDR}reconhecida-emergencia-em-duas-cidades-amazonenses-afetadas-pela-estiagem-1` },
+  { no: "4.218", day: "2026-12-02", hazards: ["drought"], cities: ["anama", "apui", "boa-vista-do-ramos", "codajas", "itacoatiara", "japura", "santa-isabel-do-rio-negro", "sao-gabriel-da-cachoeira", "tonantins"], url: `${MIDR}reconhecida-emergencia-em-nove-cidades-amazonenses-afetadas-pela-estiagem` },
+  { no: "4.296", day: "2026-12-07", hazards: ["drought"], cities: ["autazes", "jurua"], url: `${MIDR}reconhecida-emergencia-em-tres-cidades-amazonenses-afetadas-pela-estiagem` },
+  { no: "4.323", day: "2026-12-07", hazards: ["drought"], cities: ["humaita"], url: `${MIDR}reconhecida-emergencia-em-tres-cidades-amazonenses-afetadas-pela-estiagem` },
+  { day: "2026-12-15", hazards: ["drought"], cities: ["iranduba"], url: `${MIDR}reconhecida-emergencia-em-31-cidades-afetadas-por-desastres-1` },
+  { day: "2026-12-16", hazards: ["drought"], cities: ["borba"], url: `${MIDR}reconhecida-emergencia-em-10-cidades-afetadas-por-desastres-1` },
+  { no: "4.591", day: "2026-12-21", hazards: ["fire", "drought"], cities: ["urucara"], url: `${MIDR}reconhecida-emergencia-em-51-cidades-afetadas-por-desastres` },
+  { day: "2026-12-22", hazards: ["drought"], cities: ["boca-do-acre"], url: `${MIDR}reconhecida-emergencia-em-27-cidades-afetadas-por-desastres` },
+  { day: "2026-12-23", hazards: ["drought", "fire"], cities: ["barcelos"], url: `${MIDR}reconhecida-emergencia-em-20-cidades-afetadas-por-desastres-3` },
 ];
 
 /** Contorno da cidade como pontos, a partir do caminho relativo do SVG. */

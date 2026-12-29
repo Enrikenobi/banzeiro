@@ -26,6 +26,10 @@ describe("Situação das cidades", () => {
     expect(actsFor(STATE_ACTS, "manaus", toDay("2027-03-21"))).toHaveLength(1);
     expect(actsFor(STATE_ACTS, "barcelos", toDay("2027-03-21"))).toHaveLength(0);
   });
+  it("localiza portaria federal para 58 cidades", () => {
+    const day = toDay("2026-12-29"), missing = geo.cities.filter((c) => !actsFor(FEDERAL_ACTS, c.slug, day).length).map((c) => c.slug);
+    expect(missing).toEqual(["anori", "fonte-boa", "sao-sebastiao-do-uatuma", "tabatinga"]);
+  });
   it("separa estado e União: Beruri está em alerta no boletim e tem portaria federal", () => {
     expect(BULLETIN.status.beruri).toBe("alert");
     expect(actsFor(FEDERAL_ACTS, "beruri", toDay("2026-12-29")).map((a) => a.no)).toEqual(["4.032", "3.655"]);
