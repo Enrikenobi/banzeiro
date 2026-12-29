@@ -23,7 +23,7 @@ export async function logForecasts(): Promise<number> {
   let saved = 0;
   for (const { code } of rows) {
     const st = STATIONS.find((s) => s.code === code);
-    if (!st) continue;
+    if (!st || st.dammed) continue;
     const s = await load(code);
     const up = await Promise.all((st.upstream ?? []).map(async (slug) => { const u = STATIONS.find((x) => x.slug === slug)!; return { station: u, series: await load(u.code) }; }));
     const fc = forecast(st, s, up);

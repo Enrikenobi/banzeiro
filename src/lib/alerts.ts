@@ -41,6 +41,7 @@ export function droughtLimit(s: Series): number | null {
 
 /** Compara a última cota com as regras. `active` são os avisos já dados e ainda valendo. */
 export function evaluate(st: Station, s: Series, active: Set<Kind>, today: number): { fire: Alert[]; on: Kind[]; off: Kind[] } {
+  if (st.dammed) return { fire: [], on: [], off: [] };
   const none = { fire: [], on: [], off: [] };
   const day = lastDay(s), cm = at(s, day);
   if (cm === null || today - day > FRESH_DAYS) return none;

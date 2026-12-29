@@ -35,9 +35,10 @@ const LABEL: Record<string, ["left" | "top" | "bottom" | "right", [number, numbe
 const NAMES: [string, number, number, number, string][] = [
   ["Rio Negro", -1.95, -62.35, 36, "n"], ["Rio Solimões", -3.05, -64.2, 24, "b"], ["Rio Amazonas", -2.05, -55.2, -12, "b"],
   ["Rio Madeira", -5.75, -61.0, -48, "b"], ["Rio Purus", -5.45, -63.3, -62, "b"], ["Rio Japurá", -1.65, -67.8, 14, "b"],
-  ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Javari", -4.78, -71.75, -20, "b"], ["Rio Uaupés", 1.0, -70.3, 20, "n"], ["Rio Sucunduri", -7.95, -58.7, 78, "n"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
+  ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Javari", -4.78, -71.75, -20, "b"], ["Rio Uaupés", 1.0, -70.3, 20, "n"], ["Rio Sucunduri", -7.95, -58.7, 78, "n"], ["Rio Jutaí", -4.95, -68.75, -48, "n"], ["Rio Içá", -2.55, -69.0, -12, "b"], ["Rio Içana", 1.55, -68.75, 24, "n"],
+  ["Rio Tarauacá", -8.1, -70.75, -55, "b"], ["Rio Uatumã", -1.85, -57.95, 22, "n"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
 ];
-const FULL: [[number, number], [number, number]] = [[-8.9, -73.1], [0.9, -55.4]];
+const FULL: [[number, number], [number, number]] = [[-8.9, -73.1], [1.5, -55.4]];
 const MEETING: [[number, number], [number, number]] = [[-3.4, -60.7], [-2.85, -59.6]];
 
 const stateAt = (s: MapStation, i: number): State => {

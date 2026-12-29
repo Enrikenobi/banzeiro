@@ -6,8 +6,9 @@ def y(a,z):return int((1-math.asinh(math.tan(math.radians(a)))/math.pi)/2*2**z)
 def fx(l,z):return (l+180)/360*2**z
 def fy(a,z):return (1-np.arcsinh(np.tan(np.radians(a)))/math.pi)/2*2**z
 W={"Ucayali","Marañón","Caquetá","Japurá","Branco","Purús","Amazonas","Juruá","Madeira","Putumayo","Napo","Javari","Meta","Orinoco","Jiparaná","Guaporé","Mamoré","Beni","Madre de Dios"}
-K={"Negro","Guainía","Uaupés","Unini","Jutaí","Coari","Casiquiare"}
-C={"Xingu","Tapajós","Trombetas","Jari","Jamanxim","Iriri","Nhamundá","Maicuru","Aripuanã","Essequibo","Courantyne","Corantijn","Kabalebo","Litani","Maroni","Suriname","Amapari","Ventuari","Caroní","Araguaia","Tocantins","Teles Pires","Juruena","Culuene","Rio das Mortes"}
+# "Nhamundá" nesta base é, na verdade, o traçado do Uatumã.
+K={"Nhamundá","Negro","Guainía","Uaupés","Unini","Jutaí","Coari","Casiquiare"}
+C={"Xingu","Tapajós","Trombetas","Jari","Jamanxim","Iriri","Maicuru","Aripuanã","Essequibo","Courantyne","Corantijn","Kabalebo","Litani","Maroni","Suriname","Amapari","Ventuari","Caroní","Araguaia","Tocantins","Teles Pires","Juruena","Culuene","Rio das Mortes"}
 pts=[[],[],[]]
 def add(k,l):
   for a,b in zip(l,l[1:]):

@@ -1,4 +1,4 @@
--- Estações do Madeira, do Purus, do Juruá, do Japurá, do Javari, do Uaupés e do Sucunduri, e as novas de Tefé e Coari. Rodar no Neon antes de publicar a versão que as mostra; pode repetir.
+-- Estações do Madeira, do Purus, do Juruá, do Japurá, do Javari, do Uaupés, do Sucunduri, do Jutaí, do Içá, do Içana, do Tarauacá e do Uatumã, e as novas de Tefé e Coari. Rodar no Neon antes de publicar a versão que as mostra; pode repetir.
 INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
  ('15400000','porto-velho','Porto Velho (RO)','madeira',-8.7483,-63.9169,13),
  ('15630000','humaita','Humaitá','madeira',-7.5028,-63.0183,14),
@@ -24,5 +24,10 @@ INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
  ('13150003','coari','Coari','solimoes',-4.0856,-63.0833,34),
  ('14260000','uaracu','Uaraçu','uaupes',0.4769,-69.1281,35),
  ('14280001','taraqua','Taraquá','uaupes',0.1303,-68.5386,36),
- ('15910000','sucunduri','Sucunduri (Apuí)','sucunduri',-6.7956,-59.0422,37)
+ ('15910000','sucunduri','Sucunduri (Apuí)','sucunduri',-6.7956,-59.0422,37),
+ ('12240000','porto-seguro','Porto Seguro (Jutaí)','jutai',-3.3372,-67.4917,38),
+ ('11444900','ipiranga-novo','Ipiranga Novo','ica',-2.9297,-69.6931,39),
+ ('14230000','missao-icana','Missão Içana','icana',1.0744,-67.5947,40),
+ ('12680000','envira','Envira','tarauaca',-7.4281,-70.0225,41),
+ ('16100000','cachoeira-morena','Cachoeira Morena','uatuma',-2.1061,-59.3442,42)
 ON CONFLICT (code) DO NOTHING;

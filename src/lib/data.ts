@@ -53,7 +53,7 @@ const withUpstream = async (station: Station) => {
   const [own, ...rest] = await getAll([station, ...up]);
   return [station, own.series, rest] as const;
 };
-export const getForecast = cache(async (station: Station) => forecast(...(await withUpstream(station))));
+export const getForecast = cache(async (station: Station) => (station.dammed ? null : forecast(...(await withUpstream(station)))));
 
 const cachedOni = unstable_cache(async (): Promise<[number, number][]> => {
   const rows = await query<{ month: number; value: number }>(`SELECT month, value FROM oni`);
@@ -65,6 +65,7 @@ const getOni = cache(async (): Promise<Oni> => {
   return new Map(await cachedOni());
 });
 export const getOutlook = cache(async (station: Station) => {
+  if (station.dammed) return null;
   const [args, oni] = await Promise.all([withUpstream(station), getOni()]);
   return outlook(...args, oni);
 });

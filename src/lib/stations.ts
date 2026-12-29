@@ -1,5 +1,5 @@
 /** Na ordem em que aparecem nas listas. */
-export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua", "japura", "javari", "uaupes", "sucunduri"] as const;
+export const RIVERS = ["negro", "solimoes", "amazonas", "madeira", "purus", "jurua", "japura", "javari", "uaupes", "sucunduri", "jutai", "ica", "icana", "tarauaca", "uatuma"] as const;
 export type River = (typeof RIVERS)[number];
 export const MAIN_RIVERS: River[] = ["negro", "solimoes", "amazonas"];
 export type Station = {
@@ -14,6 +14,8 @@ export type Station = {
   weekly?: boolean;
   /** Sem leitura automática que sirva: só a série histórica, que a ANA publica com meses de atraso. */
   manual?: boolean;
+  /** Logo abaixo de barragem: o nível segue a operação da usina, então não há previsão nem alerta. */
+  dammed?: boolean;
   /** Estações rio acima usadas na previsão, da mais perto à mais longe. */
   upstream?: string[];
 };
@@ -61,6 +63,14 @@ export const STATIONS: Station[] = [
   { code: "14280001", slug: "taraqua", name: "Taraquá", river: "uaupes", lat: 0.1303, lng: -68.5386, upstream: ["uaracu"] },
   // Na ANA, "Santarém Sucunduri". Fica no município de Apuí, longe da sede.
   { code: "15910000", slug: "sucunduri", name: "Sucunduri (Apuí)", river: "sucunduri", lat: -6.7956, lng: -59.0422 },
+  // Rios que só têm a régua anotada, com meses de atraso. No Jutaí, Porto Seguro é a série sem mudança de zero:
+  // a de Colocação Caxias Novo (12100000) fica 9 m acima entre 2016 e 2022. Em Envira, o zero mudou cerca de 3 m entre 2015 e 2017.
+  { code: "12240000", slug: "porto-seguro", name: "Porto Seguro (Jutaí)", river: "jutai", lat: -3.3372, lng: -67.4917, manual: true },
+  { code: "11444900", slug: "ipiranga-novo", name: "Ipiranga Novo", river: "ica", lat: -2.9297, lng: -69.6931, manual: true },
+  { code: "14230000", slug: "missao-icana", name: "Missão Içana", river: "icana", lat: 1.0744, lng: -67.5947, manual: true },
+  { code: "12680000", slug: "envira", name: "Envira", river: "tarauaca", lat: -7.4281, lng: -70.0225, since: "2017-01-01", manual: true },
+  // Abaixo de Balbina. A mesma vazão marca cotas cada vez menores desde 2012: só os anos recentes servem de comparação.
+  { code: "16100000", slug: "cachoeira-morena", name: "Cachoeira Morena", river: "uatuma", lat: -2.1061, lng: -59.3442, since: "2016-01-01", dammed: true },
 ];
 
 /** Nome curto, para listas e mapas apertados. */

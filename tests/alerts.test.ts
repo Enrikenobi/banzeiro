@@ -41,6 +41,11 @@ describe("Regras dos alertas", () => {
     const s = serie(end);
     expect(evaluate(weekly, s, new Set(), s.v.length - 1).fire).toMatchObject([{ kind: "rise" }]);
   });
+  it("não avisa em estação abaixo de barragem", () => {
+    const s = serie([...Array.from({ length: 6 }, () => 1500), 1500, 1500]);
+    expect(evaluate(stationBySlug("tabatinga")!, s, new Set(), s.v.length - 1).fire).not.toEqual([]);
+    expect(evaluate(stationBySlug("cachoeira-morena")!, s, new Set(), s.v.length - 1).fire).toEqual([]);
+  });
   it("avisa seca severa nas 10% piores mínimas, exige confirmação e rearma ao subir 30 cm", () => {
     const limit = droughtLimit(serie([]))!;
     expect(limit).toBe(1600);

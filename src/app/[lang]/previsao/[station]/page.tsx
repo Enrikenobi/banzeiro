@@ -30,6 +30,7 @@ export default async function Page({ params }: P) {
   const now = today(s);
   const drought = droughtLimit(s);
   const head = <StationHead {...{ lang, t, f, station }} series={s} section="previsao" title={c.title} text={c.intro} />;
+  if (station.dammed) return <>{head}<div className="wrap"><p className="note">{t.dammed}</p></div></>;
   if (s.v.length && daysSince(lastDay(s)) > HORIZON) return <>{head}<div className="wrap"><p className="note" role="note">{fill(t.stale, { date: f.long(lastDay(s)) })} {station.manual && t.manual}</p></div></>;
   // A conta pede as cotas de 7 e de 20 dias antes: depois de uma falha da estação, a previsão volta sozinha.
   if (!fc) return <>{head}<div className="wrap"><p className="note">{!s.v.length ? t.noData : near(s, lastDay(s) - 7, 1) === null || near(s, lastDay(s) - 20, 3) === null ? t.gapRecent : t.notEnough}</p></div></>;

@@ -20,6 +20,11 @@ const TONE: Record<River, { bg: string; ink: string; line: string }> = {
   javari: { bg: "#A18A5C", ink: "#1C0E06", line: "#C0AB80" },
   uaupes: { bg: "#4B2B1D", ink: "#FFFFFF", line: "#7C4D37" },
   sucunduri: { bg: "#40301F", ink: "#FFFFFF", line: "#6E5638" },
+  jutai: { bg: "#452A1E", ink: "#FFFFFF", line: "#6E4C38" },
+  ica: { bg: "#B98A50", ink: "#1C0E06", line: "#8A5F33" },
+  icana: { bg: "#4A2A22", ink: "#FFFFFF", line: "#7A4C40" },
+  tarauaca: { bg: "#B0834E", ink: "#1C0E06", line: "#8A5F33" },
+  uatuma: { bg: "#3B2E26", ink: "#FFFFFF", line: "#6A574A" },
 };
 const load = (name: string) => readFile(join(process.cwd(), "assets", name));
 let kept: Promise<[Buffer, Buffer, Buffer, Buffer, string]> | undefined;

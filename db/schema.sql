@@ -59,7 +59,12 @@ INSERT INTO stations (code, slug, name, river, lat, lng, sort) VALUES
  ('13150003','coari','Coari','solimoes',-4.0856,-63.0833,34),
  ('14260000','uaracu','Uaraçu','uaupes',0.4769,-69.1281,35),
  ('14280001','taraqua','Taraquá','uaupes',0.1303,-68.5386,36),
- ('15910000','sucunduri','Sucunduri (Apuí)','sucunduri',-6.7956,-59.0422,37)
+ ('15910000','sucunduri','Sucunduri (Apuí)','sucunduri',-6.7956,-59.0422,37),
+ ('12240000','porto-seguro','Porto Seguro (Jutaí)','jutai',-3.3372,-67.4917,38),
+ ('11444900','ipiranga-novo','Ipiranga Novo','ica',-2.9297,-69.6931,39),
+ ('14230000','missao-icana','Missão Içana','icana',1.0744,-67.5947,40),
+ ('12680000','envira','Envira','tarauaca',-7.4281,-70.0225,41),
+ ('16100000','cachoeira-morena','Cachoeira Morena','uatuma',-2.1061,-59.3442,42)
 ON CONFLICT (code) DO NOTHING;
 -- Alertas no celular. "app_keys" guarda o par de chaves das notificações, criado pelo próprio site.
 CREATE TABLE IF NOT EXISTS app_keys (name text PRIMARY KEY, value text NOT NULL);

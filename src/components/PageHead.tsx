@@ -29,7 +29,7 @@ export function StationHead({ lang, t, f, station, series, section, title, text 
 }) {
   const now = today(series), days = now ? daysSince(now.day) : 0;
   return (
-    <PageHead title={title} text={text} river={station.river} rule={now && <Rule now={now} from={yearOf(series.start)} t={t} f={f} />} foot={<StationRow lang={lang} t={t} section={section} station={station} />} tabs={<SectionTabs lang={lang} section={section} slug={station.slug} />}>
+    <PageHead title={title} text={text} river={station.river} rule={now && <Rule now={now} from={yearOf(series.start)} short={station.dammed} t={t} f={f} />} foot={<StationRow lang={lang} t={t} section={section} station={station} />} tabs={<SectionTabs lang={lang} section={section} slug={station.slug} />}>
       <div className="band-station">
         <StationNav lang={lang} section={section} slug={station.slug} />
         {now && <TopLevel watch=".band-now" items={[[shortName(station), f.m(now.cm)]]} />}
@@ -60,11 +60,11 @@ function StationRow({ lang, t, section, station }: { lang: Lang; t: Dict; sectio
 }
 
 /** A régua da estação deitada: da menor à maior cota já medida, com a água até o nível de hoje. */
-function Rule({ now, from, t, f }: { now: Today; from: number; t: Dict; f: Fmt }) {
+function Rule({ now, from, short, t, f }: { now: Today; from: number; short?: boolean; t: Dict; f: Fmt }) {
   const lo = Math.floor(now.recordMin.min / 100), hi = Math.ceil(now.recordMax.max / 100);
   const at = (cm: number) => `${((cm / 100 - lo) / Math.max(1, hi - lo)) * 100}%`;
-  // Com menos de 10 anos de medição, o menor e o maior valor ainda não são recordes do rio.
-  const [low, high] = now.state === "none" ? [fill(t.home.sinceLow, { y: from }), fill(t.home.sinceHigh, { y: from })] : [t.home.recordLow, t.home.recordHigh];
+  // Com menos de 10 anos de medição, ou só com os anos comparáveis abaixo da barragem, o menor e o maior valor ainda não são recordes do rio.
+  const [low, high] = short || now.state === "none" ? [fill(t.home.sinceLow, { y: from }), fill(t.home.sinceHigh, { y: from })] : [t.home.recordLow, t.home.recordHigh];
   const ends = [[low, now.recordMin.min, yearOf(now.recordMin.minDay)], [high, now.recordMax.max, yearOf(now.recordMax.maxDay)]] as const;
   return (
     <div className="rule">
