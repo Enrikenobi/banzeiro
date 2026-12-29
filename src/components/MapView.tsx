@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { fill, formatter } from "@/i18n/format";
 import type { State } from "@/lib/analysis";
-import type { River } from "@/lib/stations";
+import { RIVERS, type River } from "@/lib/stations";
 import { LATE } from "@/lib/late";
 import { RIVER } from "./ticks";
 
@@ -23,18 +23,21 @@ export type MapStation = {
 const DAYS = 365;
 const ORDER = ["sao-gabriel", "tapuruquara", "barcelos", "manaus", "tabatinga", "fonte-boa", "itapeua", "manacapuru", "careiro", "itacoatiara", "parintins", "obidos"];
 
+/** Primeiro as calhas principais; as outras vêm na ordem de stations.ts. */
+const place = (slug: string) => { const i = ORDER.indexOf(slug); return i < 0 ? ORDER.length : i; };
+
 /** Posição dos rótulos onde as estações ficam juntas. */
 const LABEL: Record<string, ["left" | "top" | "bottom" | "right", [number, number]]> = {
   manaus: ["top", [0, -42]], manacapuru: ["left", [-8, -20]], careiro: ["bottom", [14, 4]], barcelos: ["top", [10, -42]],
   tapuruquara: ["bottom", [0, 4]], "sao-gabriel": ["top", [0, -42]], itapeua: ["bottom", [0, 4]], tabatinga: ["bottom", [14, 4]],
   parintins: ["bottom", [0, 4]], obidos: ["top", [0, -42]], itacoatiara: ["bottom", [16, 4]], "fonte-boa": ["left", [-10, -22]],
 };
-const RIVERS: [string, number, number, number, string][] = [
+const NAMES: [string, number, number, number, string][] = [
   ["Rio Negro", -1.95, -62.35, 36, "n"], ["Rio Solimões", -3.05, -64.2, 24, "b"], ["Rio Amazonas", -2.05, -55.2, -12, "b"],
   ["Rio Madeira", -5.75, -61.0, -48, "b"], ["Rio Purus", -5.45, -63.3, -62, "b"], ["Rio Japurá", -1.65, -67.8, 14, "b"],
   ["Rio Juruá", -4.6, -66.9, -58, "b"], ["Rio Branco", 0.6, -61.5, -78, "b"], ["Rio Tapajós", -3.9, -55.75, -55, "c"],
 ];
-const FULL: [[number, number], [number, number]] = [[-4.5, -70], [0, -55.4]];
+const FULL: [[number, number], [number, number]] = [[-8.9, -71.9], [0.2, -55.4]];
 const MEETING: [[number, number], [number, number]] = [[-3.4, -60.7], [-2.85, -59.6]];
 
 const stateAt = (s: MapStation, i: number): State => {
@@ -60,7 +63,7 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
   // null: mostra a última leitura de cada estação. Número: um dia da linha do tempo.
   const [i, setI] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const list = useMemo(() => [...stations].sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug)), [stations]);
+  const list = useMemo(() => [...stations].sort((a, b) => place(a.slug) - place(b.slug)), [stations]);
   const cur = stations.find((s) => s.slug === sel) ?? stations[0];
 
   useEffect(() => {
@@ -86,12 +89,14 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
       }
       const near = { bounds: [[-5.9, -71], [1.3, -54.1]] as [[number, number], [number, number]], minZoom: 7, maxZoom: 12, minNativeZoom: 8, maxNativeZoom: 9, zIndex: 2 };
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", near).addTo(m);
+      // Faixa sul, com o Madeira, o Purus e o Juruá (scripts/mapa/sul.py).
+      L.tileLayer("/mapa/{z}/{x}/{y}.webp", { ...near, bounds: [[-9.7, -73.8], [-6.4, -57]] }).addTo(m);
       L.tileLayer("/mapa/{z}/{x}/{y}.webp", { bounds: [[-3.864, -61.523], [-2.4602, -59.063]], minZoom: 10, maxZoom: 12, maxNativeZoom: 11, zIndex: 3 }).addTo(m);
       lines.then((geo) => geo && map.current === m && L.geoJSON(geo, {
         interactive: false,
         style: (x) => (x!.properties.k === "land" ? { color: "#2C5B48", weight: 1.4, opacity: 0.55, fill: false } : { color: "#2C5B48", weight: 1, opacity: 0.4, dashArray: "2 5" }),
       }).addTo(m));
-      for (const [name, lat, lng, deg, k] of RIVERS)
+      for (const [name, lat, lng, deg, k] of NAMES)
         L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: `river-name rn-${k}`, iconSize: [0, 0], html: `<span style="transform:translate(-50%,-50%) rotate(${deg}deg)">${name}</span>` }) }).addTo(m);
       for (const s of stations) {
         const icon = L.divIcon({ className: "pin-wrap", iconSize: [44, 48], iconAnchor: [22, 44], html: `<svg class="pin-stem" width="1" height="1"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg><span class="pin"><i style="background:${RIVER[s.river]}"></i></span>` });
@@ -104,9 +109,9 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
       const spread = () => {
         const at = (slug: string) => m.latLngToContainerPoint(markers.current.get(slug)!.getLatLng());
         const hub = at("manaus");
-        for (const [slug, dx] of [["manacapuru", -23], ["careiro", 23]] as const) {
+        for (const [slug, dx, dy] of [["manacapuru", -23, 50], ["careiro", m.getZoom() < 5.75 ? 23 : 38, m.getZoom() < 5.75 ? 50 : 16]] as const) {
           const mk = markers.current.get(slug)!, p = at(slug), node = mk.getElement()!;
-          const [x, y] = Math.abs(p.x - hub.x) < 46 ? [hub.x + dx - p.x, hub.y + 50 - p.y] : [0, 0];
+          const [x, y] = Math.abs(p.x - hub.x) < 46 ? [hub.x + dx - p.x, hub.y + dy - p.y] : [0, 0];
           node.style.marginLeft = `${x - 22}px`; node.style.marginTop = `${y - 44}px`;
           node.classList.toggle("moved", x !== 0);
           const line = node.querySelector("line")!, dot = node.querySelector("circle")!;
@@ -116,7 +121,7 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
           tip.options.offset = L.point(ox + x, oy + y); tip.update();
         }
       };
-      const zoomed = () => { el.current?.classList.toggle("far", m.getZoom() < 6.25); if (!markers.current.get("manaus")?.getElement()) return; spread(); markers.current.forEach((mk) => mk.getTooltip()!.update()); };
+      const zoomed = () => { el.current?.classList.toggle("far", m.getZoom() < 6.25); el.current?.classList.toggle("farther", m.getZoom() < 5.75); if (!markers.current.get("manaus")?.getElement()) return; spread(); markers.current.forEach((mk) => mk.getTooltip()!.update()); };
       // No computador, a roda do mouse só aproxima depois de um clique no mapa, para não prender a rolagem da página.
       m.on("click", () => m.scrollWheelZoom.enable());
       m.on("mouseout", () => m.scrollWheelZoom.disable());
@@ -175,6 +180,12 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
     if (m && !m.getBounds().pad(-0.08).contains([s.lat, s.lng])) m.panTo([s.lat, s.lng], { animate: !still() });
   };
   const fly = (b: typeof FULL) => map.current?.[still() ? "fitBounds" : "flyToBounds"](b, still() ? undefined : { duration: 1.4, padding: [12, 12] });
+  /** Enquadra as estações do rio escolhido e abre a primeira com leitura recente. */
+  const toRiver = (r: River) => {
+    const own = stations.filter((s) => s.river === r), lat = own.map((s) => s.lat), lng = own.map((s) => s.lng);
+    setSel((own.find((s) => s.now && !old(s)) ?? own[0]).slug);
+    fly([[Math.min(...lat) - 0.5, Math.min(...lng) - 0.5], [Math.max(...lat) + 0.8, Math.max(...lng) + 0.5]]);
+  };
   const day = end - DAYS + 1 + (i ?? DAYS - 1);
   const cv = view(cur);
 
@@ -186,6 +197,10 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
           <div className="map-jump">
             <button type="button" onClick={() => fly(FULL)}>{t.map.basin}</button>
             <button type="button" onClick={() => { setSel("manaus"); fly(MEETING); }}>{t.map.meeting}</button>
+            <select aria-label={t.map.pick} value="" onChange={(e) => toRiver(e.target.value as River)}>
+              <option value="" disabled>{t.map.pick}</option>
+              {RIVERS.map((r) => <option key={r} value={r}>{t.river[r]}</option>)}
+            </select>
           </div>
         </div>
         <div className="timeline">

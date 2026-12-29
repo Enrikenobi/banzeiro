@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { dicts, type Lang } from "@/i18n";
 import { formatter } from "@/i18n/format";
+import { RIVERS, type River } from "@/lib/stations";
 import { MAX_CUSTOM_RULES, type CustomDir, type CustomRule } from "@/lib/alerts";
 import { clearAlerts, claim, currentSub, readAlerts, readRules, saveSub } from "./alertsClient";
 
@@ -9,7 +10,7 @@ import { clearAlerts, claim, currentSub, readAlerts, readRules, saveSub } from "
 const ownerCode = () => location.hash.match(/^#dono=([\w-]{20,})$/)?.[1];
 const OWNER = { ok: "Pronto. Este aparelho recebe um aviso se a coleta falhar.", bad: "Este link já foi usado ou não vale mais.", first: "Toque em Ligar alertas para receber também o aviso de falha da coleta." };
 
-type Row = { slug: string; name: string; note: string; nowCm: number | null };
+type Row = { slug: string; name: string; river: River; note: string; nowCm: number | null };
 type State = "loading" | "unsupported" | "ios" | "denied" | "off" | "on";
 
 export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
@@ -90,21 +91,21 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
       {state === "on" && <p className="alerts-on"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{t.onState}</p>}
       <fieldset disabled={!can || busy}>
         <legend>{t.choose}</legend>
-        <ul>
-          {rows.map((r) => (
+        {RIVERS.map((river) => <div key={river}><h3>{dicts[lang].river[river]}</h3><ul>
+          {rows.filter((r) => r.river === river).map((r) => (
             <li key={r.slug}><label className="alert-row">
               <input type="checkbox" checked={pick.includes(r.slug)} onChange={(e) => { setMsg(""); setPick(e.target.checked ? [...pick, r.slug] : pick.filter((x) => x !== r.slug)); }} />
               <span><b>{r.name}</b><small>{r.note}</small></span>
             </label></li>
           ))}
-        </ul>
+        </ul></div>)}
       </fieldset>
       <fieldset className="custom-alerts" disabled={!can || busy}>
         <legend>{t.customT}</legend>
         <p className="sub">{t.customLead}</p>
         <div className="custom-add">
           <select aria-label={dicts[lang].station} value={rSlug} onChange={(e) => setRSlug(e.target.value)}>
-            {rows.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}
+            {RIVERS.map((river) => <optgroup key={river} label={dicts[lang].river[river]}>{rows.filter((r) => r.river === river).map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}</optgroup>)}
           </select>
           <select aria-label={t.customT} value={rDir} onChange={(e) => setRDir(e.target.value as CustomDir)}>
             <option value="above">{t.customDir.above}</option>

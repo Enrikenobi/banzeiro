@@ -22,7 +22,7 @@ export function health(jobs: Job[], last: Last[], now = Date.now()): Health {
   };
   if (late("porto", NEGRO.code)) problems.push(`Porto de Manaus: nenhuma coleta deu certo nas últimas ${LIMIT.porto} horas`);
   for (const key of ["live", "history"] as const) {
-    const names = STATIONS.filter((s) => late(key, s.code)).map((s) => s.name);
+    const names = STATIONS.filter((s) => !(key === "live" && s.manual) && late(key, s.code)).map((s) => s.name);
     const what = key === "live" ? `ANA, leituras automáticas: sem coleta há mais de ${LIMIT.live} horas` : `ANA, série histórica: sem coleta há mais de ${LIMIT.history / 24} dias`;
     if (names.length) problems.push(`${what} em ${names.join(", ")}`);
   }

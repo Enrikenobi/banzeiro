@@ -4,7 +4,7 @@ import type { Fmt } from "@/i18n/format";
 /** Os valores ficam no CSS, um para o modo claro e outro para o escuro. */
 export const COLORS = { main: "var(--c-main)", red: "var(--c-red)", green: "var(--c-green)", ochre: "var(--c-ochre)", negro: "var(--c-negro)", solimoes: "var(--c-solimoes)", band: "var(--c-band)" };
 /** Cor de cada rio em gráficos e marcadores. */
-export const RIVER = { negro: "var(--r-negro)", solimoes: "var(--r-solimoes)", amazonas: "var(--r-amazonas)" };
+export const RIVER = { negro: "var(--r-negro)", solimoes: "var(--r-solimoes)", amazonas: "var(--r-amazonas)", madeira: "var(--r-madeira)", purus: "var(--r-purus)", jurua: "var(--r-jurua)" };
 /** Anos na comparação: o atual na cor do rio, a maior cheia em azul e a maior seca em vermelho. */
 export const SLOTS = ["", COLORS.main, COLORS.red, COLORS.green];
 

@@ -20,10 +20,12 @@ export default async function Page({ params }: P) {
   const { lang, t, f } = await pageLang(params);
   const a = t.alerts;
   const [all, past] = await Promise.all([getAll(), hasDb() ? recent() : []]);
-  const rows = all.map(({ station: s, series }) => {
+  // Sem leitura automática a cota chega meses depois: não há o que avisar.
+  const rows = all.filter((x) => !x.station.manual).map(({ station: s, series }) => {
     const limit = riseLimit(series), drought = droughtLimit(series), nowCm = series.v.length ? at(series, lastDay(series)) : null;
-    return { slug: s.slug, name: s.name, nowCm, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
-  });
+    return { slug: s.slug, name: s.name, river: s.river, nowCm, note: [s.flood && fill(a.noteFlood, { v: f.m(s.flood) }), drought !== null && fill(a.noteDrought, { v: f.m(drought) }), limit && fill(a.noteRise, { v: f.diff(limit) })].filter(Boolean).join(" ") };
+    // Histórico curto demais para qualquer limite: a estação não teria o que avisar.
+  }).filter((x) => x.note);
   return (
     <>
       <PageHead title={a.title} text={a.intro} />
