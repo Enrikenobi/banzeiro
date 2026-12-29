@@ -5,11 +5,12 @@ import { today, type Today } from "@/lib/analysis";
 import { yearOf, type Series } from "@/lib/series";
 import { RIVERS, shortName, stationsOf, type Station } from "@/lib/stations";
 import { daysSince, LATE } from "@/lib/late";
+import { SectionTabs } from "./SectionTabs";
 import { StationNav } from "./StationNav";
 import { TopLevel } from "./TopLevel";
 
 /** Topo das páginas internas. Nas de estação, a água do rio e a régua com o nível de hoje. */
-export function PageHead({ title, text, river, rule, foot, children }: { title: string; text?: React.ReactNode; river?: string; rule?: React.ReactNode; foot?: React.ReactNode; children?: React.ReactNode }) {
+export function PageHead({ title, text, river, rule, foot, tabs, children }: { title: string; text?: React.ReactNode; river?: string; rule?: React.ReactNode; foot?: React.ReactNode; tabs?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className={`band band-${river ?? "mata"} ${children ? "band-st" : ""}`}>
       <div className="band-in">
@@ -18,6 +19,7 @@ export function PageHead({ title, text, river, rule, foot, children }: { title: 
       </div>
       {foot}
       {rule}
+      {tabs}
     </div>
   );
 }
@@ -27,7 +29,7 @@ export function StationHead({ lang, t, f, station, series, section, title, text 
 }) {
   const now = today(series), days = now ? daysSince(now.day) : 0;
   return (
-    <PageHead title={title} text={text} river={station.river} rule={now && <Rule now={now} t={t} f={f} />} foot={<StationRow lang={lang} t={t} section={section} station={station} />}>
+    <PageHead title={title} text={text} river={station.river} rule={now && <Rule now={now} t={t} f={f} />} foot={<StationRow lang={lang} t={t} section={section} station={station} />} tabs={<SectionTabs lang={lang} section={section} slug={station.slug} />}>
       <div className="band-station">
         <StationNav lang={lang} section={section} slug={station.slug} />
         {now && <TopLevel watch=".band-now" items={[[shortName(station), f.m(now.cm)]]} />}

@@ -6,6 +6,7 @@ import { dicts, LANGS, LOCALE, type Lang } from "@/i18n";
 import { GitHub, REPO } from "./GitHub";
 import { InstallRow, ShareRow } from "./AppActions";
 import { Lettering } from "./Lettering";
+import { openSheet, Sheet } from "./Sheet";
 import { setTheme, syncTheme, useDark, useTheme, type Theme } from "./theme";
 
 type Key = "" | "historico" | "comparar" | "estatisticas" | "previsao" | "mapa" | "alertas" | "sobre";
@@ -51,23 +52,7 @@ export function Header({ lang }: { lang: Lang }) {
   useEffect(() => { if (path) { sheet.current?.close(); syncTheme(); } }, [path]);
   // A tela nova entra pelo lado para onde a aba fica.
   const aim = (k: Key) => { document.documentElement.dataset.dir = ORDER.indexOf(k) < ORDER.indexOf(here) ? "back" : "next"; };
-  const show = () => { sheet.current!.style.translate = ""; sheet.current?.showModal(); setOpen(true); };
-
-  // Arrastar o menu para baixo fecha.
-  const drag = useRef<{ y: number; d: number } | null>(null);
-  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, d: 0 }; sheet.current!.style.transition = "none"; e.currentTarget.setPointerCapture(e.pointerId); };
-  const onMove = (e: React.PointerEvent) => {
-    if (!drag.current || !sheet.current) return;
-    drag.current.d = Math.max(0, e.clientY - drag.current.y);
-    sheet.current.style.translate = `0 ${drag.current.d}px`;
-  };
-  const onUp = () => {
-    if (!drag.current || !sheet.current) return;
-    sheet.current.style.transition = "";
-    // Se fechou, o menu continua descendo de onde o dedo soltou.
-    if (drag.current.d > 90) sheet.current.close(); else sheet.current.style.translate = "";
-    drag.current = null;
-  };
+  const show = () => { openSheet(sheet.current); setOpen(true); };
 
   const langs = (
     <div className="langs" role="group" aria-label={t.nav.language}>
@@ -106,9 +91,7 @@ export function Header({ lang }: { lang: Lang }) {
         <button type="button" onClick={show} aria-haspopup="dialog" aria-expanded={open} data-on={!TABS.includes(here) || undefined}><span className="tab-pill"><Icon k="more" /></span>{t.app.more}</button>
       </nav>
 
-      <dialog ref={sheet} className="sheet" aria-label={t.app.more} onClose={() => setOpen(false)} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
-        <div className="sheet-in">
-          <div className="grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i /></div>
+      <Sheet ref={sheet} label={t.app.more} onClose={() => setOpen(false)}>
           <ul className="rows">
             {(["historico", "comparar", "estatisticas", "sobre"] as Key[]).map((k) => <li key={k}><Link href={href(k)} aria-current={here === k ? "page" : undefined} onClick={() => { aim(k); if (here === k) sheet.current?.close(); }}><Icon k={k} />{label[k]}</Link></li>)}
             <li><ShareRow t={t} /></li>
@@ -124,8 +107,7 @@ export function Header({ lang }: { lang: Lang }) {
             {LANGS.map((l) => <Link key={l} href={`/${l}${rest}`} lang={LOCALE[l]} hrefLang={LOCALE[l]} aria-current={l === lang ? "true" : undefined} onClick={() => setLang(l)}>{dicts[l].langName}</Link>)}
           </div>
           <button type="button" className="sheet-x" onClick={() => sheet.current?.close()}>{t.app.close}</button>
-        </div>
-      </dialog>
+      </Sheet>
     </>
   );
 }

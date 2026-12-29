@@ -15,7 +15,7 @@ export const pt = {
   nav: { home: "Hoje", history: "Histórico", compare: "Comparar", stats: "Estatísticas", forecast: "Previsão", map: "Mapa", about: "Dados e método", menu: "Menu", language: "Idioma", skip: "Ir para o conteúdo" },
   app: { look: "Aparência", looks: { auto: "Automática", light: "Clara", dark: "Escura" }, darkMode: "Modo escuro", code: "Código no GitHub", license: "Livre para usar e mudar, com licença MIT.", more: "Mais", install: "Instalar o app", installText: "Fica na tela inicial e abre até sem internet.", installIos: "Toque em Compartilhar e depois em “Adicionar à Tela de Início”.", share: "Compartilhar", copied: "Link copiado", offline: "Sem internet. Estas são as últimas leituras salvas.", close: "Fechar" },
   river: { negro: "Rio Negro", solimoes: "Rio Solimões", amazonas: "Rio Amazonas", madeira: "Rio Madeira", purus: "Rio Purus", jurua: "Rio Juruá" },
-  station: "Estação",
+  station: "Estação", changeStation: "Trocar estação",
   state: { low: "Abaixo do normal", normal: "Dentro do normal", high: "Acima do normal", none: "Histórico curto" },
   flood: { flood: "Cota de inundação", severe: "Inundação severa", above: "Acima da cota de inundação", aboveSevere: "Acima da cota de inundação severa" },
   updated: "Leitura de {date}",

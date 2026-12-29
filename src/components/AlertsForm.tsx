@@ -18,6 +18,8 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
   const f = useMemo(() => formatter(lang), [lang]);
   const [state, setState] = useState<State>("loading");
   const [pick, setPick] = useState<string[]>(["manaus"]);
+  // Rios abertos na lista: os que já têm estação marcada.
+  const [open, setOpen] = useState<River[]>(["negro"]);
   const [rules, setRules] = useState<CustomRule[]>([]);
   const [rSlug, setRSlug] = useState(rows[0]?.slug ?? "manaus");
   const [rDir, setRDir] = useState<CustomDir>("above");
@@ -27,7 +29,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
   const [msg, setMsg] = useState("");
   useEffect(() => {
     const saved = readAlerts(), savedRules = readRules();
-    if (saved) setPick(saved);
+    if (saved) { setPick(saved); setOpen(RIVERS.filter((r) => rows.some((x) => x.river === r && saved.includes(x.slug)))); }
     if (savedRules.length) setRules(savedRules);
     if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -39,7 +41,7 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
       setState(on ? "on" : "off");
       if (code) setMsg(on ? await claim(code).then(() => OWNER.ok, () => OWNER.bad) : OWNER.first);
     }).catch(() => setState("off"));
-  }, []);
+  }, [rows]);
 
   const addRule = () => {
     setRErr(""); setMsg("");
@@ -89,16 +91,19 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
   return (
     <form className="alerts" onSubmit={(e) => { e.preventDefault(); save(); }}>
       {state === "on" && <p className="alerts-on"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{t.onState}</p>}
+      {!can && <p className="alerts-no" role="status">{t[state as "unsupported" | "ios" | "denied"]}</p>}
       <fieldset disabled={!can || busy}>
         <legend>{t.choose}</legend>
-        {RIVERS.map((river) => <div key={river}><h3>{dicts[lang].river[river]}</h3><ul>
-          {rows.filter((r) => r.river === river).map((r) => (
-            <li key={r.slug}><label className="alert-row">
-              <input type="checkbox" checked={pick.includes(r.slug)} onChange={(e) => { setMsg(""); setPick(e.target.checked ? [...pick, r.slug] : pick.filter((x) => x !== r.slug)); }} />
-              <span><b>{r.name}</b><small>{r.note}</small></span>
-            </label></li>
-          ))}
-        </ul></div>)}
+        {RIVERS.map((river) => { const own = rows.filter((r) => r.river === river), n = own.filter((r) => pick.includes(r.slug)).length; return (
+          <details key={river} className="alert-river" open={open.includes(river)} onToggle={(e) => { const on = e.currentTarget.open; setOpen((o) => (on === o.includes(river) ? o : on ? [...o, river] : o.filter((x) => x !== river))); }}>
+            <summary><h3>{dicts[lang].river[river]}</h3><span className={n ? "picked" : "sub"}>{n}/{own.length}</span></summary>
+            <ul>{own.map((r) => (
+              <li key={r.slug}><label className="alert-row">
+                <input type="checkbox" checked={pick.includes(r.slug)} onChange={(e) => { setMsg(""); setPick(e.target.checked ? [...pick, r.slug] : pick.filter((x) => x !== r.slug)); }} />
+                <span><b>{r.name}</b><small>{r.note}</small></span>
+              </label></li>
+            ))}</ul>
+          </details>); })}
       </fieldset>
       <fieldset className="custom-alerts" disabled={!can || busy}>
         <legend>{t.customT}</legend>
@@ -126,13 +131,13 @@ export function AlertsForm({ lang, rows }: { lang: Lang; rows: Row[] }) {
           </ul>
         )}
       </fieldset>
-      {can ? (
+      {can && (
         <div className="alerts-go">
           <p className="alerts-msg" role="status">{msg}</p>
           <button type="submit" className="btn" disabled={busy || state === "loading"}>{busy ? t.busy : state === "on" ? t.save : t.on}</button>
           {state === "on" && <button type="button" className="btn-plain" disabled={busy} onClick={stop}>{t.off}</button>}
         </div>
-      ) : <p className="alerts-no" role="status">{t[state as "unsupported" | "ios" | "denied"]}</p>}
+      )}
     </form>
   );
 }

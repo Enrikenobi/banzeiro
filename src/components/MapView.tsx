@@ -49,6 +49,8 @@ const stateAt = (s: MapStation, i: number): State => {
 const reading = (s: MapStation, i: number) => { for (let k = i; k >= 0 && k > i - 8; k--) if (s.track[k] !== null) return s.track[k]; return null; };
 const frac = (s: MapStation, i: number) => { const x = reading(s, i); return x === null ? null : (x - s.lo) / Math.max(1, s.hi - s.lo); };
 
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; stations: MapStation[]; end: number; todayDay?: number }) {
   // As imagens vêm junto com o HTML. Aqui, e não na página, para os links das outras telas não baixarem isso.
   preload("/mapa/previa.webp", { as: "image", fetchPriority: "high" });
@@ -100,7 +102,15 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
         L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: `river-name rn-${k}`, iconSize: [0, 0], html: `<span style="transform:translate(-50%,-50%) rotate(${deg}deg)">${name}</span>` }) }).addTo(m);
       for (const s of stations) {
         const icon = L.divIcon({ className: "pin-wrap", iconSize: [44, 48], iconAnchor: [22, 44], html: `<svg class="pin-stem" width="1" height="1"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg><span class="pin"><i style="background:${RIVER[s.river]}"></i></span>` });
-        const mk = L.marker([s.lat, s.lng], { icon, title: s.name, alt: s.name, keyboard: true }).addTo(m).on("click", () => setSel(s.slug));
+        const mk = L.marker([s.lat, s.lng], { icon, title: s.name, alt: s.name, keyboard: true }).addTo(m).on("click", (e) => {
+          // Com marcadores encostados, vale o que está mais perto do dedo, e não o que está por cima.
+          const { clientX: x, clientY: y } = e.originalEvent ?? {};
+          const away = (k: string) => { const r = markers.current.get(k)!.getElement()!.querySelector(".pin")!.getBoundingClientRect(); return Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 - y); };
+          setSel(x ? stations.reduce((a, b) => (away(b.slug) < away(a.slug) ? b : a), s).slug : s.slug);
+          // No celular, a ficha cobre o pé do mapa: um marcador que ficaria embaixo dela sobe.
+          const over = m.latLngToContainerPoint([s.lat, s.lng]).y - (m.getSize().y - 118);
+          if (over > 0 && matchMedia("(max-width: 860px)").matches) m.panBy([0, over], { animate: !still() });
+        });
         const [direction, offset] = LABEL[s.slug] ?? ["right", [6, -22]];
         mk.bindTooltip("", { permanent: true, direction, offset, className: "pin-label" });
         markers.current.set(s.slug, mk);
@@ -173,7 +183,6 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
   }, [playing]);
   useEffect(() => { if (playing && i === DAYS - 1) { setPlaying(false); setI(null); } }, [playing, i]);
 
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const choose = (s: MapStation) => {
     setSel(s.slug);
     const m = map.current;
@@ -202,6 +211,15 @@ export function MapView({ lang, stations, end, todayDay = end }: { lang: Lang; s
               {RIVERS.map((r) => <option key={r} value={r}>{t.river[r]}</option>)}
             </select>
           </div>
+          {/* No celular, a estação tocada aparece aqui mesmo, sem rolar até a ficha. */}
+          <Link className="map-peek" href={`/${lang}/historico/${cur.slug}`} prefetch={false}>
+            <span className="peek-name"><b>{cur.name}</b><small>{t.river[cur.river]}</small></span>
+            <span className="peek-now"><b>{cv.cm === null ? t.map.nodata : f.m(cv.cm)}</b>
+              {cv.cm !== null && <small>{age(cur) >= LATE ? <span className="late">{fill(t.daysAgo, { n: f.n(age(cur)) })}</span> : <><i className={`state-dot s-${cv.state}`} />{t.state[cv.state]}</>}</small>}
+            </span>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className="vh">{t.map.details}</span>
+          </Link>
         </div>
         <div className="timeline">
           <button type="button" className="btn play" onClick={() => { if (!playing && (i === null || i >= DAYS - 1)) setI(0); setPlaying(!playing); }}>
