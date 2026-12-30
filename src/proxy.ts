@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { OLD_HOST, SITE } from "./lib/site";
 
 const LANGS = ["pt", "en", "es", "zh"];
 
@@ -18,9 +19,14 @@ export function pickLang(saved: string | undefined, acceptLanguage: string | nul
   return wanted[0]?.lang ?? "pt";
 }
 
-/** Endereço sem idioma: usa a escolha guardada, depois o idioma do navegador, depois português. */
+/**
+ * Endereço antigo: leva à mesma página no oficial. O "matcher" deixa de fora a API e os arquivos, então a coleta,
+ * as notificações já ligadas e a verificação do Google continuam valendo no endereço antigo.
+ * Endereço sem idioma: usa a escolha guardada, depois o idioma do navegador, depois português.
+ */
 export function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
+  if (req.headers.get("host") === OLD_HOST) return NextResponse.redirect(`${SITE}${pathname}${search}`, 308);
   if (LANGS.includes(pathname.split("/")[1])) return NextResponse.next();
   const lang = pickLang(req.cookies.get("lang")?.value, req.headers.get("accept-language"));
   const url = req.nextUrl.clone();

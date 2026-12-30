@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://banzeiro-am.vercel.app"><img src="docs/capa.gif" width="880" alt="Página inicial: cena do Encontro das Águas com o Rio Negro e o Rio Solimões na altura real do dia, embarcações atravessando os dois rios, casa flutuante com pescador e a régua do porto entre os dois"></a>
+  <a href="https://banzeiroam.com.br"><img src="docs/capa.gif" width="880" alt="Página inicial: cena do Encontro das Águas com o Rio Negro e o Rio Solimões na altura real do dia, embarcações atravessando os dois rios, casa flutuante com pescador e a régua do porto entre os dois"></a>
 </p>
 
 <h1 align="center">Banzeiro</h1>
 
 <p align="center">
   O nível dos rios Negro e Solimões, todo dia, desde 1902.<br>
-  <a href="https://banzeiro-am.vercel.app"><b>banzeiro-am.vercel.app</b></a>
+  <a href="https://banzeiroam.com.br"><b>banzeiroam.com.br</b></a>
 </p>
 
 <p align="center">
@@ -145,11 +145,11 @@ O esperado nesta época é uma subida de <i>α</i><sub>7</sub> = 0,42 m. Então:
 
 <p align="center"><img src="docs/formulas/exemplo.png" width="360" alt="18,51 + 0,42 + 0,36 + 0,19 + 0,08 + 0,15 − 0,09 − 0,04 − 0,05 = 19,53 m"></p>
 
-Em 210 testes, o erro médio desse prazo foi de 10 cm, e a faixa provável ficou entre 19,38 e 19,68 m. Supor que o rio ficaria parado teria errado 53 cm. A página [Previsão](https://banzeiro-am.vercel.app/pt/previsao/manaus) mostra a mesma conta com os números do dia.
+Em 210 testes, o erro médio desse prazo foi de 10 cm, e a faixa provável ficou entre 19,38 e 19,68 m. Supor que o rio ficaria parado teria errado 53 cm. A página [Previsão](https://banzeiroam.com.br/pt/previsao/manaus) mostra a mesma conta com os números do dia.
 
 ### Previsto e acontecido
 
-O teste acima usa o passado. Desde 27 de dezembro de 2026, o site também guarda no banco a primeira previsão de cada dia, para 1, 3, 7, 15 e 30 dias, sem refazer depois. Quando o dia chega, a página [Previsão](https://banzeiro-am.vercel.app/pt/previsao/manaus) mostra o erro médio, quantas vezes a cota caiu dentro da faixa provável e o quanto erraria quem supusesse o rio parado. O código está em `src/lib/record.ts`.
+O teste acima usa o passado. Desde 27 de dezembro de 2026, o site também guarda no banco a primeira previsão de cada dia, para 1, 3, 7, 15 e 30 dias, sem refazer depois. Quando o dia chega, a página [Previsão](https://banzeiroam.com.br/pt/previsao/manaus) mostra o erro médio, quantas vezes a cota caiu dentro da faixa provável e o quanto erraria quem supusesse o rio parado. O código está em `src/lib/record.ts`.
 
 ### Vale a pena usar as estações rio acima?
 

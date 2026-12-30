@@ -69,7 +69,7 @@ describe("Boletim para WhatsApp e Rádio Comunitária", () => {
         fc7: 2860,
         fc15: 2910,
         fc30: { cm: 2950, lo: 2890, hi: 3010 },
-        url: `https://banzeiro-am.vercel.app/${lang}/previsao/manaus`,
+        url: `https://banzeiroam.com.br/${lang}/previsao/manaus`,
       });
       expect(out.whatsapp).toContain("Manaus");
       expect(out.whatsapp).toContain(`/${lang}/previsao/manaus`);

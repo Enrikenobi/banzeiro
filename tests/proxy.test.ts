@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { allowRequest, clientIp, resetRateLimit, sameOrigin } from "../src/lib/rateLimit";
-import { pickLang } from "../src/proxy";
+import { NextRequest } from "next/server";
+import { pickLang, proxy } from "../src/proxy";
 
 describe("proxy.pickLang", () => {
   it("prioriza cookie válido, respeita pesos q= no Accept-Language e ignora q=0", () => {
@@ -9,6 +10,19 @@ describe("proxy.pickLang", () => {
     expect(pickLang(undefined, "pt;q=0,zh-Hans-CN;q=0.7")).toBe("zh");
     expect(pickLang(undefined, "de-DE,fr;q=0.8")).toBe("pt");
     expect(pickLang(undefined, null)).toBe("pt");
+  });
+});
+
+describe("endereço antigo", () => {
+  const go = (host: string, path: string) => proxy(new NextRequest(`https://${host}${path}`, { headers: { host } }));
+  it("leva à mesma página no endereço oficial", () => {
+    const r = go("banzeiro-am.vercel.app", "/pt/previsao/manaus?v=1");
+    expect(r.status).toBe(308);
+    expect(r.headers.get("location")).toBe("https://banzeiroam.com.br/pt/previsao/manaus?v=1");
+  });
+  it("não redireciona o oficial nem as prévias", () => {
+    expect(go("banzeiroam.com.br", "/pt").headers.get("location")).toBeNull();
+    expect(go("banzeiro-abc.vercel.app", "/pt").headers.get("location")).toBeNull();
   });
 });
 
@@ -22,9 +36,9 @@ describe("rateLimit e sameOrigin", () => {
   });
 
   it("valida Origin e extrai IP de cabeçalhos de proxy", () => {
-    expect(sameOrigin(new Request("https://banzeiro-am.vercel.app/api/alerts", { headers: { origin: "https://banzeiro-am.vercel.app" } }))).toBe(true);
-    expect(sameOrigin(new Request("https://banzeiro-am.vercel.app/api/alerts", { headers: { origin: "https://evil.example" } }))).toBe(false);
-    expect(sameOrigin(new Request("https://banzeiro-am.vercel.app/api/alerts"))).toBe(true);
-    expect(clientIp(new Request("https://banzeiro-am.vercel.app/api/alerts", { headers: { "x-forwarded-for": "203.0.113.5, 10.0.0.1" } }))).toBe("203.0.113.5");
+    expect(sameOrigin(new Request("https://banzeiroam.com.br/api/alerts", { headers: { origin: "https://banzeiroam.com.br" } }))).toBe(true);
+    expect(sameOrigin(new Request("https://banzeiroam.com.br/api/alerts", { headers: { origin: "https://evil.example" } }))).toBe(false);
+    expect(sameOrigin(new Request("https://banzeiroam.com.br/api/alerts"))).toBe(true);
+    expect(clientIp(new Request("https://banzeiroam.com.br/api/alerts", { headers: { "x-forwarded-for": "203.0.113.5, 10.0.0.1" } }))).toBe("203.0.113.5");
   });
 });

@@ -85,7 +85,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ lang: stri
   const one = sides.length === 1;
   return new ImageResponse(
     <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#EAE3D5", fontFamily: "Atkinson, Noto", position: "relative" }}>
-      <div style={{ display: "flex", alignItems: "center", height: 144, padding: "0 56px" }}><img src={sign} width={300} height={80} alt="" /><span style={{ fontSize: 30, color: "#133B2E", marginLeft: 28 }}>banzeiro-am.vercel.app</span></div>
+      <div style={{ display: "flex", alignItems: "center", height: 144, padding: "0 56px" }}><img src={sign} width={300} height={80} alt="" /><span style={{ fontSize: 30, color: "#133B2E", marginLeft: 28 }}>banzeiroam.com.br</span></div>
       <div style={{ display: "flex", flexGrow: 1 }}>{sides.map((s) => <Water key={s.station.slug} side={s} t={t} f={f} width={W / sides.length} big={one} />)}</div>
       {one && <Gauge now={sides[0].now} river={sides[0].station.river} f={f} />}
     </div>,
